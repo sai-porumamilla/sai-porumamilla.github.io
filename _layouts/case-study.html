@@ -1,0 +1,22 @@
+---
+layout: default
+body_class: case-study
+---
+<article class="sheet prose">
+  <p class="back"><a href="{{ '/#projects' | relative_url }}">← Back to projects</a></p>
+  {% assign parts = content | split: '</h1>' %}
+  {% if page.glance and parts.size > 1 %}
+  {{ parts[0] }}</h1>
+  {% if page.glance %}
+  <aside class="glance" aria-label="At a glance">
+    <p class="eyebrow">At a glance</p>
+    <dl>{% for g in page.glance %}<div><dt>{{ g.k }}</dt><dd>{{ g.v }}</dd></div>{% endfor %}</dl>
+    {% if page.glance_links %}<p class="glance-links">{% for l in page.glance_links %}<a class="btn{% unless forloop.first %} ghost{% endunless %}" href="{{ l.url }}">{{ l.label }}</a>{% endfor %}</p>{% endif %}
+  </aside>
+  {% endif %}
+  {{ content | remove_first: parts[0] | remove_first: '</h1>' }}
+  {% else %}
+  {{ content }}
+  {% endif %}
+  <p class="back"><a href="{{ '/#projects' | relative_url }}">← Back to projects</a></p>
+</article>

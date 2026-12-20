@@ -1,0 +1,105 @@
+# Projects shown as fold-out cards, in order.
+# Panel A: image (or a paper monogram), title, context, award.
+# Panel B: process_title + process steps.
+# Panel C: my_part, outcome, tags, links (first link is the main button).
+# quick: the link shown on the folded cover, one click from the grid.
+- id: vinyl
+  title: Smart Vinyl Player
+  context: User Interface I · Project 1
+  cover_line: A record player that keeps your hands off the needle.
+  image: /assets/img/vinyl-player-display.jpg
+  image_alt: The player's front touchscreen on the Now Playing page, with a "Needle is on the record" strip at the bottom
+  process_title: How I designed it
+  process:
+    - Studied the affordances of a real turntable and where hands cause damage
+    - Interviewed three vinyl listeners about pausing, skipping and flipping records
+    - Sketched 10-plus-10 ideas for three problems, then a storyboard and a hybrid sketch
+    - Built a working mock-up of the front touchscreen and a companion phone app
+  outcome: Signifiers, constraints and feedback replace grabbing the tonearm. Pause, skip and scrub on the screen move the arm for you.
+  tags: [UI design, Svelte 5, Vite]
+  quick: { label: Live app ↗, url: "https://sai-porumamilla.github.io/UI-Project_1/" }
+  links:
+    - { label: Read the case study, url: /smart-vinyl-player/, internal: true }
+    - { label: Try the live app ↗, url: "https://sai-porumamilla.github.io/UI-Project_1/" }
+
+- id: randy
+  title: Randy the Otter
+  context: SASEhack 2026 · Team of 3
+  award: Best Design · Pitch finalist
+  glyph: R
+  cover_line: A pixel otter who keeps you company through the job hunt.
+  process_title: What it does
+  process:
+    - Lives at the edge of LinkedIn, Handshake and Greenhouse job postings
+    - Reads the posting you're on and scores how well it fits you
+    - Tracks your applications and writes a tailored cover letter or résumé as a PDF
+  my_part: The content script's pixel-otter state machine and chat bubble UI, driving 22 sprite animations across pose, mood and speaking states, with text that types itself out and stepped pixel-dissolve transitions.
+  tags: [Chrome MV3, JavaScript, Flask, Strands agents]
+  quick: { label: Get Randy ↗, url: "https://randy-the-otter.vercel.app" }
+  links:
+    - { label: Get Randy ↗, url: "https://randy-the-otter.vercel.app" }
+    - { label: Demo video ↗, url: "https://youtu.be/tauuwo5TG_A" }
+    - { label: Code ↗, url: "https://github.com/Rai1975/Randy-The-Otter" }
+
+- id: portraits
+  title: Colorizing 1800s Portraits
+  context: Deep Learning · UC · Team of 3
+  cover_line: A GAN that adds color to 19th-century daguerreotypes.
+  image: /assets/img/portraits-before-after.jpg
+  image_alt: Two real daguerreotypes from the Library of Congress, each shown in black and white and colorized by the final model
+  process_title: How we built it
+  process:
+    - Turned modern FFHQ faces into fake 1800s plates by simulating blue-sensitive film and damage
+    - Trained a Pix2Pix-style conditional GAN that predicts color and keeps the photo's own lightness
+    - Compared nine model variants on simulated plates and 243 real daguerreotypes
+  my_part: The data pipeline and evaluation, the real daguerreotype test set, every model upgrade to the final model, and most of the paper.
+  outcome: The best model cut FID from 28.1 (Pix2Pix) to 24.7 with fewer than half the parameters.
+  tags: [PyTorch, Pix2Pix, ResNet-34 U-Net]
+  quick: { label: Paper ↗, url: "https://github.com/sai-porumamilla/Deep_Learning_Project_2026/blob/main/report/Group3_Colorizing_1800s_Portraits.pdf" }
+  links:
+    - { label: Read the paper ↗, url: "https://github.com/sai-porumamilla/Deep_Learning_Project_2026/blob/main/report/Group3_Colorizing_1800s_Portraits.pdf" }
+    - { label: Code ↗, url: "https://github.com/sai-porumamilla/Deep_Learning_Project_2026" }
+
+- id: lowvision
+  title: Low-Vision Pre-Assessment
+  context: JPMorgan Chase Code for Good · Nov 2026
+  glyph: Aa
+  cover_line: A voice-first assistive-tech check-up you can do from home.
+  process_title: What it does
+  process:
+    - Built in 24 hours by a team of 4 for Lions Services
+    - People with low vision complete an assistive-technology pre-assessment by voice
+    - Their ideal text size, color scheme and pointer apply live, so specialists start with a personalized setup
+  my_part: The magnification and color-contrast tests, mirroring ZoomText's 1x to 60x levels and color schemes, plus the shared voice-and-button interaction reused across all 4 tests.
+  tags: [React, FastAPI, Web Speech API]
+  links: []
+
+- id: gemistudi
+  title: GemiStudi
+  context: RevUC 2025 · Team of 4
+  glyph: G
+  cover_line: A Python tutor that lives inside VS Code.
+  process_title: What it does
+  process:
+    - Highlight code and choose "Learn with Python Environment"
+    - A Gemini side panel turns it into a lesson that links real documentation
+    - It quizzes you one question at a time and holds back the answer until you've tried
+  my_part: The side-panel webview, the "learn from highlighted text" command, and the lesson prompt.
+  tags: [VS Code extension, TypeScript, Gemini]
+  links:
+    - { label: Code ↗, url: "https://github.com/MaxwellABlevins/GemiStudi" }
+
+- id: snapscheduli
+  title: SnapScheduli
+  context: Personal project · Summer 2025
+  glyph: S
+  cover_line: Photograph your class schedule, get a calendar file.
+  process_title: How it works
+  process:
+    - Google Cloud Vision reads the photo of your schedule
+    - The backend extracts one editable "template" week
+    - The app expands your corrected week into a multi-week .ics for Google or Apple Calendar
+  my_part: I started it and wrote most of it, building the React Native (Expo) client for web and mobile, the shared EventBubble component, and the "template week" data model that fixed event-spanning and date-edit bugs.
+  tags: [React Native, TypeScript, Flask, Cloud Vision]
+  links:
+    - { label: Code ↗, url: "https://github.com/sai-porumamilla/snap-scheduli" }

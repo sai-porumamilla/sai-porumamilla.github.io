@@ -1,0 +1,52 @@
+{% assign p = include.project %}
+<article class="fold-card" id="card-{{ p.id }}" data-fold tabindex="-1" aria-label="{{ p.title }}">
+  <button class="fold-toggle" type="button" aria-expanded="false" aria-controls="card-{{ p.id }}-inside">
+    <span class="sr-only">Unfold {{ p.title }}</span>
+  </button>
+
+  {% if p.quick %}<a class="quick-link" href="{% if p.quick.internal %}{{ p.quick.url | relative_url }}{% else %}{{ p.quick.url }}{% endif %}" aria-label="{{ p.title }}: {{ p.quick.label | remove: ' ↗' }}">{{ p.quick.label | remove: ' ↗' }}{% if p.quick.label contains '↗' %} <span aria-hidden="true">↗</span>{% endif %}</a>{% endif %}
+
+  <!-- Panel A: stays put. Seen once the card is open. -->
+  <div class="panel panel-a">
+    {% if p.image %}
+      <img src="{{ p.image | relative_url }}" alt="{{ p.image_alt }}" loading="lazy">
+    {% else %}
+      <div class="paper-glyph" aria-hidden="true"><span>{% if p.glyph %}{{ p.glyph }}{% else %}{{ p.title | slice: 0 }}{% endif %}</span></div>
+    {% endif %}
+    <h3>{{ p.title }}</h3>
+    <p class="muted">{{ p.context }}</p>
+    {% if p.award %}<p class="award"><span aria-hidden="true">★</span> {{ p.award }}</p>{% endif %}
+  </div>
+
+  <!-- Flap B hinges on A's right edge. Its back is the cover you see when folded. -->
+  <div class="flap flap-b">
+    <div class="face back cover">
+      {% if p.image %}<img class="cover-art" src="{{ p.image | relative_url }}" alt="" loading="lazy">{% else %}<div class="cover-art paper-glyph" aria-hidden="true"><span>{% if p.glyph %}{{ p.glyph }}{% else %}{{ p.title | slice: 0 }}{% endif %}</span></div>{% endif %}
+      <p class="eyebrow">{{ p.context }}</p>
+      {% if p.award %}<p class="award"><span aria-hidden="true">★</span> {{ p.award }}</p>{% endif %}
+      <h3>{{ p.title }}</h3>
+      <p>{{ p.cover_line }}</p>
+      <span class="unfold-hint" aria-hidden="true">Unfold →</span>
+    </div>
+    <div class="face front" id="card-{{ p.id }}-inside">
+      <h4>{{ p.process_title }}</h4>
+      <ol class="process">
+        {% for step in p.process %}<li>{{ step }}</li>{% endfor %}
+      </ol>
+    </div>
+
+    <!-- Flap C hinges on B's right edge. -->
+    <div class="flap flap-c">
+      <div class="face back plain" aria-hidden="true"></div>
+      <div class="face front">
+        {% if p.my_part %}<h4>My part</h4><p>{{ p.my_part }}</p>{% endif %}
+        {% if p.outcome %}<h4>Result</h4><p>{{ p.outcome }}</p>{% endif %}
+        {% if p.tags.size > 0 %}<ul class="tags">{% for t in p.tags %}<li>{{ t }}</li>{% endfor %}</ul>{% endif %}
+        <p class="card-links">
+          {% for l in p.links %}<a class="btn{% unless forloop.first %} ghost{% endunless %}" href="{% if l.internal %}{{ l.url | relative_url }}{% else %}{{ l.url }}{% endif %}">{{ l.label | remove: ' ↗' }}{% if l.label contains '↗' %} <span aria-hidden="true">↗</span>{% endif %}</a>{% endfor %}
+
+        </p>
+      </div>
+    </div>
+  </div>
+</article>
