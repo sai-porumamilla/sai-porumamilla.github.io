@@ -40,7 +40,8 @@
     if (state.route === '' && previous) {
       // Back on the sheet: refold, then return focus to the quadrant you came from.
       var back = active.querySelector('.hit[data-route-link="' + previous + '"]') || active.querySelector('h1');
-      playRefold(function () { if (back && current === '') back.focus({ preventScroll: true }); });
+      if (back) back.focus({ preventScroll: true });
+      playRefold(function () {});
       return;
     }
     var focusEl = state.target || active.querySelector('h1, h2');

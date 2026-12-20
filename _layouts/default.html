@@ -16,6 +16,10 @@ if(/^(projects|experience|studio|about)$/.test(r))document.documentElement.setAt
 <body class="{{ page.body_class }}">
   <a class="skip-link" href="#main">Skip to content</a>
   {% include nav.html %}
+  <div class="print-only print-head">
+    <h1>Sai Mukunda Porumamilla</h1>
+    <p>{{ site.email }} · linkedin.com/in/sai-mukunda-porumamilla · github.com/sai-porumamilla · sai-porumamilla.github.io</p>
+  </div>
   <main id="main" tabindex="-1">
     {{ content }}
   </main>

@@ -6,6 +6,7 @@
   if (!root.classList.contains('js')) root.classList.add('js');
 
   // ----- Fold-out cards -----
+  var lastOpened = null;
   function setOpen(card, open) {
     var wasOpen = card.classList.contains('is-open');
     card.classList.toggle('is-open', open);
@@ -27,6 +28,10 @@
     card.querySelectorAll('.face.back.cover').forEach(function (face) {
       face.setAttribute('aria-hidden', String(open));
     });
+    // Folded, panel A sits under the cover: hide it so titles aren't read twice.
+    var a = card.querySelector('.panel-a');
+    if (a) a.setAttribute('aria-hidden', String(!open));
+    if (open) lastOpened = card;
   }
 
   document.querySelectorAll('[data-fold]').forEach(function (card) {
@@ -42,6 +47,8 @@
   document.addEventListener('keydown', function (e) {
     if (e.key !== 'Escape') return;
     var card = document.activeElement && document.activeElement.closest('[data-fold].is-open');
+    // Mouse users may have focus elsewhere (e.g. Safari doesn't focus clicked buttons).
+    if (!card && lastOpened && lastOpened.classList.contains('is-open') && lastOpened.offsetParent) card = lastOpened;
     if (card) { e.preventDefault(); setOpen(card, false); card.querySelector('.fold-toggle').focus(); }
   });
 

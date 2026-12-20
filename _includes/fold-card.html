@@ -4,7 +4,7 @@
     <span class="sr-only">Unfold {{ p.title }}</span>
   </button>
 
-  {% if p.quick %}<a class="quick-link" href="{% if p.quick.internal %}{{ p.quick.url | relative_url }}{% else %}{{ p.quick.url }}{% endif %}">{{ p.quick.label }}</a>{% endif %}
+  {% if p.quick %}<a class="quick-link" href="{% if p.quick.internal %}{{ p.quick.url | relative_url }}{% else %}{{ p.quick.url }}{% endif %}" aria-label="{{ p.title }}: {{ p.quick.label | remove: ' ↗' }}">{{ p.quick.label | remove: ' ↗' }}{% if p.quick.label contains '↗' %} <span aria-hidden="true">↗</span>{% endif %}</a>{% endif %}
 
   <!-- Panel A: stays put. Seen once the card is open. -->
   <div class="panel panel-a">
@@ -43,7 +43,7 @@
         {% if p.outcome %}<h4>Result</h4><p>{{ p.outcome }}</p>{% endif %}
         {% if p.tags.size > 0 %}<ul class="tags">{% for t in p.tags %}<li>{{ t }}</li>{% endfor %}</ul>{% endif %}
         <p class="card-links">
-          {% for l in p.links %}<a class="btn{% unless forloop.first %} ghost{% endunless %}" href="{% if l.internal %}{{ l.url | relative_url }}{% else %}{{ l.url }}{% endif %}">{{ l.label }}</a>{% endfor %}
+          {% for l in p.links %}<a class="btn{% unless forloop.first %} ghost{% endunless %}" href="{% if l.internal %}{{ l.url | relative_url }}{% else %}{{ l.url }}{% endif %}">{{ l.label | remove: ' ↗' }}{% if l.label contains '↗' %} <span aria-hidden="true">↗</span>{% endif %}</a>{% endfor %}
 
         </p>
       </div>

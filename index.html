@@ -33,6 +33,10 @@ Each quadrant is a link to one hash route. Without JS everything below is one lo
       <line class="valley" x1="400" y1="0" x2="0" y2="400"/>
       <line class="mountain" x1="200" y1="0" x2="200" y2="400"/>
       <line class="mountain" x1="0" y1="200" x2="400" y2="200"/>
+      <polygon class="ring ring-1" points="2,2 398,2 200,198"/>
+      <polygon class="ring ring-2" points="398,2 398,398 202,200"/>
+      <polygon class="ring ring-3" points="398,398 2,398 200,202"/>
+      <polygon class="ring ring-4" points="2,398 2,2 198,200"/>
     </svg>
     <div class="hits">
       {% for r in site.routes %}
@@ -85,8 +89,8 @@ Each quadrant is a link to one hash route. Without JS everything below is one lo
   <div class="studio">
     <div class="sheet studio-intro">
       <p class="eyebrow">@sai_folds</p>
-      <p>I fold modular origami and light-art pieces and share them as <a href="{{ site.origami_url }}">@sai_folds on Instagram ↗</a>. Every model starts as a crease pattern: a flat map of mountain and valley folds. Try a few below.</p>
-      <p><a class="btn" href="{{ site.origami_url }}">See the gallery on Instagram ↗</a></p>
+      <p>I fold modular origami and light-art pieces and share them as <a href="{{ site.origami_url }}">@sai_folds on Instagram <span aria-hidden="true">↗</span></a>. Every model starts as a crease pattern: a flat map of mountain and valley folds. Try a few below.</p>
+      <p><a class="btn" href="{{ site.origami_url }}">See the gallery on Instagram <span aria-hidden="true">↗</span></a></p>
     </div>
     {% include crease-viewer.html %}
   </div>
@@ -106,10 +110,10 @@ Each quadrant is a link to one hash route. Without JS everything below is one lo
         <li><strong>UC ColorStack, Social Media &amp; Marketing Chair:</strong> grew views 900% to 82K and followers 18% in 90 days with event and recruitment graphics.</li>
       </ul>
       <p class="about-actions">
-        {% if site.resume_pdf %}<a class="btn" href="{{ site.resume_pdf | relative_url }}" target="_blank" rel="noopener">Resume (PDF) ↗</a>{% else %}<span class="todo">Resume PDF link</span>{% endif %}
+        {% if site.resume_pdf %}<a class="btn" href="{{ site.resume_pdf | relative_url }}" target="_blank" rel="noopener">Resume (PDF) <span aria-hidden="true">↗</span></a>{% else %}<span class="todo">Resume PDF link</span>{% endif %}
         {% if site.email %}<button class="btn ghost" type="button" data-copy-email="{{ site.email }}">Copy email</button>{% endif %}
-        <a class="btn ghost" href="{{ site.linkedin_url }}">LinkedIn ↗</a>
-        <a class="btn ghost" href="{{ site.github_url }}">GitHub ↗</a>
+        <a class="btn ghost" href="{{ site.linkedin_url }}">LinkedIn <span aria-hidden="true">↗</span></a>
+        <a class="btn ghost" href="{{ site.github_url }}">GitHub <span aria-hidden="true">↗</span></a>
       </p>
       <p><a href="{{ '/about/' | relative_url }}">More about me →</a></p>
     </div>

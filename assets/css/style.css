@@ -8,7 +8,7 @@
   --muted: #a39e96;
   --accent: #e0573c;      /* washi red */
   --accent-soft: rgba(224, 87, 60, .14);
-  --accent-text: #f07a5f; /* accent for text: 4.8:1 or better on every paper tone */
+  --accent-text: #f07a5f; /* accent for text: 4.5:1 or better on every paper tone, incl. focused faces */
   --crease: rgba(255, 255, 255, .045);
   --radius: 3px;
   --mx: 50vw;
@@ -399,6 +399,10 @@ h2::after { content: ""; display: block; width: 2.2rem; height: 3px; margin-top:
 .creases line { stroke: rgba(255, 255, 255, .28); stroke-width: 1.2; vector-effect: non-scaling-stroke; }
 .creases .valley { stroke-dasharray: 8 6; }
 .creases .mountain { stroke-dasharray: 10 4 2 4; stroke: rgba(224, 87, 60, .55); }
+.creases .ring { fill: none; stroke: var(--accent); stroke-width: 3; vector-effect: non-scaling-stroke; opacity: 0; }
+.crease-sheet:has(.hit-1:focus-visible) .ring-1, .crease-sheet:has(.hit-2:focus-visible) .ring-2,
+.crease-sheet:has(.hit-3:focus-visible) .ring-3, .crease-sheet:has(.hit-4:focus-visible) .ring-4 { opacity: 1; }
+@media (forced-colors: active) { .creases .ring { stroke: Highlight; } }
 .hits { position: absolute; inset: 0; }
 .hit { position: absolute; inset: 0; clip-path: var(--clip); outline: none; color: transparent; text-decoration: none; }
 .hit-text, .hit-sub { display: none; }
@@ -545,7 +549,7 @@ h2::after { content: ""; display: block; width: 2.2rem; height: 3px; margin-top:
 .cv-svg line:hover { stroke-width: 6; }
 line.m { stroke: #c0392b; stroke-dasharray: 14 6 3 6; }
 line.v { stroke: #2c5aa0; stroke-dasharray: 10 7; }
-line.p { stroke: #b3aa9b; stroke-width: 1.5 !important; }
+line.p { stroke: #7d7364; stroke-width: 1.5 !important; }
 .cv-legend line.p { stroke-width: 2 !important; }
 .cv-legend { list-style: none; padding: 0; margin: 1rem 0; }
 .cv-legend li { display: flex; align-items: center; gap: .6rem; margin: .3rem 0; }
@@ -590,6 +594,7 @@ line.p { stroke: #b3aa9b; stroke-width: 1.5 !important; }
 }
 
 /* ---------- Phase 4: skip link, print ---------- */
+.print-only { display: none; }
 .skip-link {
   position: absolute; z-index: 100; left: 1rem; top: -3rem; padding: .5rem .9rem; border-radius: 4px;
   background: var(--ink); color: #111; font-weight: 650; text-decoration: none;
@@ -602,7 +607,12 @@ line.p { stroke: #b3aa9b; stroke-width: 1.5 !important; }
   body { background: #fff !important; color: #111; font-size: 11pt; }
   .site-header, .site-footer, .landing, .cursor-light, .toast, .palette, .refold, .fold-toggle,
   .quick-link, .flap-b > .face.back, .flap-c > .face.back, .crease-viewer, .section-note, .skip-link,
-  .hero-links, .about-actions .btn.ghost, .sheet::before, .sheet::after { display: none !important; }
+  .hero-links, .about-actions button, .sheet::before, .sheet::after { display: none !important; }
+  .print-only { display: block !important; }
+  .print-head { margin-bottom: 1rem; border-bottom: 2px solid #111; }
+  .print-head h1 { font-size: 20pt; margin: 0; }
+  .print-head p { margin: .2rem 0 .6rem; }
+  .award { color: #7a5a00; }
   main { max-width: none; padding: 0; }
   .js [data-view]:not(.landing) { display: block !important; }
   .sheet, .panel, .face, .glance { background: none !important; box-shadow: none !important; color: #111; padding: 0; }
