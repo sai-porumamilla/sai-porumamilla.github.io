@@ -96,7 +96,25 @@
     root.classList.add('has-router');
     show(routeFromHash(), false);
     window.addEventListener('hashchange', function () { cancelUnfold(); show(routeFromHash(), true); });
+    // Escape refolds a section back to the sheet (cards and the palette handle Escape first).
+    document.addEventListener('keydown', function (e) {
+      if (e.key !== 'Escape' || e.defaultPrevented || !current) return;
+      if (document.querySelector('.palette[open]')) return;
+      var t = e.target;
+      if (t && (t.closest('[data-fold].is-open') || /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName))) return;
+      location.hash = '';
+    });
   }
+
+  // Skip link: move focus without changing the hash (the hash is the route).
+  var skip = document.querySelector('.skip-link');
+  if (skip) skip.addEventListener('click', function (e) {
+    e.preventDefault();
+    var main = document.getElementById('main');
+    var active = views.filter(function (v) { return v.classList.contains('is-active'); })[0];
+    var target = (active && active.querySelector('h1, h2')) || main;
+    target.focus();
+  });
 
   // ----- Toast -----
   var toast = document.querySelector('.toast');

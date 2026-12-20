@@ -42,7 +42,7 @@
   document.addEventListener('keydown', function (e) {
     if (e.key !== 'Escape') return;
     var card = document.activeElement && document.activeElement.closest('[data-fold].is-open');
-    if (card) { setOpen(card, false); card.querySelector('.fold-toggle').focus(); }
+    if (card) { e.preventDefault(); setOpen(card, false); card.querySelector('.fold-toggle').focus(); }
   });
 
   // ----- Sections unfold as they scroll into view -----

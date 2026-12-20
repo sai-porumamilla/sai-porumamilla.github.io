@@ -14,8 +14,9 @@ if(/^(projects|experience|studio|about)$/.test(r))document.documentElement.setAt
   <script src="{{ '/assets/js/creases.js' | relative_url }}" defer></script>
 </head>
 <body class="{{ page.body_class }}">
+  <a class="skip-link" href="#main">Skip to content</a>
   {% include nav.html %}
-  <main id="main">
+  <main id="main" tabindex="-1">
     {{ content }}
   </main>
   {% include palette.html %}
