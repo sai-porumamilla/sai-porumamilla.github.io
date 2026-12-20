@@ -3,7 +3,7 @@
 (function () {
   var root = document.documentElement;
   var reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  root.classList.add('js');
+  if (!root.classList.contains('js')) root.classList.add('js');
 
   // ----- Fold-out cards -----
   function setOpen(card, open) {

@@ -2,18 +2,49 @@
 layout: default
 body_class: home
 ---
-<section class="hero sheet fold-in" aria-labelledby="hero-title">
-  <p class="eyebrow">Software engineer</p>
-  <h1 id="hero-title">Hi, I'm Sai.<br><span class="soft">I build software the way you fold paper:</span> one careful crease at a time.</h1>
-  <p class="lede">I design and build software, from the interface people touch to the code underneath. Below are a few projects, each one folded up. Open them to see how they were made.</p>
-  <p class="hero-links">
-    <a class="btn" href="#projects">See projects</a>
-    <a class="btn ghost" href="{{ '/about/' | relative_url }}">About me</a>
-  </p>
+{%- comment -%}
+Landing sheet: a waterbomb-base crease pattern split into four triangular quadrants.
+Each quadrant is a link to one hash route. Without JS everything below is one long page.
+{%- endcomment -%}
+<section class="landing" id="sheet" data-view="" aria-labelledby="landing-title">
+  <div class="landing-copy">
+    <p class="eyebrow">Software engineer · origami artist</p>
+    <h1 id="landing-title">Hi, I'm Sai.</h1>
+    <p class="lede">I build software one careful crease at a time. Pick a corner of the sheet to unfold it.</p>
+  </div>
+
+  <nav class="crease-sheet" aria-label="Unfold a section">
+    <svg viewBox="0 0 400 400" role="presentation" focusable="false">
+      <defs>
+        <filter id="grain" x="0" y="0" width="100%" height="100%">
+          <feTurbulence type="fractalNoise" baseFrequency=".9" numOctaves="2" stitchTiles="stitch"/>
+          <feColorMatrix values="0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 .05 0"/>
+          <feComposite in2="SourceGraphic" operator="in"/>
+        </filter>
+      </defs>
+      {% assign pts = "0,0 400,0 200,200|400,0 400,400 200,200|400,400 0,400 200,200|0,400 0,0 200,200" | split: "|" %}
+      {% assign lx = "200,330,200,70" | split: "," %}
+      {% assign ly = "78,206,334,206" | split: "," %}
+      {% for r in site.routes %}
+      <a class="quad quad-{{ forloop.index }}" href="#{{ r.id }}" data-route-link="{{ r.id }}">
+        <polygon points="{{ pts[forloop.index0] }}"/>
+        <text x="{{ lx[forloop.index0] }}" y="{{ ly[forloop.index0] }}" text-anchor="middle">{{ r.short }}</text>
+      </a>
+      {% endfor %}
+      <rect width="400" height="400" fill="#fff" filter="url(#grain)" pointer-events="none"/>
+      <!-- Valley folds (dashed) on the diagonals, mountain folds (dash-dot) on the midlines. -->
+      <g class="creases" pointer-events="none">
+        <line class="valley" x1="0" y1="0" x2="400" y2="400"/>
+        <line class="valley" x1="400" y1="0" x2="0" y2="400"/>
+        <line class="mountain" x1="200" y1="0" x2="200" y2="400"/>
+        <line class="mountain" x1="0" y1="200" x2="400" y2="200"/>
+      </g>
+    </svg>
+  </nav>
 </section>
 
-<section id="projects" class="sheet fold-in" aria-labelledby="projects-title">
-  <h2 id="projects-title">Projects</h2>
+<section class="view" id="projects" data-view="projects" aria-labelledby="projects-title">
+  {% include view-head.html title="Projects" id="projects-title" %}
   <p class="section-note">Tap a card to unfold it.</p>
   <div class="card-list">
   {% for p in site.data.projects %}
@@ -22,22 +53,47 @@ body_class: home
   </div>
 </section>
 
-<section id="about" class="sheet fold-in split" aria-labelledby="about-title">
-  <figure class="paper-frame small">
-    <img src="{{ '/assets/img/photo-placeholder.svg' | relative_url }}" alt="Photo of Sai (placeholder)">
-  </figure>
-  <div>
-    <h2 id="about-title">About</h2>
-    <p>I'm a software engineering student who likes products that feel physical: interfaces with clear affordances, honest feedback and no wasted motion. Away from the keyboard I fold origami, which is mostly the same skill with paper.</p>
-    <p><a href="{{ '/about/' | relative_url }}">More about me →</a></p>
+<section class="view" id="experience" data-view="experience" aria-labelledby="experience-title">
+  {% include view-head.html title="R&amp;D &amp; Experience" id="experience-title" %}
+  <div class="sheet">
+    <p class="eyebrow">R&amp;D Co-op · Siemens Digital Industries Software</p>
+    <h3>Rotations</h3>
+    <ul class="rd-list">
+      <li><strong>Robot simulation:</strong> URDF simulation work.</li>
+      <li><strong>Federated learning:</strong> NVFlare and Flower.</li>
+      <li><strong>Observability:</strong> OpenTelemetry token optimization.</li>
+    </ul>
+    <p class="todo">Architecture and benchmark cards for each rotation come in Phase 3.</p>
+  </div>
+  <div class="sheet">
+    <p class="eyebrow">University of Cincinnati</p>
+    <h3>Peer TA, ENED 1100</h3>
+    <p class="todo">One or two lines on what you did as a peer TA.</p>
   </div>
 </section>
 
-<section id="contact" class="sheet fold-in" aria-labelledby="contact-title">
-  <h2 id="contact-title">Contact</h2>
-  <p>Looking for a software engineering internship. The fastest way to reach me:</p>
-  <ul class="contact-list">
-    <li><a href="https://github.com/sai-porumamilla">GitHub · sai-porumamilla</a></li>
-    <li><span class="todo">Email and LinkedIn go here</span></li>
-  </ul>
+<section class="view" id="studio" data-view="studio" aria-labelledby="studio-title">
+  {% include view-head.html title="Origami Studio" id="studio-title" %}
+  <div class="sheet">
+    <p>I fold modular origami and light-art pieces as <a href="{{ site.origami_url }}">@sai_folds</a>.</p>
+    <p class="todo">Gallery, modular and light-art notes, and an interactive crease-pattern preview come in Phase 3.</p>
+  </div>
+</section>
+
+<section class="view" id="about" data-view="about" aria-labelledby="about-title">
+  {% include view-head.html title="About &amp; Resume" id="about-title" %}
+  <div class="sheet split">
+    <figure class="paper-frame small">
+      <img src="{{ '/assets/img/photo-placeholder.svg' | relative_url }}" alt="Photo of Sai (placeholder)">
+    </figure>
+    <div>
+      <p>I'm Sai Mukunda Porumamilla, a BS/MEng computer science student at the University of Cincinnati and an R&amp;D co-op at Siemens Digital Industries Software. I'm the Social Media &amp; Marketing Chair for UC SASE and ColorStack, and I fold origami as @sai_folds.</p>
+      <p class="about-actions">
+        {% if site.resume_pdf %}<a class="btn" href="{{ site.resume_pdf | relative_url }}" download>Download resume (PDF)</a>{% else %}<span class="todo">Resume PDF link</span>{% endif %}
+        {% if site.email %}<button class="btn ghost" type="button" data-copy-email="{{ site.email }}">Copy email</button>{% endif %}
+        <a class="btn ghost" href="{{ site.github_url }}">GitHub ↗</a>
+      </p>
+      <p><a href="{{ '/about/' | relative_url }}">More about me →</a></p>
+    </div>
+  </div>
 </section>

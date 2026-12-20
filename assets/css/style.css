@@ -139,7 +139,7 @@ h2::after { content: ""; display: block; width: 2.2rem; height: 3px; margin-top:
 .fold-card {
   --w: min(310px, 29vw);
   --h: 420px;
-  --speed: .75s;
+  --speed: var(--fold-dur);
   position: relative;
   width: calc(var(--w) * 3);
   height: var(--h);
@@ -148,7 +148,7 @@ h2::after { content: ""; display: block; width: 2.2rem; height: 3px; margin-top:
   transform-style: preserve-3d;
   /* Folded: center the single square in the row. Open: slide left to make room. */
   transform: translateX(var(--w));
-  transition: transform var(--speed) cubic-bezier(.4, .1, .2, 1);
+  transition: transform var(--speed) var(--fold-ease);
 }
 .fold-card.is-open { transform: none; }
 
@@ -176,12 +176,12 @@ h2::after { content: ""; display: block; width: 2.2rem; height: 3px; margin-top:
   position: absolute; top: 0; height: var(--h); width: var(--w);
   transform-style: preserve-3d;
   transform-origin: 0 50%;
-  transition: transform var(--speed) cubic-bezier(.4, .1, .2, 1);
+  transition: transform var(--speed) var(--fold-ease);
 }
-.flap-b { left: var(--w); transform: rotateY(-180deg); transition-delay: .25s; }
+.flap-b { left: var(--w); transform: rotateY(-180deg); transition-delay: 200ms; }
 .flap-c { left: 100%; transform: rotateY(-180deg) translateZ(-2px); transition-delay: 0s; }
 .is-open .flap-b { transform: rotateY(0); transition-delay: 0s; }
-.is-open .flap-c { transform: rotateY(0); transition-delay: .3s; }
+.is-open .flap-c { transform: rotateY(0); transition-delay: 200ms; }
 
 .face { position: absolute; inset: 0; backface-visibility: hidden; -webkit-backface-visibility: hidden; }
 .face.back { transform: rotateY(180deg) translateZ(1px); }
@@ -266,3 +266,110 @@ h2::after { content: ""; display: block; width: 2.2rem; height: 3px; margin-top:
   .brand span { display: none; }
   .site-header nav { gap: 1.1rem; }
 }
+
+/* ======================================================================
+   Phase 1: utility bar, hash-routed views, landing sheet, palette
+   ====================================================================== */
+:root { --fold-ease: cubic-bezier(.22, 1, .36, 1); --fold-dur: 450ms; }
+
+.site-header { flex-wrap: wrap; }
+.route-nav a[aria-current="page"] { color: var(--ink); box-shadow: 0 2px 0 var(--accent); }
+.utility { display: flex; gap: .5rem; align-items: center; }
+.util-btn {
+  font: inherit; font-size: .85rem; line-height: 1; color: var(--ink); text-decoration: none;
+  background: rgba(255, 255, 255, .06); border: 1px solid rgba(255, 255, 255, .12);
+  border-radius: 99px; padding: .45rem .8rem; cursor: pointer;
+}
+.util-btn:hover { background: rgba(255, 255, 255, .12); color: #fff; }
+.util-btn.is-todo { opacity: .45; cursor: not-allowed; border-style: dashed; }
+.util-btn kbd { font: inherit; }
+
+.toast {
+  position: fixed; z-index: 50; left: 50%; bottom: 1.5rem; transform: translateX(-50%);
+  margin: 0; padding: .6rem 1rem; border-radius: 99px;
+  background: var(--ink); color: #111; font-weight: 600; font-size: .9rem;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, .5);
+}
+
+/* Views: with JS only the active route shows. Without JS the page is one long scroll. */
+.js [data-view] { display: none; }
+.js:not([data-route]) .landing, .js[data-route=""] .landing,
+.js[data-route="projects"] #projects, .js[data-route="experience"] #experience,
+.js[data-route="studio"] #studio, .js[data-route="about"] #about,
+.js [data-view].is-active { display: block; }
+.js:not([data-route]) .landing, .js[data-route=""] .landing { display: grid; }
+.view { margin-bottom: 3rem; scroll-margin-top: 80px; }
+.view-head { display: flex; align-items: center; gap: 1rem; margin: 1rem 0 1.6rem; }
+.view-head h2 { margin: 0; }
+.view-head h2:focus { outline: none; }
+.view-head h2:focus-visible { outline: 2px solid var(--accent); }
+.refold {
+  display: inline-flex; align-items: center; gap: .45rem; text-decoration: none;
+  color: var(--muted); font-size: .85rem;
+}
+.refold:hover { color: var(--ink); }
+.dogear {
+  width: 26px; height: 26px; border-radius: 2px;
+  background: linear-gradient(225deg, var(--accent) 50%, var(--paper-hi) 50%);
+  box-shadow: 0 2px 6px rgba(0, 0, 0, .4);
+}
+.view .sheet h3 { margin-top: 0; }
+.rd-list { padding-left: 1.2rem; }
+.about-actions { display: flex; flex-wrap: wrap; gap: .6rem; }
+
+/* Landing: copy on the left, the crease-pattern sheet on the right. */
+.landing {
+  grid-template-columns: 1fr minmax(260px, 440px); gap: clamp(1.5rem, 5vw, 4rem);
+  align-items: center; min-height: calc(100vh - 160px); padding: 1rem 0 3rem;
+}
+@media (max-width: 760px) { .landing { grid-template-columns: 1fr; min-height: 0; } }
+.crease-sheet { width: 100%; aspect-ratio: 1; filter: drop-shadow(0 24px 40px rgba(0, 0, 0, .55)); }
+.crease-sheet svg { display: block; width: 100%; height: 100%; overflow: visible; }
+.quad polygon {
+  fill: #29292d; stroke: none;
+  transition: fill 200ms ease, transform var(--fold-dur) var(--fold-ease);
+}
+.quad-1 polygon { fill: #2d2d31; }
+.quad-2 polygon { fill: #262629; }
+.quad-3 polygon { fill: #222225; }
+.quad-4 polygon { fill: #2a2a2e; }
+.quad text {
+  fill: var(--ink); font: 600 17px system-ui, sans-serif; letter-spacing: .04em;
+  pointer-events: none;
+}
+.quad:hover polygon, .quad:focus-visible polygon { fill: #3a2a26; }
+.quad:hover text, .quad:focus-visible text { fill: #fff; }
+.quad:focus { outline: none; }
+.quad:focus-visible polygon { stroke: var(--accent); stroke-width: 3; }
+.creases line { stroke: rgba(255, 255, 255, .28); stroke-width: 1.2; }
+.creases .valley { stroke-dasharray: 8 6; }
+.creases .mountain { stroke-dasharray: 10 4 2 4; stroke: rgba(224, 87, 60, .55); }
+
+/* Command palette */
+.palette {
+  width: min(560px, calc(100vw - 2rem)); padding: 0; border: 1px solid rgba(255, 255, 255, .12);
+  border-radius: 10px; background: #1f1f22; color: var(--ink);
+  box-shadow: 0 30px 80px rgba(0, 0, 0, .6); margin-top: 12vh;
+}
+.palette::backdrop { background: rgba(0, 0, 0, .55); }
+.palette-inner { display: flex; flex-direction: column; }
+.palette input {
+  font: inherit; font-size: 1.05rem; color: var(--ink); background: transparent;
+  border: 0; border-bottom: 1px solid rgba(255, 255, 255, .1); padding: 1rem 1.1rem; outline: none;
+}
+.palette ul { list-style: none; margin: 0; padding: .4rem; max-height: 50vh; overflow-y: auto; }
+.palette li {
+  display: flex; justify-content: space-between; gap: 1rem;
+  padding: .55rem .7rem; border-radius: 6px; cursor: pointer;
+}
+.palette li::after { content: attr(data-kind); color: var(--muted); font-size: .8rem; }
+.palette li[aria-selected="true"], .palette li:hover { background: var(--accent-soft); }
+.palette li[aria-selected="true"] { box-shadow: inset 3px 0 0 var(--accent); }
+.palette-hint { margin: 0; padding: .55rem 1.1rem; font-size: .78rem; color: var(--muted); border-top: 1px solid rgba(255, 255, 255, .08); }
+
+.palette li[hidden] { display: none; }
+@media (max-width: 760px) {
+  .site-header { row-gap: .5rem; }
+  .utility { order: 3; width: 100%; }
+}
+@media (pointer: coarse) { .util-btn.kbd { display: none; } }

@@ -1,11 +1,25 @@
 <header class="site-header">
-  <a class="brand" href="{{ '/' | relative_url }}" aria-label="Home">
+  <a class="brand" href="{{ '/' | relative_url }}#" data-route-link="">
     <svg class="brand-mark" viewBox="0 0 32 32" aria-hidden="true"><path d="M2 20 L16 6 L30 20 L16 26 Z" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M16 6 L16 26 M2 20 L30 20" stroke="currentColor" stroke-width="0.8" opacity=".6"/></svg>
     <span>Sai Porumamilla</span>
   </a>
-  <nav aria-label="Main">
-    <a href="{{ '/#projects' | relative_url }}">Projects</a>
-    <a href="{{ '/about/' | relative_url }}">About</a>
-    <a href="{{ '/#contact' | relative_url }}">Contact</a>
+  <nav class="route-nav" aria-label="Sections">
+    {% for r in site.routes %}<a href="{{ '/' | relative_url }}#{{ r.id }}" data-route-link="{{ r.id }}">{{ r.short }}</a>{% endfor %}
   </nav>
+  <div class="utility" role="group" aria-label="Quick actions">
+    {% if site.resume_pdf %}
+      <a class="util-btn" href="{{ site.resume_pdf | relative_url }}" download>Resume <span aria-hidden="true">↓</span></a>
+    {% else %}
+      <span class="util-btn is-todo" title="Add resume_pdf in _config.yml">Resume <span aria-hidden="true">↓</span></span>
+    {% endif %}
+    {% if site.email %}
+      <button class="util-btn" type="button" data-copy-email="{{ site.email }}">Copy email</button>
+    {% else %}
+      <span class="util-btn is-todo" title="Add email in _config.yml">Copy email</span>
+    {% endif %}
+    <button class="util-btn kbd" type="button" data-palette-open aria-haspopup="dialog" aria-keyshortcuts="Meta+K Control+K">
+      <span class="sr-only">Open command palette</span><kbd aria-hidden="true">⌘K</kbd>
+    </button>
+  </div>
 </header>
+<p class="toast" role="status" aria-live="polite" hidden></p>

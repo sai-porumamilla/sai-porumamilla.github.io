@@ -1,7 +1,20 @@
 title: Sai Porumamilla
-description: Software engineer. Portfolio of projects and UI case studies.
+description: Software engineer and origami artist. Projects, R&D work and paper folding.
 markdown: kramdown
 kramdown:
   input: GFM
 exclude:
   - README.md
+
+# Fill these in to turn on the top bar's Copy Email and Resume buttons.
+email:          # e.g. you@example.com
+resume_pdf:     # e.g. /assets/Sai_Porumamilla_Resume.pdf
+origami_url: https://www.instagram.com/sai_folds/   # GUESS: confirm @sai_folds lives on Instagram
+github_url: https://github.com/sai-porumamilla
+
+# The four quadrants of the landing sheet, in clockwise order from the top.
+routes:
+  - { id: projects,   label: Projects,         short: Projects }
+  - { id: experience, label: R&D & Experience, short: R&D }
+  - { id: studio,     label: Origami Studio,   short: Studio }
+  - { id: about,      label: About & Resume,   short: About }
