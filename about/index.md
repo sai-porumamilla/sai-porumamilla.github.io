@@ -15,7 +15,7 @@ I'm Sai Porumamilla, a software engineering student looking for an internship. I
 
 ## What I work on
 
-- **Interfaces and prototypes:** HTML, CSS and JavaScript mock-ups that behave like the real thing, such as the [Smart Vinyl Player](/smart-vinyl-player/).
+- **Interfaces and prototypes:** HTML, CSS and JavaScript mock-ups that behave like the real thing, such as the [Smart Vinyl Player]({{ '/smart-vinyl-player/' | relative_url }}).
 - **Image and data projects:** like colorizing 1800s portrait photographs.
 
 ## Away from the keyboard

@@ -10,15 +10,15 @@
     {% if site.resume_pdf %}
       <a class="util-btn" href="{{ site.resume_pdf | relative_url }}" download>Resume <span aria-hidden="true">↓</span></a>
     {% else %}
-      <span class="util-btn is-todo" title="Add resume_pdf in _config.yml">Resume <span aria-hidden="true">↓</span></span>
+      <button class="util-btn" type="button" disabled>Resume <span aria-hidden="true">↓</span></button>
     {% endif %}
     {% if site.email %}
       <button class="util-btn" type="button" data-copy-email="{{ site.email }}">Copy email</button>
     {% else %}
-      <span class="util-btn is-todo" title="Add email in _config.yml">Copy email</span>
+      <button class="util-btn" type="button" disabled>Copy email</button>
     {% endif %}
     <button class="util-btn kbd" type="button" data-palette-open aria-haspopup="dialog" aria-keyshortcuts="Meta+K Control+K">
-      <span class="sr-only">Open command palette</span><kbd aria-hidden="true">⌘K</kbd>
+      <span class="sr-only">Open command palette</span><kbd aria-hidden="true" data-shortcut-label>Ctrl K</kbd>
     </button>
   </div>
 </header>

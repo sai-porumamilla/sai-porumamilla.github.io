@@ -6,7 +6,8 @@
 
   // ----- Router (home page only) -----
   function routeFromHash() {
-    var id = decodeURIComponent(location.hash.replace(/^#/, ''));
+    var id;
+    try { id = decodeURIComponent(location.hash.replace(/^#/, '')); } catch (e) { id = ''; }
     if (!id || id === 'sheet') return { route: '', target: null };
     if (routeIds.indexOf(id) !== -1) return { route: id, target: null };
     // A hash pointing inside a view (e.g. #card-vinyl) opens that view.
@@ -16,7 +17,10 @@
     return { route: '', target: null };
   }
 
+  var current = null;
   function show(state, fromUser) {
+    var previous = current;
+    current = state.route;
     root.setAttribute('data-route', state.route);
     views.forEach(function (v) {
       v.classList.toggle('is-active', v.getAttribute('data-view') === state.route);
@@ -28,15 +32,16 @@
     var active = views.filter(function (v) { return v.classList.contains('is-active'); })[0];
     var title = active && active.getAttribute('aria-labelledby');
     document.title = (state.route && title ? document.getElementById(title).textContent + ' · ' : '') + 'Sai Porumamilla';
-    if (state.target) {
-      state.target.scrollIntoView();
-    } else {
-      window.scrollTo(0, 0);
-    }
-    if (fromUser && active) {
-      var heading = state.target || active.querySelector('h1, h2');
-      if (heading) heading.focus({ preventScroll: true });
-    }
+    // On first load leave scrolling to the browser (restores position on reload/back).
+    if (!fromUser) return;
+    if (state.target) state.target.scrollIntoView({ behavior: 'instant' });
+    else window.scrollTo({ top: 0, left: 0, behavior: 'instant' });
+    if (!active) return;
+    // Back on the sheet: return focus to the quadrant you came from.
+    var focusEl = state.target ||
+      (state.route === '' && previous && active.querySelector('[data-route-link="' + previous + '"]')) ||
+      active.querySelector('h1, h2');
+    if (focusEl) focusEl.focus({ preventScroll: true });
   }
 
   if (views.length) {
@@ -58,17 +63,19 @@
 
   // ----- Copy email -----
   function copyEmail(email) {
-    var done = function () { say('Copied ' + email); };
+    var report = function (ok) { say(ok ? 'Copied ' + email : 'Couldn\'t copy. Email: ' + email); };
     if (navigator.clipboard && window.isSecureContext) {
-      navigator.clipboard.writeText(email).then(done, function () { fallbackCopy(email); done(); });
-    } else { fallbackCopy(email); done(); }
+      navigator.clipboard.writeText(email).then(function () { report(true); }, function () { report(fallbackCopy(email)); });
+    } else { report(fallbackCopy(email)); }
   }
   function fallbackCopy(text) {
     var t = document.createElement('textarea');
     t.value = text; t.setAttribute('readonly', ''); t.style.position = 'fixed'; t.style.opacity = '0';
     document.body.appendChild(t); t.select();
-    try { document.execCommand('copy'); } catch (e) { /* ignore */ }
+    var ok = false;
+    try { ok = document.execCommand('copy'); } catch (e) { ok = false; }
     document.body.removeChild(t);
+    return ok;
   }
   document.addEventListener('click', function (e) {
     var b = e.target.closest('[data-copy-email]');
@@ -79,6 +86,12 @@
   var dialog = document.querySelector('.palette');
   if (!dialog || typeof dialog.showModal !== 'function') return;
   var input = dialog.querySelector('input');
+  // Shortcut label: ⌘K on Apple devices, Ctrl K elsewhere, "Search" on touch-only devices.
+  var isApple = /Mac|iPhone|iPad/.test(navigator.platform || navigator.userAgent);
+  var touchOnly = window.matchMedia('(pointer: coarse)').matches && !window.matchMedia('(any-pointer: fine)').matches;
+  document.querySelectorAll('[data-shortcut-label]').forEach(function (k) {
+    k.textContent = touchOnly ? 'Search' : (isApple ? '⌘K' : 'Ctrl K');
+  });
   var items = Array.prototype.slice.call(dialog.querySelectorAll('[role="option"]'));
   var opener = null;
   items.forEach(function (li, i) {
@@ -126,6 +139,7 @@
   });
   input.addEventListener('input', filter);
   input.addEventListener('keydown', function (e) {
+    if (e.isComposing || e.keyCode === 229) return;
     var list = visible();
     var cur = list.indexOf(dialog.querySelector('[aria-selected="true"]'));
     if (e.key === 'ArrowDown') { e.preventDefault(); select(list[(cur + 1) % list.length]); }
