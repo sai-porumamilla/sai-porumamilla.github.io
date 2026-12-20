@@ -51,6 +51,9 @@
   var check = root.querySelector('.cv-check');
   var tabs = root.querySelectorAll('[data-pattern]');
   var current = 'square', swapped = false;
+  var swapBtn = root.querySelector('[data-swap]');
+  var desc = root.querySelector('#cv-desc');
+  var labels = { square: 'Square base', waterbomb: 'Waterbomb base', kite: 'Kite base', blintz: 'Blintz' };
   var NS = 'http://www.w3.org/2000/svg';
 
   function draw() {
@@ -71,7 +74,12 @@
     });
     root.querySelector('[data-count="M"]').textContent = '(' + counts.M + ')';
     root.querySelector('[data-count="V"]').textContent = '(' + counts.V + ')';
-    blurb.textContent = p.blurb;
+    blurb.textContent = swapped
+      ? 'Seen from the back: the same creases, mirrored, with every mountain and valley swapped. From the front: ' + p.blurb
+      : p.blurb;
+    swapBtn.setAttribute('aria-pressed', String(swapped));
+    desc.textContent = labels[current] + ' crease pattern, ' + (swapped ? 'seen from the back' : 'seen from the front') +
+      ', with ' + counts.M + ' mountain and ' + counts.V + ' valley folds. Mountain folds are dash-dot, valley folds dashed, precreases thin.';
     if (p.vertex) {
       var m = 0, v = 0;
       segs.forEach(function (s) {
@@ -90,6 +98,6 @@
       draw();
     });
   });
-  root.querySelector('[data-swap]').addEventListener('click', function () { swapped = !swapped; draw(); });
+  swapBtn.addEventListener('click', function () { swapped = !swapped; draw(); });
   draw();
 })();

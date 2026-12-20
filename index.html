@@ -3,7 +3,7 @@ layout: default
 body_class: home
 ---
 {%- comment -%}
-Landing sheet: a waterbomb-base crease pattern split into four triangular quadrants.
+Landing sheet: a square split into four triangular quadrants along a square-base crease pattern.
 Each quadrant is a link to one hash route. Without JS everything below is one long page.
 {%- endcomment -%}
 <section class="landing" id="sheet" data-view="" aria-labelledby="landing-title">
@@ -26,10 +26,11 @@ Each quadrant is a link to one hash route. Without JS everything below is one lo
       </span>
       {% endfor %}
     </div>
-    <!-- Flat overlay: crease lines (waterbomb base: valley dashed, mountain dash-dot)
-         and four static triangular links, so hit areas never move with the flaps. -->
+    <!-- Flat overlay: the square-base crease pattern (same as the Studio viewer): book folds are
+         mountains (dash-dot), one diagonal is a valley (dashed), the other a precrease (thin).
+         Also four static triangular links, so hit areas never move with the flaps. -->
     <svg class="creases" viewBox="0 0 400 400" aria-hidden="true" focusable="false">
-      <line class="valley" x1="0" y1="0" x2="400" y2="400"/>
+      <line class="precrease" x1="0" y1="0" x2="400" y2="400"/>
       <line class="valley" x1="400" y1="0" x2="0" y2="400"/>
       <line class="mountain" x1="200" y1="0" x2="200" y2="400"/>
       <line class="mountain" x1="0" y1="200" x2="400" y2="200"/>
@@ -115,7 +116,7 @@ Each quadrant is a link to one hash route. Without JS everything below is one lo
         <a class="btn ghost" href="{{ site.linkedin_url }}">LinkedIn <span aria-hidden="true">↗</span></a>
         <a class="btn ghost" href="{{ site.github_url }}">GitHub <span aria-hidden="true">↗</span></a>
       </p>
-      <p><a href="{{ '/about/' | relative_url }}">More about me →</a></p>
+      <p class="about-more"><a href="{{ '/about/' | relative_url }}">More about me →</a></p>
     </div>
   </div>
 </section>

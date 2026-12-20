@@ -1,5 +1,5 @@
 {% assign p = include.project %}
-<article class="fold-card" id="card-{{ p.id }}" data-fold>
+<article class="fold-card" id="card-{{ p.id }}" data-fold tabindex="-1" aria-label="{{ p.title }}">
   <button class="fold-toggle" type="button" aria-expanded="false" aria-controls="card-{{ p.id }}-inside">
     <span class="sr-only">Unfold {{ p.title }}</span>
   </button>

@@ -6,18 +6,14 @@
   if (!root.classList.contains('js')) root.classList.add('js');
 
   // ----- Fold-out cards -----
-  var lastOpened = null;
+  var cards = Array.prototype.slice.call(document.querySelectorAll('[data-fold]'));
+  var openStack = []; // most recently opened last
+  var wide = window.matchMedia('(min-width: 1000px)');
+
   function setOpen(card, open) {
-    var wasOpen = card.classList.contains('is-open');
     card.classList.toggle('is-open', open);
-    // Phones: keep the card tall until its flaps have folded back up.
-    if (wasOpen && !open) {
-      card.classList.add('is-closing');
-      clearTimeout(card._closeTimer);
-      card._closeTimer = setTimeout(function () { card.classList.remove('is-closing'); }, reduceMotion ? 0 : 700);
-    } else if (open) {
-      card.classList.remove('is-closing');
-    }
+    openStack = openStack.filter(function (c) { return c !== card; });
+    if (open) openStack.push(card);
     var toggle = card.querySelector('.fold-toggle');
     toggle.setAttribute('aria-expanded', String(open));
     toggle.setAttribute('aria-label', (open ? 'Fold up ' : 'Unfold ') + card.querySelector('h3').textContent);
@@ -31,25 +27,52 @@
     // Folded, panel A sits under the cover: hide it so titles aren't read twice.
     var a = card.querySelector('.panel-a');
     if (a) a.setAttribute('aria-hidden', String(!open));
-    if (open) lastOpened = card;
   }
 
-  document.querySelectorAll('[data-fold]').forEach(function (card) {
+  // Desktop tri-fold: size every panel to its tallest content, so nothing is ever clipped
+  // (long text, larger default fonts, text zoom). Narrow screens use content-sized panels.
+  var MIN_H = 470;
+  function sizeCards() {
+    if (!wide.matches) { cards.forEach(function (c) { c.style.removeProperty('--h'); }); return; }
+    cards.forEach(function (card) {
+      card.style.setProperty('--h', '10px');
+      var need = 0;
+      card.querySelectorAll('.panel-a, .face').forEach(function (f) { need = Math.max(need, f.scrollHeight); });
+      card.style.setProperty('--h', Math.max(MIN_H, Math.ceil(need) + 2) + 'px');
+    });
+  }
+
+  cards.forEach(function (card) {
     setOpen(card, false);
     card.querySelector('.fold-toggle').addEventListener('click', function () {
       var open = !card.classList.contains('is-open');
       setOpen(card, open);
-      // Opening moves the card to its own row; keep it in view.
+      // Opening can move the card to its own row; keep it in view.
       if (open) card.scrollIntoView({ block: 'nearest', behavior: reduceMotion ? 'auto' : 'smooth' });
     });
   });
+  if (cards.length) {
+    root.classList.add('cards-ready');
+    sizeCards();
+    var resizeTimer;
+    window.addEventListener('resize', function () { clearTimeout(resizeTimer); resizeTimer = setTimeout(sizeCards, 150); });
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(sizeCards);
+    window.addEventListener('load', sizeCards);
+    // Views start hidden; size cards again when Projects becomes visible.
+    window.addEventListener('hashchange', function () { requestAnimationFrame(sizeCards); });
+  }
 
+  // Escape folds the card with focus, else the most recently opened visible card.
+  // The router only refolds the whole view once no card is open.
   document.addEventListener('keydown', function (e) {
     if (e.key !== 'Escape') return;
     if (document.querySelector('dialog[open]')) return; // the palette closes itself
     var card = document.activeElement && document.activeElement.closest('[data-fold].is-open');
-    // Mouse users may have focus elsewhere (e.g. Safari doesn't focus clicked buttons).
-    if (!card && lastOpened && lastOpened.classList.contains('is-open') && lastOpened.offsetParent) card = lastOpened;
+    if (!card) {
+      for (var i = openStack.length - 1; i >= 0; i--) {
+        if (openStack[i].classList.contains('is-open') && openStack[i].offsetParent) { card = openStack[i]; break; }
+      }
+    }
     if (card) { e.preventDefault(); setOpen(card, false); card.querySelector('.fold-toggle').focus(); }
   });
 

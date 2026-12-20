@@ -54,7 +54,12 @@
     return !window.matchMedia('(prefers-reduced-motion: reduce)').matches &&
       window.matchMedia('(min-width: 761px)').matches;
   };
-  var FOLD_MS = 450 + 60;
+  // Timing comes from the stylesheet's --fold-dur, so CSS stays the single source of truth.
+  function foldMs() {
+    var v = getComputedStyle(document.documentElement).getPropertyValue('--fold-dur').trim();
+    var n = parseFloat(v) || 450;
+    return (/m?s$/.test(v) && !/ms$/.test(v) ? n * 1000 : n) + 60;
+  }
   var pendingUnfold = null;
   function cancelUnfold() {
     if (!pendingUnfold) return;
@@ -66,9 +71,10 @@
   if (sheet) {
     sheet.addEventListener('click', function (e) {
       var hit = e.target.closest('.hit');
+      if (hit && sheet.classList.contains('is-refolding')) { e.preventDefault(); return; }
       if (!hit || !motionOK() || e.metaKey || e.ctrlKey || e.shiftKey || e.button !== 0) return;
       e.preventDefault();
-      if (pendingUnfold) return;
+      if (pendingUnfold || sheet.classList.contains('is-refolding')) return;
       var route = hit.getAttribute('data-route-link');
       var flap = sheet.querySelector('[data-flap="' + route + '"]');
       if (flap) flap.classList.add('is-chosen');
@@ -81,7 +87,7 @@
           cancelUnfold();
           // Something else navigated meanwhile (header, palette, Back): don't override it.
           if (still) location.hash = route;
-        }, FOLD_MS)
+        }, foldMs())
       };
     });
   }
@@ -90,7 +96,7 @@
     sheet.classList.remove('is-refolding');
     void sheet.offsetWidth; // restart the animation
     sheet.classList.add('is-refolding');
-    setTimeout(function () { sheet.classList.remove('is-refolding'); after(); }, FOLD_MS + 140);
+    setTimeout(function () { sheet.classList.remove('is-refolding'); after(); }, foldMs() + 140);
   }
 
   if (views.length) {
@@ -160,7 +166,10 @@
     k.textContent = touchOnly ? 'Search' : (isApple ? '⌘K' : 'Ctrl K');
   });
   var items = Array.prototype.slice.call(dialog.querySelectorAll('[role="option"]'));
+  var empty = dialog.querySelector('.palette-empty');
+  var status = dialog.querySelector('.palette-status');
   var opener = null;
+  var navigated = false;
   items.forEach(function (li, i) {
     li.id = 'palette-opt-' + i;
     li.setAttribute('data-label', li.textContent.toLowerCase() + ' ' + (li.getAttribute('data-kind') || '').toLowerCase());
@@ -176,9 +185,12 @@
     var q = input.value.trim().toLowerCase();
     items.forEach(function (li) { li.hidden = q && li.getAttribute('data-label').indexOf(q) === -1; });
     select(visible()[0] || null);
+    if (empty) empty.hidden = visible().length > 0;
+    if (status) status.textContent = visible().length ? '' : 'No matching results.';
   }
   function activate(li) {
     if (!li) return;
+    navigated = true;
     dialog.close();
     if (li.getAttribute('data-action') === 'copy-email') {
       var b = document.querySelector('[data-copy-email]');
@@ -191,6 +203,7 @@
   function open() {
     if (dialog.open) return;
     opener = document.activeElement;
+    navigated = false;
     input.value = '';
     filter();
     dialog.showModal();
@@ -208,6 +221,7 @@
   input.addEventListener('keydown', function (e) {
     if (e.isComposing || e.keyCode === 229) return;
     var list = visible();
+    if (!list.length) { if (e.key === 'Enter' || e.key === 'ArrowDown' || e.key === 'ArrowUp') e.preventDefault(); return; }
     var cur = list.indexOf(dialog.querySelector('[aria-selected="true"]'));
     if (e.key === 'ArrowDown') { e.preventDefault(); select(list[(cur + 1) % list.length]); }
     else if (e.key === 'ArrowUp') { e.preventDefault(); select(list[(cur - 1 + list.length) % list.length]); }
@@ -219,6 +233,7 @@
     if (e.target === dialog) dialog.close(); // backdrop click
   });
   dialog.addEventListener('close', function () {
-    if (opener && document.contains(opener)) opener.focus();
+    // Restore focus only when the palette was dismissed; after navigating, the router owns focus.
+    if (!navigated && opener && document.contains(opener)) opener.focus();
   });
 })();

@@ -8,7 +8,7 @@
   --muted: #a39e96;
   --accent: #e0573c;      /* washi red */
   --accent-soft: rgba(224, 87, 60, .14);
-  --accent-text: #f07a5f; /* accent for text: 4.5:1 or better on every paper tone, incl. focused faces */
+  --accent-text: #f69479; /* accent for text: 4.5:1 or better on every paper tone, incl. focused faces */
   --crease: rgba(255, 255, 255, .045);
   --radius: 3px;
   --mx: 50vw;
@@ -104,7 +104,7 @@ h2::after { content: ""; display: block; width: 2.2rem; height: 3px; margin-top:
 
 .btn {
   display: inline-block; padding: .6rem 1.1rem; border-radius: var(--radius);
-  background: var(--accent); color: #1a1a1a; font-weight: 650; text-decoration: none;
+  background: var(--accent); color: #111; font-weight: 650; text-decoration: none;
   box-shadow: 0 2px 0 rgba(0, 0, 0, .35);
 }
 .btn:hover { color: #000; filter: brightness(1.08); }
@@ -151,10 +151,12 @@ h2::after { content: ""; display: block; width: 2.2rem; height: 3px; margin-top:
   transform-style: preserve-3d;
 }
 /* Open: the card takes a whole row so its flaps have room to unfold. */
+.fold-card { scroll-margin-top: 90px; }
+.fold-card:focus { outline: none; }
 .fold-card.is-open { grid-column: 1 / -1; width: calc(var(--w) * 3); justify-self: center; }
 .quick-link {
   position: absolute; z-index: 6; left: 1.1rem; top: 1rem; transform: translateZ(6px);
-  font-size: .8rem; font-weight: 650; text-decoration: none; color: #1a1a1a;
+  font-size: .8rem; font-weight: 650; text-decoration: none; color: #111;
   background: var(--accent); padding: .3rem .65rem; border-radius: 99px;
 }
 .quick-link:hover { color: #000; filter: brightness(1.08); }
@@ -398,6 +400,7 @@ h2::after { content: ""; display: block; width: 2.2rem; height: 3px; margin-top:
 .creases { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; transition: opacity 150ms; }
 .creases line { stroke: rgba(255, 255, 255, .28); stroke-width: 1.2; vector-effect: non-scaling-stroke; }
 .creases .valley { stroke-dasharray: 8 6; }
+.creases .precrease { stroke: rgba(255, 255, 255, .16); stroke-width: 1; }
 .creases .mountain { stroke-dasharray: 10 4 2 4; stroke: rgba(224, 87, 60, .55); }
 .creases .ring { fill: none; stroke: var(--accent); stroke-width: 3; vector-effect: non-scaling-stroke; opacity: 0; }
 .crease-sheet:has(.hit-1:focus-visible) .ring-1, .crease-sheet:has(.hit-2:focus-visible) .ring-2,
@@ -430,7 +433,7 @@ h2::after { content: ""; display: block; width: 2.2rem; height: 3px; margin-top:
 
 /* Unfold: every flap opens outward on its hinge; the chosen one leads. */
 .crease-sheet.is-unfolding .creases { opacity: 0; }
-.crease-sheet.is-unfolding .hit { pointer-events: none; }
+.crease-sheet.is-unfolding .hit, .crease-sheet.is-refolding .hit { pointer-events: none; }
 .crease-sheet.is-unfolding .quad-1 { transform: rotateX(160deg); }
 .crease-sheet.is-unfolding .quad-2 { transform: rotateY(160deg); }
 .crease-sheet.is-unfolding .quad-3 { transform: rotateX(-160deg); }
@@ -565,22 +568,48 @@ line.p { stroke: #7d7364; stroke-width: 1.5 !important; }
 @media (max-width: 560px) { .glance dl div { grid-template-columns: 1fr; gap: .1rem; } }
 .glance-links { display: flex; flex-wrap: wrap; gap: .5rem; margin: 0; }
 
-/* Phones and narrow windows: cards fold vertically instead of sideways (a tri-fold needs ~930px). */
+/* Phones and narrow windows (< 1000px, where a tri-fold won't fit): a content-sized vertical
+   accordion. Folded shows the cover; open stacks the three panels, each unfolding downward. */
 @media (max-width: 999px) {
-  /* Height changes instantly; only transforms animate. */
   .card-list { --w: min(100%, 560px); grid-template-columns: var(--w); }
-  .fold-card { --h: 440px; width: 100%; height: var(--h); transform: none; transition: none; }
+  .fold-card { width: 100%; height: auto; perspective: none; transform-style: flat; }
   .fold-card.is-open { width: 100%; }
-  .fold-card.is-open, .fold-card.is-closing { height: calc(var(--h) * 3); }
-  .flap { left: 0; top: 100%; width: 100%; transform-origin: 50% 0; }
-  .flap-b { top: var(--h); transform: rotateX(180deg); }
-  .flap-c { top: 100%; transform: rotateX(180deg) translateZ(-2px); }
-  .is-open .flap-b, .is-open .flap-c { transform: rotateX(0); }
-  .face.back { transform: rotateX(180deg) translateZ(1px); }
-  .fold-toggle { width: 100%; }
-  .is-open .fold-toggle { right: .6rem; }
+  .fold-card .panel-a, .fold-card .flap, .fold-card .face {
+    position: relative; inset: auto; left: auto; top: auto; width: auto; height: auto;
+    transform: none; transform-style: flat; transition: none;
+  }
+  .fold-card .face { backface-visibility: visible; -webkit-backface-visibility: visible; margin-top: 6px; }
+  .fold-card .face.back.cover { min-height: 400px; margin-top: 0; }
+  .fold-card .face.back.plain { display: none; }
+  .fold-card:not(.is-open) .panel-a, .fold-card:not(.is-open) .face.front { display: none; }
+  .fold-card.is-open .face.back { display: none; }
+  .fold-card.is-open .panel-a, .fold-card.is-open .face.front {
+    transform-origin: 50% 0; animation: unfold-down var(--fold-dur) var(--fold-ease) both;
+  }
+  .fold-card.is-open .flap-b > .face.front { animation-delay: 90ms; }
+  .fold-card.is-open .flap-c > .face.front { animation-delay: 180ms; }
+  .fold-toggle { width: 100%; height: 100%; transform: none; }
+  .is-open .fold-toggle { right: .6rem; height: auto; }
+  .quick-link { transform: none; }
   .panel-a img, .panel-a .paper-glyph { max-height: 230px; }
 }
+@keyframes unfold-down {
+  from { transform: perspective(900px) rotateX(-80deg); opacity: 0; }
+  to { transform: none; opacity: 1; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .fold-card.is-open .panel-a, .fold-card.is-open .face.front { animation: none; }
+}
+
+/* Without the card script (JavaScript off or fold.js failed), every card is flat and fully readable. */
+html:not(.cards-ready) .fold-card { width: auto; height: auto; perspective: none; transform-style: flat; grid-column: 1 / -1; }
+html:not(.cards-ready) .card-list { grid-template-columns: minmax(0, 720px); }
+html:not(.cards-ready) .fold-card .panel-a, html:not(.cards-ready) .fold-card .flap, html:not(.cards-ready) .fold-card .face {
+  position: relative; inset: auto; left: auto; top: auto; width: auto; height: auto;
+  transform: none; transform-style: flat; backface-visibility: visible; -webkit-backface-visibility: visible;
+}
+html:not(.cards-ready) .fold-card .face.back, html:not(.cards-ready) .fold-toggle, html:not(.cards-ready) .quick-link { display: none; }
+
 /* Flaps swinging toward the viewer must not cause sideways scrolling. */
 .view { overflow-x: clip; }
 
@@ -623,7 +652,10 @@ line.p { stroke: #7d7364; stroke-width: 1.5 !important; }
   .fold-card { width: auto !important; height: auto !important; transform: none !important; perspective: none; margin: 0 0 1.2rem; break-inside: avoid; border-top: 1px solid #ccc; padding-top: .6rem; }
   .fold-card, .fold-card * { transform-style: flat !important; backface-visibility: visible !important; }
   .fold-card .panel-a, .fold-card .flap, .fold-card .face { position: static !important; transform: none !important; width: auto !important; height: auto !important; overflow: visible; }
-  .fold-card .panel-a img, .paper-glyph, .flap-b > .face.front, .fold-card .tags, .flow { display: none !important; }
+  .fold-card .panel-a img, .paper-glyph, .about-more, .rd-card .flow { display: none !important; }
+  .fold-card .process { font-size: 9.5pt; margin-bottom: .3rem; }
+  .fold-card .process li { margin-bottom: .1rem; }
+  .fold-card .face h4 { margin: .3rem 0 .15rem; }
   .fold-card .panel-a h3 { margin: 0; }
   .fold-card .panel-a p { margin: 0 0 .3rem; }
   .btn { background: none !important; color: #111 !important; box-shadow: none !important; padding: 0; text-decoration: underline; }
@@ -633,3 +665,5 @@ line.p { stroke: #7d7364; stroke-width: 1.5 !important; }
   .stats dd { color: #111; }
   .paper-frame { display: none; }
 }
+.palette-empty { margin: 0; padding: .8rem 1.1rem; color: var(--muted); font-size: .9rem; }
+html:not(.cards-ready) .panel-a img, html:not(.cards-ready) .panel-a .paper-glyph { max-height: 260px; }
