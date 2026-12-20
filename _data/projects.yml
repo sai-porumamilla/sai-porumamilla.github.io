@@ -57,6 +57,7 @@
   tags: [PyTorch, Pix2Pix, ResNet-34 U-Net]
   quick: { label: Paper ↗, url: "https://github.com/sai-porumamilla/Deep_Learning_Project_2026/blob/main/report/Group3_Colorizing_1800s_Portraits.pdf" }
   links:
+    - { label: Read the case study, url: /colorizing-1800s-portraits/, internal: true }
     - { label: Read the paper ↗, url: "https://github.com/sai-porumamilla/Deep_Learning_Project_2026/blob/main/report/Group3_Colorizing_1800s_Portraits.pdf" }
     - { label: Code ↗, url: "https://github.com/sai-porumamilla/Deep_Learning_Project_2026" }
 

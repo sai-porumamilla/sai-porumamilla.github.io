@@ -153,7 +153,8 @@ h2::after { content: ""; display: block; width: 2.2rem; height: 3px; margin-top:
 }
 /* Open: the card takes a whole row so its flaps have room to unfold. */
 /* Every fragment target (cards, headings, views) clears the sticky header. */
-html { scroll-padding-top: calc(var(--header-h, 70px) + 16px); }
+/* Without JS --header-h is unset; the fallback covers the header wrapped onto two rows. */
+html { scroll-padding-top: calc(var(--header-h, 100px) + 16px); }
 .fold-card:focus { outline: none; }
 .fold-card:focus-visible { outline: 3px solid var(--accent); outline-offset: 5px; }
 .fold-card.is-open { grid-column: 1 / -1; width: calc(var(--w) * 3); justify-self: center; }
@@ -186,6 +187,7 @@ html { scroll-padding-top: calc(var(--header-h, 70px) + 16px); }
 }
 .panel-a {
   position: absolute; left: 0; top: 0; width: var(--w); height: var(--h);
+  padding-top: 2.6rem; /* room for the "Fold up ×" tab above the image */
   transform: translateZ(-3px);
 }
 .panel-a img, .img-placeholder {

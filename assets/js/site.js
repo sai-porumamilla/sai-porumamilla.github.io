@@ -31,7 +31,7 @@
   }
 
   var current = null;
-  function show(state, fromUser) {
+  function show(state, fromUser, savedY) {
     var previous = current;
     current = state.route;
     root.setAttribute('data-route', state.route);
@@ -54,7 +54,8 @@
       }
       return;
     }
-    if (state.target) state.target.scrollIntoView({ behavior: 'instant' });
+    if (savedY != null) window.scrollTo({ top: savedY, left: 0, behavior: 'instant' });
+    else if (state.target) state.target.scrollIntoView({ behavior: 'instant' });
     else window.scrollTo({ top: 0, left: 0, behavior: 'instant' });
     if (!active) return;
     if (state.route === '' && previous) {
@@ -126,7 +127,21 @@
   if (views.length) {
     root.classList.add('has-router');
     show(routeFromHash(), false);
-    window.addEventListener('hashchange', function () { cancelUnfold(); show(routeFromHash(), true); });
+    // Each history entry remembers its scroll, so Back and Forward land where you left off.
+    // New entries have no state, so they still scroll to their target or the top.
+    var saveTimer;
+    window.addEventListener('scroll', function () {
+      clearTimeout(saveTimer);
+      saveTimer = setTimeout(function () {
+        history.replaceState(Object.assign({}, history.state, { y: window.scrollY }), '');
+      }, 150);
+    }, { passive: true });
+    window.addEventListener('hashchange', function () {
+      cancelUnfold();
+      clearTimeout(saveTimer);
+      var y = history.state && typeof history.state.y === 'number' ? history.state.y : null;
+      show(routeFromHash(), true, y);
+    });
     // Escape refolds a section back to the sheet (cards and the palette handle Escape first).
     document.addEventListener('keydown', function (e) {
       if (e.key !== 'Escape' || e.defaultPrevented || !current) return;
@@ -214,23 +229,26 @@
   }
   function activate(li) {
     if (!li) return;
-    navigated = true;
+    var href = li.getAttribute('data-href');
+    // Only a real navigation hands focus to the router; otherwise focus goes back to the opener.
+    navigated = !!href && new URL(href, location.href).href !== location.href;
     dialog.close();
     if (li.getAttribute('data-action') === 'copy-email') {
       var b = document.querySelector('[data-copy-email]');
       if (b) copyEmail(b.getAttribute('data-copy-email'));
       return;
     }
-    var href = li.getAttribute('data-href');
-    if (href) location.href = href;
+    if (navigated) location.href = href;
   }
   function open() {
     if (dialog.open) return;
     opener = document.activeElement;
     navigated = false;
     input.value = '';
-    filter();
     dialog.showModal();
+    filter(); // after showModal, so the first result can scroll into view
+    var list = dialog.querySelector('[role="listbox"]');
+    if (list) list.scrollTop = 0;
     input.focus();
   }
 
