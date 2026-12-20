@@ -133,23 +133,42 @@ h2::after { content: ""; display: block; width: 2.2rem; height: 3px; margin-top:
 .paper-frame::after { bottom: -6px; right: -6px; transform: rotate(180deg); }
 
 /* ---------- Fold-out project cards (tri-fold) ---------- */
-.card-list { display: grid; gap: 2.5rem; margin-top: 2rem; }
+.card-list {
+  --w: min(310px, 29vw);
+  display: grid; grid-template-columns: repeat(auto-fill, var(--w)); justify-content: center;
+  gap: 2rem; margin-top: 2rem;
+}
 
 .fold-card {
-  --w: min(310px, 29vw);
-  --h: 420px;
+  --h: 470px;
   --speed: var(--fold-dur);
   position: relative;
-  width: calc(var(--w) * 3);
+  width: var(--w);
   height: var(--h);
-  margin: 0 auto;
   perspective: 2200px;
   transform-style: preserve-3d;
-  /* Folded: center the single square in the row. Open: slide left to make room. */
-  transform: translateX(var(--w));
-  transition: transform var(--speed) var(--fold-ease);
 }
-.fold-card.is-open { transform: none; }
+/* Open: the card takes a whole row so its flaps have room to unfold. */
+.fold-card.is-open { grid-column: 1 / -1; width: calc(var(--w) * 3); justify-self: center; }
+.quick-link {
+  position: absolute; z-index: 6; left: 1.1rem; top: 1rem; transform: translateZ(6px);
+  font-size: .8rem; font-weight: 650; text-decoration: none; color: #1a1a1a;
+  background: var(--accent); padding: .3rem .65rem; border-radius: 99px;
+}
+.quick-link:hover { color: #000; filter: brightness(1.08); }
+.fold-card.is-open .quick-link { display: none; }
+.award { color: #f2c46d; font-size: .85rem; font-weight: 600; margin: .2rem 0 0; }
+.paper-glyph {
+  display: grid; place-items: center; width: 100%; aspect-ratio: 1496 / 1076; margin-bottom: 1rem; border-radius: 2px;
+  background:
+    linear-gradient(135deg, transparent 49.6%, rgba(255, 255, 255, .07) 50%, rgba(0, 0, 0, .25) 50.4%, transparent 51%),
+    linear-gradient(45deg, transparent 49.6%, rgba(255, 255, 255, .05) 50%, rgba(0, 0, 0, .2) 50.4%, transparent 51%),
+    linear-gradient(160deg, #3a2a26, #241d1b);
+}
+.paper-glyph span { font-size: 3.4rem; font-weight: 750; color: var(--accent); letter-spacing: -.03em; text-shadow: 0 2px 0 rgba(0, 0, 0, .4); }
+.flap-c .face.front h4 + p { margin-top: 0; }
+.flap-c .face.front h4 { margin-bottom: .4rem; }
+.flap-c .face.front p { font-size: .88rem; line-height: 1.5; margin: 0 0 .8rem; }
 
 .panel, .face {
   border-radius: var(--radius);
@@ -194,7 +213,13 @@ h2::after { content: ""; display: block; width: 2.2rem; height: 3px; margin-top:
     linear-gradient(45deg, transparent 49.7%, rgba(255, 255, 255, .04) 50%, rgba(0, 0, 0, .14) 50.3%, transparent 51%),
     linear-gradient(160deg, #2e2e33, #1d1d20);
 }
-.cover h3 { font-size: 1.6rem; }
+.cover h3 { font-size: 1.5rem; }
+.cover .cover-art {
+  position: absolute; left: 1.1rem; top: 3.2rem; width: calc(100% - 2.2rem); height: 34%;
+  object-fit: cover; border-radius: 2px; margin: 0; opacity: .9;
+  box-shadow: 0 6px 14px rgba(0, 0, 0, .35);
+}
+.cover .cover-art.paper-glyph { aspect-ratio: auto; }
 .cover p:not(.eyebrow) { color: #d6d1c9; margin: 0 0 1rem; }
 /* Dog-ear in the top-right corner hints that it can be opened. */
 .cover::after {
@@ -211,13 +236,14 @@ h2::after { content: ""; display: block; width: 2.2rem; height: 3px; margin-top:
 .unfold-hint { color: var(--accent); font-weight: 650; font-size: .9rem; }
 
 .face h4 { font-size: .8rem; text-transform: uppercase; letter-spacing: .12em; color: var(--accent); margin-bottom: .8rem; }
-.process { margin: 0; padding-left: 1.2rem; font-size: .95rem; }
+.process { margin: 0; padding-left: 1.2rem; font-size: .92rem; }
 .process li { margin-bottom: .55rem; }
 .process li::marker { color: var(--accent); font-weight: 700; }
 .flap-c .face.front p { font-size: .95rem; }
 .tags { list-style: none; padding: 0; display: flex; flex-wrap: wrap; gap: .4rem; margin: .4rem 0 1rem; }
 .tags li { font-size: .78rem; padding: .15rem .55rem; border-radius: 99px; background: var(--accent-soft); color: #f0b4a5; }
-.card-links { display: flex; flex-direction: column; gap: .6rem; align-items: flex-start; }
+.card-links { display: flex; flex-wrap: wrap; gap: .5rem; align-items: flex-start; }
+.card-links .btn { padding: .45rem .8rem; font-size: .88rem; }
 
 /* The toggle covers the folded card; once open it becomes a small "fold up" tab. */
 .fold-toggle {
@@ -236,7 +262,9 @@ h2::after { content: ""; display: block; width: 2.2rem; height: 3px; margin-top:
 /* Phones: fold vertically instead of sideways. */
 @media (max-width: 760px) {
   /* Height changes instantly; only transforms animate. */
-  .fold-card { --w: 100%; --h: 400px; width: 100%; height: var(--h); transform: none; transition: none; }
+  .card-list { --w: 100%; grid-template-columns: 1fr; }
+  .fold-card { --h: 440px; width: 100%; height: var(--h); transform: none; transition: none; }
+  .fold-card.is-open { width: 100%; }
   .fold-card.is-open, .fold-card.is-closing { height: calc(var(--h) * 3); }
   .flap { left: 0; top: 100%; width: 100%; transform-origin: 50% 0; }
   .flap-b { top: var(--h); transform: rotateX(180deg); }
