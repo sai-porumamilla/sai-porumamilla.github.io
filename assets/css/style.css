@@ -55,6 +55,7 @@ a:hover { color: #fff; }
   backdrop-filter: blur(8px);
   border-bottom: 1px solid var(--crease);
 }
+.header-static .site-header { position: relative; }
 .brand { display: flex; align-items: center; gap: .6rem; font-weight: 650; text-decoration: none; letter-spacing: .01em; }
 .brand-mark { width: 26px; height: 26px; color: var(--accent-text); }
 .site-header nav { display: flex; gap: clamp(.8rem, 2.5vw, 1.8rem); }
@@ -151,8 +152,10 @@ h2::after { content: ""; display: block; width: 2.2rem; height: 3px; margin-top:
   transform-style: preserve-3d;
 }
 /* Open: the card takes a whole row so its flaps have room to unfold. */
-.fold-card { scroll-margin-top: 90px; }
+/* Every fragment target (cards, headings, views) clears the sticky header. */
+html { scroll-padding-top: calc(var(--header-h, 70px) + 16px); }
 .fold-card:focus { outline: none; }
+.fold-card:focus-visible { outline: 3px solid var(--accent); outline-offset: 5px; }
 .fold-card.is-open { grid-column: 1 / -1; width: calc(var(--w) * 3); justify-self: center; }
 .quick-link {
   position: absolute; z-index: 6; left: 1.1rem; top: 1rem; transform: translateZ(6px);
@@ -211,7 +214,7 @@ h2::after { content: ""; display: block; width: 2.2rem; height: 3px; margin-top:
 
 /* The cover is what you see when the card is folded. */
 .cover {
-  display: flex; flex-direction: column; justify-content: flex-end;
+  display: flex; flex-direction: column; justify-content: flex-start;
   background:
     linear-gradient(135deg, transparent 49.7%, rgba(255, 255, 255, .06) 50%, rgba(0, 0, 0, .18) 50.3%, transparent 51%),
     linear-gradient(45deg, transparent 49.7%, rgba(255, 255, 255, .04) 50%, rgba(0, 0, 0, .14) 50.3%, transparent 51%),
@@ -219,11 +222,12 @@ h2::after { content: ""; display: block; width: 2.2rem; height: 3px; margin-top:
 }
 .cover h3 { font-size: 1.5rem; }
 .cover .cover-art {
-  position: absolute; left: 1.1rem; top: 3.2rem; width: calc(100% - 2.2rem); height: 26%;
-  object-fit: cover; border-radius: 2px; margin: 0; opacity: .9;
+  position: static; flex: 0 0 auto; display: block; width: 100%; height: 122px;
+  object-fit: cover; border-radius: 2px; margin: 1.9rem 0 auto; opacity: .9;
   box-shadow: 0 6px 14px rgba(0, 0, 0, .35);
 }
-.cover .cover-art.paper-glyph { aspect-ratio: auto; }
+.cover .cover-art.paper-glyph { display: grid; aspect-ratio: auto; }
+.cover .cover-art + .eyebrow { margin-top: 1rem; }
 .cover p:not(.eyebrow) { color: #d6d1c9; margin: 0 0 1rem; }
 /* Dog-ear in the top-right corner hints that it can be opened. */
 .cover::after {
@@ -296,7 +300,7 @@ h2::after { content: ""; display: block; width: 2.2rem; height: 3px; margin-top:
 
 .site-header { flex-wrap: wrap; }
 .route-nav a[aria-current="page"] { color: var(--ink); box-shadow: 0 2px 0 var(--accent); }
-.utility { display: flex; gap: .5rem; align-items: center; }
+.utility { display: flex; flex-wrap: wrap; gap: .5rem; align-items: center; }
 .util-btn {
   font: inherit; font-size: .85rem; line-height: 1; color: var(--ink); text-decoration: none;
   background: rgba(255, 255, 255, .06); border: 1px solid rgba(255, 255, 255, .12);
@@ -320,7 +324,7 @@ h2::after { content: ""; display: block; width: 2.2rem; height: 3px; margin-top:
 .js[data-route="studio"] #studio, .js[data-route="about"] #about,
 .js [data-view].is-active { display: block; }
 .js:not([data-route]) .landing, .js[data-route=""] .landing { display: grid; }
-.view { margin-bottom: 3rem; scroll-margin-top: 80px; }
+.view { margin-bottom: 3rem; }
 .view-head { display: flex; align-items: center; gap: 1rem; margin: 1rem 0 1.6rem; }
 .view-head h2 { margin: 0; }
 .view-head h2:focus { outline: none; }
@@ -542,7 +546,7 @@ h2::after { content: ""; display: block; width: 2.2rem; height: 3px; margin-top:
   font: inherit; font-size: .85rem; color: var(--ink); cursor: pointer;
   background: transparent; border: 1px solid rgba(255, 255, 255, .18); border-radius: 99px; padding: .35rem .8rem;
 }
-.cv-tabs button[aria-pressed="true"] { background: var(--accent); color: #1a1a1a; border-color: var(--accent); font-weight: 650; }
+.cv-tabs button[aria-pressed="true"] { background: var(--accent); color: #111; border-color: var(--accent); font-weight: 650; }
 .cv-body { display: grid; grid-template-columns: minmax(220px, 380px) 1fr; gap: 2rem; align-items: center; margin-top: 1.5rem; }
 @media (max-width: 760px) { .cv-body { grid-template-columns: 1fr; } }
 .cv-svg { width: 100%; height: auto; }
@@ -570,7 +574,7 @@ line.p { stroke: #7d7364; stroke-width: 1.5 !important; }
 
 /* Phones and narrow windows (< 1000px, where a tri-fold won't fit): a content-sized vertical
    accordion. Folded shows the cover; open stacks the three panels, each unfolding downward. */
-@media (max-width: 999px) {
+@media screen and (max-width: 999px), screen and (width < 1000px) {
   .card-list { --w: min(100%, 560px); grid-template-columns: var(--w); }
   .fold-card { width: 100%; height: auto; perspective: none; transform-style: flat; }
   .fold-card.is-open { width: 100%; }
@@ -580,9 +584,10 @@ line.p { stroke: #7d7364; stroke-width: 1.5 !important; }
   }
   .fold-card .face { backface-visibility: visible; -webkit-backface-visibility: visible; margin-top: 6px; }
   .fold-card .face.back.cover { min-height: 400px; margin-top: 0; }
+  .cover .cover-art { height: 110px; }
   .fold-card .face.back.plain { display: none; }
-  .fold-card:not(.is-open) .panel-a, .fold-card:not(.is-open) .face.front { display: none; }
-  .fold-card.is-open .face.back { display: none; }
+  html.cards-ready .fold-card:not(.is-open) .panel-a, html.cards-ready .fold-card:not(.is-open) .face.front { display: none; }
+  html.cards-ready .fold-card.is-open .face.back { display: none; }
   .fold-card.is-open .panel-a, .fold-card.is-open .face.front {
     transform-origin: 50% 0; animation: unfold-down var(--fold-dur) var(--fold-ease) both;
   }
@@ -664,6 +669,9 @@ html:not(.cards-ready) .fold-card .face.back, html:not(.cards-ready) .fold-toggl
   .stats div { background: none; border: 1px solid #ccc; }
   .stats dd { color: #111; }
   .paper-frame { display: none; }
+  /* Same project content whatever the route or which cards are open. */
+  .fold-card .panel-a, .fold-card .face.front { display: block !important; animation: none !important; opacity: 1 !important; }
+  .fold-card .face.back { display: none !important; }
 }
 .palette-empty { margin: 0; padding: .8rem 1.1rem; color: var(--muted); font-size: .9rem; }
 html:not(.cards-ready) .panel-a img, html:not(.cards-ready) .panel-a .paper-glyph { max-height: 260px; }
