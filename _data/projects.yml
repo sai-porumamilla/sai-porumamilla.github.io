@@ -1,4 +1,5 @@
 # Projects shown as fold-out cards on the homepage, in order.
+# links: the first one is drawn as the main button.
 - id: vinyl
   title: Smart Vinyl Player
   context: User Interface I · Project 1
@@ -8,23 +9,27 @@
   process_title: How I designed it
   process:
     - Studied the affordances of a real turntable and where hands cause damage
-    - Interviewed vinyl listeners about pausing, skipping and flipping records
+    - Interviewed three vinyl listeners about pausing, skipping and flipping records
     - Sketched 10-plus-10 ideas for three problems, then a storyboard and a hybrid sketch
     - Built a working mock-up of the front touchscreen and a companion phone app
   outcome: Signifiers, constraints and feedback replace grabbing the tonearm. Pause, skip and scrub on the screen move the arm for you.
-  tags: [UI design, HTML/CSS/JS, Prototyping]
-  case_study: /smart-vinyl-player/
-  live: https://sai-porumamilla.github.io/UI-Project_1/
+  tags: [UI design, Svelte 5, Vite]
+  links:
+    - { label: Read the case study, url: /smart-vinyl-player/, internal: true }
+    - { label: Try the live app ↗, url: "https://sai-porumamilla.github.io/UI-Project_1/" }
 - id: portraits
   title: Colorizing 1800s Portraits
-  context: Project page in progress
-  cover_line: Bringing color to 19th-century portrait photographs.
-  image:
-  image_alt:
-  process_title: Approach
+  context: Deep Learning · Team of 3
+  cover_line: A GAN that adds color to 19th-century daguerreotypes.
+  image: /assets/img/portraits-before-after.jpg
+  image_alt: Two real daguerreotypes from the Library of Congress, each shown in black and white and colorized by the final model
+  process_title: How we built it
   process:
-    - Details coming from the project page that's being drafted now
-  outcome:
-  tags: []
-  case_study:
-  live:
+    - Turned modern FFHQ faces into fake 1800s plates by simulating blue-sensitive film and damage
+    - Trained a Pix2Pix-style conditional GAN that predicts color and keeps the photo's own lightness
+    - Compared nine model variants on simulated plates and 243 real daguerreotypes
+  outcome: The best model cut FID from 28.1 (Pix2Pix) to 24.7 with fewer than half the parameters.
+  tags: [PyTorch, Pix2Pix, ResNet-34 U-Net]
+  links:
+    - { label: Read the paper ↗, url: "https://github.com/sai-porumamilla/Deep_Learning_Project_2026/blob/main/report/Group3_Colorizing_1800s_Portraits.pdf" }
+    - { label: Code ↗, url: "https://github.com/sai-porumamilla/Deep_Learning_Project_2026" }

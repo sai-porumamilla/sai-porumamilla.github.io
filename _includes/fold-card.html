@@ -38,9 +38,8 @@
         {% if p.outcome %}<h4>Result</h4><p>{{ p.outcome }}</p>{% endif %}
         {% if p.tags.size > 0 %}<ul class="tags">{% for t in p.tags %}<li>{{ t }}</li>{% endfor %}</ul>{% endif %}
         <p class="card-links">
-          {% if p.case_study %}<a class="btn" href="{{ p.case_study | relative_url }}">Read the case study</a>{% endif %}
-          {% if p.live %}<a class="btn ghost" href="{{ p.live }}">Try the live app ↗</a>{% endif %}
-          {% unless p.case_study or p.live %}<span class="muted">Case study coming soon.</span>{% endunless %}
+          {% for l in p.links %}<a class="btn{% unless forloop.first %} ghost{% endunless %}" href="{% if l.internal %}{{ l.url | relative_url }}{% else %}{{ l.url }}{% endif %}">{{ l.label }}</a>{% endfor %}
+          {% if p.links.size == 0 or p.links == nil %}<span class="muted">Case study coming soon.</span>{% endif %}
         </p>
       </div>
     </div>
