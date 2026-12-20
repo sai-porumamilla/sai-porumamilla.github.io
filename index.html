@@ -95,11 +95,9 @@ Each quadrant is a link to one hash route. Without JS everything below is one lo
 <section class="view" id="about" data-view="about" aria-labelledby="about-title">
   {% include view-head.html title="About &amp; Resume" id="about-title" %}
   <div class="sheet split">
-    <figure class="paper-frame small">
-      <img src="{{ '/assets/img/photo-placeholder.svg' | relative_url }}" alt="Photo of Sai (placeholder)">
-    </figure>
+    {% include photo-frame.html small=true %}
     <div>
-      <p>I'm Sai Mukunda Porumamilla, a BS/MEng computer science student at the University of Cincinnati and an R&amp;D co-op at Siemens Digital Industries Software. I'm the Social Media &amp; Marketing Chair for UC SASE and ColorStack, and I fold origami as @sai_folds.</p>
+      <p>I'm Sai Mukunda Porumamilla, a BS/MEng computer science student at the University of Cincinnati. I've done three R&amp;D rotations at Siemens Digital Industries Software. I'm the Social Media &amp; Marketing Chair for UC SASE and ColorStack, and I fold origami as @sai_folds.</p>
       <h3 class="about-h">Education</h3>
       <p>University of Cincinnati, College of Engineering and Applied Science. BS in Computer Science with a minor in Mathematics, and MEng in Computer Science, expected May 2028.</p>
       <h3 class="about-h">Leadership</h3>
@@ -108,7 +106,7 @@ Each quadrant is a link to one hash route. Without JS everything below is one lo
         <li><strong>UC ColorStack, Social Media &amp; Marketing Chair:</strong> grew views 900% to 82K and followers 18% in 90 days with event and recruitment graphics.</li>
       </ul>
       <p class="about-actions">
-        {% if site.resume_pdf %}<a class="btn" href="{{ site.resume_pdf | relative_url }}" download>Download resume (PDF)</a>{% else %}<span class="todo">Resume PDF link</span>{% endif %}
+        {% if site.resume_pdf %}<a class="btn" href="{{ site.resume_pdf | relative_url }}" target="_blank" rel="noopener">Resume (PDF) ↗</a>{% else %}<span class="todo">Resume PDF link</span>{% endif %}
         {% if site.email %}<button class="btn ghost" type="button" data-copy-email="{{ site.email }}">Copy email</button>{% endif %}
         <a class="btn ghost" href="{{ site.linkedin_url }}">LinkedIn ↗</a>
         <a class="btn ghost" href="{{ site.github_url }}">GitHub ↗</a>

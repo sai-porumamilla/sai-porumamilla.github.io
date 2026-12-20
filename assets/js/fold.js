@@ -32,7 +32,10 @@
   document.querySelectorAll('[data-fold]').forEach(function (card) {
     setOpen(card, false);
     card.querySelector('.fold-toggle').addEventListener('click', function () {
-      setOpen(card, !card.classList.contains('is-open'));
+      var open = !card.classList.contains('is-open');
+      setOpen(card, open);
+      // Opening moves the card to its own row; keep it in view.
+      if (open) card.scrollIntoView({ block: 'nearest', behavior: reduceMotion ? 'auto' : 'smooth' });
     });
   });
 

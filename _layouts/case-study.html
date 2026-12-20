@@ -11,7 +11,7 @@ body_class: case-study
   <aside class="glance" aria-label="At a glance">
     <p class="eyebrow">At a glance</p>
     <dl>{% for g in page.glance %}<div><dt>{{ g.k }}</dt><dd>{{ g.v }}</dd></div>{% endfor %}</dl>
-    <p class="glance-links">{% for l in page.glance_links %}<a class="btn{% unless forloop.first %} ghost{% endunless %}" href="{{ l.url }}">{{ l.label }}</a>{% endfor %}</p>
+    {% if page.glance_links %}<p class="glance-links">{% for l in page.glance_links %}<a class="btn{% unless forloop.first %} ghost{% endunless %}" href="{{ l.url }}">{{ l.label }}</a>{% endfor %}</p>{% endif %}
   </aside>
   {% endif %}
   {{ content | remove_first: parts[0] | remove_first: '</h1>' }}

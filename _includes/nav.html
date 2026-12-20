@@ -8,7 +8,7 @@
   </nav>
   <div class="utility" role="group" aria-label="Quick actions">
     {% if site.resume_pdf %}
-      <a class="util-btn" href="{{ site.resume_pdf | relative_url }}" download>Resume <span aria-hidden="true">↓</span></a>
+      <a class="util-btn" href="{{ site.resume_pdf | relative_url }}" target="_blank" rel="noopener">Resume <span aria-hidden="true">↗</span></a>
     {% else %}
       <button class="util-btn" type="button" disabled>Resume <span aria-hidden="true">↓</span></button>
     {% endif %}

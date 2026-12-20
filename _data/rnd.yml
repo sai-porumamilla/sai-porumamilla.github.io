@@ -10,7 +10,7 @@
     - { label: Runs per plugin, value: "10" }
     - { label: Claude Code cache hit rate, value: "~95%" }
     - { label: Maintainability vs Copilot (same model), value: "+22%" }
-    - { label: Peak cyclomatic complexity, value: "6 vs 14" }
+    - { label: "Peak cyclomatic complexity (lower is better)", value: "Copilot 6 · Sonnet 14" }
   outcome: Terse instruction hooks performed best, and the work earned an approved follow-on project.
   tags: [Claude Code, GitHub Copilot, Docker, FastAPI]
 - id: fl
@@ -20,7 +20,7 @@
   flow: [Text2CAD data split across 3 clients, Local training on each client, Flower (flwr) server aggregates, Shared model without centralizing data]
   stats:
     - { label: Distributed clients, value: "3" }
-  outcome: A proof-of-concept federated learning pipeline that trains without moving sensitive data.
+  outcome: Initiated a proof-of-concept federated learning pipeline, so models can train without centralizing sensitive data.
   tags: [Flower (flwr), Federated learning, Differential privacy]
 - id: sim
   when: Rotation 1 · AI Software Development Co-op · Jan – May 2025

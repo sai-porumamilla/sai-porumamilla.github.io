@@ -7,6 +7,7 @@ exclude:
   - README.md
 
 email: sai.muku.poru@gmail.com
+photo:        # e.g. /assets/img/sai.jpg (add your photo to show it in the paper frame)
 resume_pdf: /assets/Sai_Porumamilla_Resume.pdf
 origami_url: https://www.instagram.com/sai_folds/
 linkedin_url: https://www.linkedin.com/in/sai-mukunda-porumamilla

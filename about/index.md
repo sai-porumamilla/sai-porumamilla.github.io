@@ -3,21 +3,24 @@ layout: page
 title: About
 ---
 
-<figure class="paper-frame">
-  <img src="{{ '/assets/img/photo-placeholder.svg' | relative_url }}" alt="Photo of Sai (placeholder)">
-</figure>
+{% include photo-frame.html %}
 
 # About me
 
-<p class="todo">Placeholder text. Sai to replace with their own words.</p>
+I'm Sai Mukunda Porumamilla, a computer science student at the University of Cincinnati working toward a BS in Computer Science (minor in Mathematics) and an MEng in Computer Science, expected May 2028.
 
-I'm Sai Porumamilla, a software engineering student looking for an internship. I like building things people can feel: interfaces with clear affordances, honest feedback and no wasted motion.
+## Work
 
-## What I work on
+I spent three rotations as an AI software development co-op and intern at Siemens Digital Industries Software: a CAD-to-simulation digital twin for robotics, a federated learning proof of concept for LLM training, and benchmarks of AI coding agents. The details are on the [R&amp;D page]({{ '/#experience' | relative_url }}).
 
-- **Interfaces and prototypes:** HTML, CSS and JavaScript mock-ups that behave like the real thing, such as the [Smart Vinyl Player]({{ '/smart-vinyl-player/' | relative_url }}).
-- **Image and data projects:** like colorizing 1800s portrait photographs.
+## Projects
+
+I like building things people can feel: interfaces with clear affordances and honest feedback, like the [Smart Vinyl Player]({{ '/smart-vinyl-player/' | relative_url }}), and hackathon builds like Randy the Otter, which won Best Design at SASEhack 2026. See them all on the [Projects page]({{ '/#projects' | relative_url }}).
+
+## Leadership
+
+I'm the Social Media &amp; Marketing Chair for UC SASE and UC ColorStack, where I grew SASE's views 440% to 159K and ColorStack's 900% to 82K in 90 days.
 
 ## Away from the keyboard
 
-I fold origami. A good model is a set of small, exact steps where every crease has a reason, which is how I try to write software too.
+I fold modular origami and light-art pieces as [@sai_folds]({{ site.origami_url }}).

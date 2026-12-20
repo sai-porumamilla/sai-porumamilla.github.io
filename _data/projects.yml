@@ -25,7 +25,7 @@
 - id: randy
   title: Randy the Otter
   context: SASEhack 2026 · Team of 3
-  award: Best Design Hack · Pitch finalist
+  award: Best Design · Pitch finalist
   glyph: R
   cover_line: A pixel otter who keeps you company through the job hunt.
   process_title: What it does
@@ -77,7 +77,6 @@
 - id: gemistudi
   title: GemiStudi
   context: RevUC 2025 · Team of 4
-  award: Best Use of Gemini API
   glyph: G
   cover_line: A Python tutor that lives inside VS Code.
   process_title: What it does
@@ -91,7 +90,7 @@
     - { label: Code ↗, url: "https://github.com/MaxwellABlevins/GemiStudi" }
 
 - id: snapscheduli
-  title: Snap Scheduli
+  title: SnapScheduli
   context: Personal project · Summer 2025
   glyph: S
   cover_line: Photograph your class schedule, get a calendar file.
@@ -100,7 +99,7 @@
     - Google Cloud Vision reads the photo of your schedule
     - The backend extracts one editable "template" week
     - The app expands your corrected week into a multi-week .ics for Google or Apple Calendar
-  my_part: I started it and wrote most of it, including the move to Expo/React Native for web and mobile, the shared EventBubble component, and fixes for time zones and events that spill into the next day.
+  my_part: I started it and wrote most of it, building the React Native (Expo) client for web and mobile, the shared EventBubble component, and the "template week" data model that fixed event-spanning and date-edit bugs.
   tags: [React Native, TypeScript, Flask, Cloud Vision]
   links:
     - { label: Code ↗, url: "https://github.com/sai-porumamilla/snap-scheduli" }

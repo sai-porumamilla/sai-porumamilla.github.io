@@ -5,23 +5,35 @@
   if (!root) return;
   var C = 200, T = 400 * Math.tan(Math.PI / 8); // 22.5 degree kite folds
 
-  // Square (preliminary) base: the center vertex has 8 creases, valley diagonals and
-  // mountain book folds, except one book-fold ray that collapses as a valley (Maekawa: |M - V| = 2).
+  // Square (preliminary) base, seen from the colored side. Both book folds are mountains;
+  // one diagonal folds as a valley and the other lies flat across the front and back faces.
+  // Center vertex: 4 M + 2 V, so |M - V| = 2 (Maekawa).
   var square = [
-    [C, C, 0, 0, 'V'], [C, C, 400, 0, 'V'], [C, C, 400, 400, 'V'], [C, C, 0, 400, 'V'],
-    [C, C, C, 0, 'M'], [C, C, 400, C, 'M'], [C, C, C, 400, 'M'], [C, C, 0, C, 'V']
+    [C, C, C, 0, 'M'], [C, C, 400, C, 'M'], [C, C, C, 400, 'M'], [C, C, 0, C, 'M'],
+    [C, C, 400, 0, 'V'], [C, C, 0, 400, 'V'],
+    [C, C, 0, 0, 'P'], [C, C, 400, 400, 'P']
   ];
+  // Waterbomb base: the square base turned inside out. The diagonals and book folds trade
+  // roles: all four diagonal rays are mountains, one book fold is a valley, the other lies flat.
+  var waterbomb = [
+    [C, C, 0, 0, 'M'], [C, C, 400, 0, 'M'], [C, C, 400, 400, 'M'], [C, C, 0, 400, 'M'],
+    [C, C, 0, C, 'V'], [C, C, 400, C, 'V'],
+    [C, C, C, 0, 'P'], [C, C, C, 400, 'P']
+  ];
+  // Seeing a crease pattern from the back mirrors it and swaps every mountain and valley.
   function flip(segs) {
-    return segs.map(function (s) { return [s[0], s[1], s[2], s[3], s[4] === 'M' ? 'V' : s[4] === 'V' ? 'M' : 'P']; });
+    return segs.map(function (s) {
+      return [400 - s[0], s[1], 400 - s[2], s[3], s[4] === 'M' ? 'V' : s[4] === 'V' ? 'M' : 'P'];
+    });
   }
   var patterns = {
     square: {
       segs: square, vertex: [C, C],
-      blurb: 'The square base (preliminary base) starts the crane and many flowers. Valley-fold both diagonals, mountain-fold the book folds, and collapse.'
+      blurb: 'The square base (preliminary base) starts the crane and many flowers. Both book folds are mountains, one diagonal is a valley, and the other diagonal stays flat across the front and back.'
     },
     waterbomb: {
-      segs: flip(square), vertex: [C, C],
-      blurb: 'The waterbomb base uses the same creases as the square base with every mountain and valley swapped, which is what you get by turning the paper over.'
+      segs: waterbomb, vertex: [C, C],
+      blurb: 'The waterbomb base is the square base turned inside out: the diagonals and the book folds trade jobs, so the diagonals are mountains and one book fold is a valley.'
     },
     kite: {
       segs: [[0, 0, 400, 400, 'P'], [0, 0, 400, T, 'V'], [0, 0, T, 400, 'V']],
@@ -30,7 +42,7 @@
     blintz: {
       segs: [[0, 0, 400, 400, 'P'], [400, 0, 0, 400, 'P'], [C, 0, C, 400, 'P'], [0, C, 400, C, 'P'],
         [C, 0, 400, C, 'V'], [400, C, C, 400, 'V'], [C, 400, 0, C, 'V'], [0, C, C, 0, 'V']],
-      blurb: 'Blintzing folds all four corners to the center, making a smaller square with the same base points. Many modular units start here.'
+      blurb: 'Blintzing folds all four corners to the center, giving a square half the area with four flaps meeting in the middle. Many modular units start here.'
     }
   };
 

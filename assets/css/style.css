@@ -136,6 +136,7 @@ h2::after { content: ""; display: block; width: 2.2rem; height: 3px; margin-top:
 .card-list {
   --w: min(310px, 29vw);
   display: grid; grid-template-columns: repeat(auto-fill, var(--w)); justify-content: center;
+  grid-auto-flow: dense;
   gap: 2rem; margin-top: 2rem;
 }
 
@@ -215,7 +216,7 @@ h2::after { content: ""; display: block; width: 2.2rem; height: 3px; margin-top:
 }
 .cover h3 { font-size: 1.5rem; }
 .cover .cover-art {
-  position: absolute; left: 1.1rem; top: 3.2rem; width: calc(100% - 2.2rem); height: 34%;
+  position: absolute; left: 1.1rem; top: 3.2rem; width: calc(100% - 2.2rem); height: 26%;
   object-fit: cover; border-radius: 2px; margin: 0; opacity: .9;
   box-shadow: 0 6px 14px rgba(0, 0, 0, .35);
 }
@@ -230,7 +231,7 @@ h2::after { content: ""; display: block; width: 2.2rem; height: 3px; margin-top:
   transition: transform .25s var(--fold-ease);
 }
 .fold-card:not(.is-open):has(.fold-toggle:hover, .fold-toggle:focus-visible) .cover::after { transform: scale(1.3); }
-@media (hover: hover) and (min-width: 761px) and (prefers-reduced-motion: no-preference) {
+@media (hover: hover) and (min-width: 1000px) and (prefers-reduced-motion: no-preference) {
   .fold-card:not(.is-open):has(.fold-toggle:hover) .flap-b { transform: rotateY(-168deg); transition-delay: 0s; }
 }
 .unfold-hint { color: var(--accent); font-weight: 650; font-size: .9rem; }
@@ -259,21 +260,7 @@ h2::after { content: ""; display: block; width: 2.2rem; height: 3px; margin-top:
 .is-open .fold-toggle::before { content: "Fold up ×"; }
 .is-open .fold-toggle .sr-only { display: none; }
 
-/* Phones: fold vertically instead of sideways. */
-@media (max-width: 760px) {
-  /* Height changes instantly; only transforms animate. */
-  .card-list { --w: 100%; grid-template-columns: 1fr; }
-  .fold-card { --h: 440px; width: 100%; height: var(--h); transform: none; transition: none; }
-  .fold-card.is-open { width: 100%; }
-  .fold-card.is-open, .fold-card.is-closing { height: calc(var(--h) * 3); }
-  .flap { left: 0; top: 100%; width: 100%; transform-origin: 50% 0; }
-  .flap-b { top: var(--h); transform: rotateX(180deg); }
-  .flap-c { top: 100%; transform: rotateX(180deg) translateZ(-2px); }
-  .is-open .flap-b, .is-open .flap-c { transform: rotateX(0); }
-  .face.back { transform: rotateX(180deg) translateZ(1px); }
-  .fold-toggle { width: 100%; }
-  .is-open .fold-toggle { right: .6rem; }
-}
+
 
 @media (prefers-reduced-motion: reduce) {
   .fold-card, .flap { transition-duration: .01s !important; transition-delay: 0s !important; }
@@ -572,3 +559,31 @@ line.p { stroke: #b3aa9b; stroke-width: 1.5 !important; }
 .glance dd { margin: 0; }
 @media (max-width: 560px) { .glance dl div { grid-template-columns: 1fr; gap: .1rem; } }
 .glance-links { display: flex; flex-wrap: wrap; gap: .5rem; margin: 0; }
+
+/* Phones and narrow windows: cards fold vertically instead of sideways (a tri-fold needs ~930px). */
+@media (max-width: 999px) {
+  /* Height changes instantly; only transforms animate. */
+  .card-list { --w: min(100%, 560px); grid-template-columns: var(--w); }
+  .fold-card { --h: 440px; width: 100%; height: var(--h); transform: none; transition: none; }
+  .fold-card.is-open { width: 100%; }
+  .fold-card.is-open, .fold-card.is-closing { height: calc(var(--h) * 3); }
+  .flap { left: 0; top: 100%; width: 100%; transform-origin: 50% 0; }
+  .flap-b { top: var(--h); transform: rotateX(180deg); }
+  .flap-c { top: 100%; transform: rotateX(180deg) translateZ(-2px); }
+  .is-open .flap-b, .is-open .flap-c { transform: rotateX(0); }
+  .face.back { transform: rotateX(180deg) translateZ(1px); }
+  .fold-toggle { width: 100%; }
+  .is-open .fold-toggle { right: .6rem; }
+  .panel-a img, .panel-a .paper-glyph { max-height: 230px; }
+}
+/* Flaps swinging toward the viewer must not cause sideways scrolling. */
+.view { overflow-x: clip; }
+
+.photo-monogram {
+  display: grid; place-items: center; aspect-ratio: 1; width: 100%;
+  font-size: clamp(2.5rem, 8vw, 4.5rem); font-weight: 750; letter-spacing: -.04em; color: var(--accent);
+  background:
+    linear-gradient(135deg, transparent 49.7%, rgba(0, 0, 0, .12) 50%, transparent 50.6%),
+    linear-gradient(45deg, transparent 49.7%, rgba(0, 0, 0, .1) 50%, transparent 50.6%),
+    #2a2a2d;
+}
