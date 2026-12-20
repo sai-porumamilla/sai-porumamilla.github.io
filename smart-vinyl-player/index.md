@@ -180,9 +180,9 @@ The **bottom half** has ten variations on the arched gauge:
 - **Speaker icon:** sound waves that grow with the volume.
 - **Volume bar:** one that appears, or drops down, over Now Playing.
 - **Timing:** how long the gauge stays on screen.
-- **Knob feedback:** haptic and vibration feedback in the knob itself, and a red or green glow around the knob.
+- **Knob feedback:** haptic and vibration feedback in the knob itself, a plain knob with no marks, and a red or green glow around the knob.
 
-The arched gauge became the volume meter, which appears whenever either knob or the phone changes the volume. The second row of ideas, the wrong-speed warning, "record playing, cannot change" and "size detected", became the speed lock and disc-size detection after P3's interview comment.
+The arched gauge became the volume meter, which appears whenever the volume knob or the phone changes the volume. The second row of ideas, the wrong-speed warning, "record playing, cannot change" and "size detected", became the speed lock and disc-size detection after P3's interview comment.
 
 ![10-plus-10 sketch for knob feedback](images/sketch-10plus10-challenge2.webp)
 
