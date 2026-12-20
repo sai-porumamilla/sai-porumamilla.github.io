@@ -6,10 +6,10 @@ kramdown:
 exclude:
   - README.md
 
-# Fill these in to turn on the top bar's Copy Email and Resume buttons.
-email:          # e.g. you@example.com
-resume_pdf:     # e.g. /assets/Sai_Porumamilla_Resume.pdf
-origami_url: https://www.instagram.com/sai_folds/   # GUESS: confirm @sai_folds lives on Instagram
+email: sai.muku.poru@gmail.com
+resume_pdf: /assets/Sai_Porumamilla_Resume.pdf
+origami_url: https://www.instagram.com/sai_folds/
+linkedin_url: https://www.linkedin.com/in/sai-mukunda-porumamilla
 github_url: https://github.com/sai-porumamilla
 
 # The four quadrants of the landing sheet, in clockwise order from the top.

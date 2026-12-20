@@ -81,6 +81,7 @@ Each quadrant is a link to one hash route. Without JS everything below is one lo
       <p class="about-actions">
         {% if site.resume_pdf %}<a class="btn" href="{{ site.resume_pdf | relative_url }}" download>Download resume (PDF)</a>{% else %}<span class="todo">Resume PDF link</span>{% endif %}
         {% if site.email %}<button class="btn ghost" type="button" data-copy-email="{{ site.email }}">Copy email</button>{% endif %}
+        <a class="btn ghost" href="{{ site.linkedin_url }}">LinkedIn ↗</a>
         <a class="btn ghost" href="{{ site.github_url }}">GitHub ↗</a>
       </p>
       <p><a href="{{ '/about/' | relative_url }}">More about me →</a></p>

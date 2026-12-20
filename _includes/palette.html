@@ -13,6 +13,7 @@
       {% endfor %}{% endfor %}
       {% if site.resume_pdf %}<li role="option" data-href="{{ site.resume_pdf | relative_url }}" data-kind="Action">Download resume (PDF)</li>{% endif %}
       {% if site.email %}<li role="option" data-action="copy-email" data-kind="Action">Copy email address</li>{% endif %}
+      <li role="option" data-href="{{ site.linkedin_url }}" data-kind="Link">LinkedIn</li>
       <li role="option" data-href="{{ site.github_url }}" data-kind="Link">GitHub</li>
       <li role="option" data-href="{{ site.origami_url }}" data-kind="Link">@sai_folds origami</li>
     </ul>
