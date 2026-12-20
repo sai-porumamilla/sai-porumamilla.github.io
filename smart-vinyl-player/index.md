@@ -2,6 +2,15 @@
 layout: case-study
 title: Smart Vinyl Player
 description: UI case study of a smart record player with a front touchscreen and a companion phone app.
+glance:
+  - { k: Problem, v: "Everyone pauses, skips and stops a record by lifting the needle by hand, which can scratch it." }
+  - { k: Process, v: "Affordance study, 3 user interviews, 10-plus-10 sketches, storyboard, hybrid sketch, working mock-up." }
+  - { k: Solution, v: "A front touchscreen and companion phone app that move the tonearm for you, with signifiers, constraints and feedback." }
+  - { k: Built with, v: "Svelte 5 and Vite" }
+glance_links:
+  - { label: Try the live app ↗, url: "https://sai-porumamilla.github.io/UI-Project_1/" }
+  - { label: Source code ↗, url: "https://github.com/sai-porumamilla/UI-Project_1" }
+  - { label: Demo video ↗, url: "https://youtu.be/1EIqHLhcfME" }
 ---
 
 # Smart Vinyl Player
