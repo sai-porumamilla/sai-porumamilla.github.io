@@ -1,0 +1,30 @@
+# Projects shown as fold-out cards on the homepage, in order.
+- id: vinyl
+  title: Smart Vinyl Player
+  context: User Interface I · Project 1
+  cover_line: A record player that keeps your hands off the needle.
+  image: /assets/img/vinyl-player-display.jpg
+  image_alt: The player's front touchscreen on the Now Playing page, with a "Needle is on the record" strip at the bottom
+  process_title: How I designed it
+  process:
+    - Studied the affordances of a real turntable and where hands cause damage
+    - Interviewed vinyl listeners about pausing, skipping and flipping records
+    - Sketched 10-plus-10 ideas for three problems, then a storyboard and a hybrid sketch
+    - Built a working mock-up of the front touchscreen and a companion phone app
+  outcome: Signifiers, constraints and feedback replace grabbing the tonearm. Pause, skip and scrub on the screen move the arm for you.
+  tags: [UI design, HTML/CSS/JS, Prototyping]
+  case_study: /smart-vinyl-player/
+  live: https://sai-porumamilla.github.io/UI-Project_1/
+- id: portraits
+  title: Colorizing 1800s Portraits
+  context: Project page in progress
+  cover_line: Bringing color to 19th-century portrait photographs.
+  image:
+  image_alt:
+  process_title: Approach
+  process:
+    - Details coming from the project page that's being drafted now
+  outcome:
+  tags: []
+  case_study:
+  live:

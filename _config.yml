@@ -1,0 +1,7 @@
+title: Sai Porumamilla
+description: Software engineer. Portfolio of projects and UI case studies.
+markdown: kramdown
+kramdown:
+  input: GFM
+exclude:
+  - README.md

@@ -1,3 +1,9 @@
+---
+layout: case-study
+title: Smart Vinyl Player
+description: UI case study of a smart record player with a front touchscreen and a companion phone app.
+---
+
 # Smart Vinyl Player
 
 **Sai Porumamilla** · User Interface I, Project 1

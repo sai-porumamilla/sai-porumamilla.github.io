@@ -1,0 +1,48 @@
+{% assign p = include.project %}
+<article class="fold-card" id="card-{{ p.id }}" data-fold>
+  <button class="fold-toggle" type="button" aria-expanded="false" aria-controls="card-{{ p.id }}-inside">
+    <span class="sr-only">Unfold {{ p.title }}</span>
+  </button>
+
+  <!-- Panel A: stays put. Seen once the card is open. -->
+  <div class="panel panel-a">
+    {% if p.image %}
+      <img src="{{ p.image | relative_url }}" alt="{{ p.image_alt }}" loading="lazy">
+    {% else %}
+      <div class="img-placeholder" aria-hidden="true">image soon</div>
+    {% endif %}
+    <h3>{{ p.title }}</h3>
+    <p class="muted">{{ p.context }}</p>
+  </div>
+
+  <!-- Flap B hinges on A's right edge. Its back is the cover you see when folded. -->
+  <div class="flap flap-b">
+    <div class="face back cover">
+      <span class="crease-diag" aria-hidden="true"></span>
+      <p class="eyebrow">{{ p.context }}</p>
+      <h3>{{ p.title }}</h3>
+      <p>{{ p.cover_line }}</p>
+      <span class="unfold-hint" aria-hidden="true">Unfold →</span>
+    </div>
+    <div class="face front" id="card-{{ p.id }}-inside">
+      <h4>{{ p.process_title }}</h4>
+      <ol class="process">
+        {% for step in p.process %}<li>{{ step }}</li>{% endfor %}
+      </ol>
+    </div>
+
+    <!-- Flap C hinges on B's right edge. -->
+    <div class="flap flap-c">
+      <div class="face back plain" aria-hidden="true"></div>
+      <div class="face front">
+        {% if p.outcome %}<h4>Result</h4><p>{{ p.outcome }}</p>{% endif %}
+        {% if p.tags.size > 0 %}<ul class="tags">{% for t in p.tags %}<li>{{ t }}</li>{% endfor %}</ul>{% endif %}
+        <p class="card-links">
+          {% if p.case_study %}<a class="btn" href="{{ p.case_study | relative_url }}">Read the case study</a>{% endif %}
+          {% if p.live %}<a class="btn ghost" href="{{ p.live }}">Try the live app ↗</a>{% endif %}
+          {% unless p.case_study or p.live %}<span class="muted">Case study coming soon.</span>{% endunless %}
+        </p>
+      </div>
+    </div>
+  </div>
+</article>
