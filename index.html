@@ -54,28 +54,41 @@ Each quadrant is a link to one hash route. Without JS everything below is one lo
 
 <section class="view" id="experience" data-view="experience" aria-labelledby="experience-title">
   {% include view-head.html title="R&amp;D &amp; Experience" id="experience-title" %}
-  <div class="sheet">
-    <p class="eyebrow">R&amp;D Co-op · Siemens Digital Industries Software</p>
-    <h3>Rotations</h3>
-    <ul class="rd-list">
-      <li><strong>Robot simulation:</strong> URDF simulation work.</li>
-      <li><strong>Federated learning:</strong> NVFlare and Flower.</li>
-      <li><strong>Observability:</strong> OpenTelemetry token optimization.</li>
-    </ul>
-    <p class="todo">Architecture and benchmark cards for each rotation come in Phase 3.</p>
+  <p class="section-note">AI Software Development Co-op and Intern at Siemens Digital Industries Software, Milford, Ohio. Three rotations, newest first.</p>
+  <div class="rd-grid">
+  {% for r in site.data.rnd %}
+    <article class="rd-card sheet" id="rd-{{ r.id }}">
+      <p class="eyebrow">{{ r.when }}</p>
+      <h3>{{ r.title }}</h3>
+      <p>{{ r.summary }}</p>
+      <ol class="flow" aria-label="Architecture">
+        {% for step in r.flow %}<li>{{ step }}</li>{% endfor %}
+      </ol>
+      {% if r.stats %}
+      <dl class="stats">
+        {% for st in r.stats %}<div><dt>{{ st.label }}</dt><dd>{{ st.value }}</dd></div>{% endfor %}
+      </dl>
+      {% endif %}
+      {% if r.outcome %}<p class="rd-outcome"><strong>Outcome:</strong> {{ r.outcome }}</p>{% endif %}
+      <ul class="tags">{% for t in r.tags %}<li>{{ t }}</li>{% endfor %}</ul>
+    </article>
+  {% endfor %}
   </div>
-  <div class="sheet">
+  <div class="sheet rd-other">
     <p class="eyebrow">University of Cincinnati</p>
-    <h3>Peer TA, ENED 1100</h3>
-    <p class="todo">One or two lines on what you did as a peer TA.</p>
+    <h3>Peer Teaching Assistant, ENED 1100</h3>
   </div>
 </section>
 
 <section class="view" id="studio" data-view="studio" aria-labelledby="studio-title">
   {% include view-head.html title="Origami Studio" id="studio-title" %}
-  <div class="sheet">
-    <p>I fold modular origami and light-art pieces as <a href="{{ site.origami_url }}">@sai_folds</a>.</p>
-    <p class="todo">Gallery, modular and light-art notes, and an interactive crease-pattern preview come in Phase 3.</p>
+  <div class="studio">
+    <div class="sheet studio-intro">
+      <p class="eyebrow">@sai_folds</p>
+      <p>I fold modular origami and light-art pieces and share them as <a href="{{ site.origami_url }}">@sai_folds on Instagram ↗</a>. Every model starts as a crease pattern: a flat map of mountain and valley folds. Try a few below.</p>
+      <p><a class="btn" href="{{ site.origami_url }}">See the gallery on Instagram ↗</a></p>
+    </div>
+    {% include crease-viewer.html %}
   </div>
 </section>
 
@@ -87,6 +100,13 @@ Each quadrant is a link to one hash route. Without JS everything below is one lo
     </figure>
     <div>
       <p>I'm Sai Mukunda Porumamilla, a BS/MEng computer science student at the University of Cincinnati and an R&amp;D co-op at Siemens Digital Industries Software. I'm the Social Media &amp; Marketing Chair for UC SASE and ColorStack, and I fold origami as @sai_folds.</p>
+      <h3 class="about-h">Education</h3>
+      <p>University of Cincinnati, College of Engineering and Applied Science. BS in Computer Science with a minor in Mathematics, and MEng in Computer Science, expected May 2028.</p>
+      <h3 class="about-h">Leadership</h3>
+      <ul class="lead-list">
+        <li><strong>UC SASE, Social Media &amp; Marketing Chair:</strong> grew views 440% to 159K in 90 days by timing a content calendar to chapter events and recruitment.</li>
+        <li><strong>UC ColorStack, Social Media &amp; Marketing Chair:</strong> grew views 900% to 82K and followers 18% in 90 days with event and recruitment graphics.</li>
+      </ul>
       <p class="about-actions">
         {% if site.resume_pdf %}<a class="btn" href="{{ site.resume_pdf | relative_url }}" download>Download resume (PDF)</a>{% else %}<span class="todo">Resume PDF link</span>{% endif %}
         {% if site.email %}<button class="btn ghost" type="button" data-copy-email="{{ site.email }}">Copy email</button>{% endif %}

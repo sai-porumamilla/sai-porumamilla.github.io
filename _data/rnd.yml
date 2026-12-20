@@ -1,0 +1,32 @@
+# Siemens Digital Industries Software rotations (from Sai's resume), newest first.
+- id: agents
+  when: Rotation 3 · AI Software Development Intern · May – Aug 2026
+  title: Benchmarking AI coding agents and token-saving plugins
+  summary: Compared GitHub Copilot and Claude Code over three escalating CLI checkpoints, then benchmarked token-saving plugins on a FastAPI stress test.
+  flow: [5-turn FastAPI stress test, Docker sandbox, Agent + plugin config, "Cache hits, complexity, maintainability"]
+  stats:
+    - { label: Token-saving plugins, value: "6" }
+    - { label: Toolchain configs, value: "23+" }
+    - { label: Runs per plugin, value: "10" }
+    - { label: Claude Code cache hit rate, value: "~95%" }
+    - { label: Maintainability vs Copilot (same model), value: "+22%" }
+    - { label: Peak cyclomatic complexity, value: "6 vs 14" }
+  outcome: Terse instruction hooks performed best, and the work earned an approved follow-on project.
+  tags: [Claude Code, GitHub Copilot, Docker, FastAPI]
+- id: fl
+  when: Rotation 2 · AI Software Development Co-op · Aug – Dec 2025
+  title: Federated learning and differential privacy for LLM training
+  summary: Researched differential privacy and federated learning for training large language models, and presented the findings to R&D leadership, shaping the team's research direction.
+  flow: [Text2CAD data split across 3 clients, Local training on each client, Flower (flwr) server aggregates, Shared model without centralizing data]
+  stats:
+    - { label: Distributed clients, value: "3" }
+  outcome: A proof-of-concept federated learning pipeline that trains without moving sensitive data.
+  tags: [Flower (flwr), Federated learning, Differential privacy]
+- id: sim
+  when: Rotation 1 · AI Software Development Co-op · Jan – May 2025
+  title: CAD-to-simulation digital twin for robotics
+  summary: Wrote a technical report on generative AI for robotic simulation, with ways to make training data more realistic, and prototyped an end-to-end CAD-to-simulation workflow.
+  flow: [Siemens NX CAD model, URDF robot description, Genesis 3D physics engine, Simulated digital twin]
+  stats:
+    - { label: Degrees of freedom, value: "15" }
+  tags: [URDF, Siemens NX, Genesis]

@@ -334,7 +334,7 @@ h2::after { content: ""; display: block; width: 2.2rem; height: 3px; margin-top:
 .view-head { display: flex; align-items: center; gap: 1rem; margin: 1rem 0 1.6rem; }
 .view-head h2 { margin: 0; }
 .view-head h2:focus { outline: none; }
-.view-head h2:focus-visible { outline: 2px solid var(--accent); }
+.view-head h2:focus-visible { outline: none; }
 .refold {
   display: inline-flex; align-items: center; gap: .45rem; text-decoration: none;
   color: var(--muted); font-size: .85rem;
@@ -515,3 +515,52 @@ h2::after { content: ""; display: block; width: 2.2rem; height: 3px; margin-top:
   transform: translate3d(50vw, 30vh, 0); will-change: transform;
 }
 @media (prefers-reduced-motion: reduce), (pointer: coarse) { .cursor-light { display: none; } }
+
+/* ---------- Phase 3: R&D cards ---------- */
+.rd-grid { display: grid; gap: 1.5rem; }
+.rd-card { margin: 0; }
+.rd-card h3 { font-size: 1.25rem; }
+.flow { list-style: none; display: flex; flex-wrap: wrap; align-items: center; gap: .4rem; padding: 0; margin: 1rem 0; counter-reset: none; }
+.flow li {
+  font-size: .82rem; padding: .35rem .7rem; border-radius: 3px;
+  background: rgba(255, 255, 255, .05); border: 1px solid rgba(255, 255, 255, .1);
+}
+.flow li + li::before { content: "→"; color: var(--accent); margin: 0 .5rem 0 -.1rem; font-weight: 700; }
+.stats { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: .6rem; margin: 1rem 0; }
+.stats div { background: var(--accent-soft); border-radius: 4px; padding: .6rem .8rem; }
+.stats dt { font-size: .75rem; color: var(--muted); }
+.stats dd { margin: .15rem 0 0; font-size: 1.35rem; font-weight: 700; color: #fff; }
+.rd-outcome { font-size: .95rem; }
+.rd-other { margin-top: 1.5rem; }
+.rd-other h3 { margin: 0; font-size: 1.1rem; }
+.about-h { font-size: 1rem; margin: 1.4rem 0 .4rem; color: var(--accent); text-transform: uppercase; letter-spacing: .1em; }
+.lead-list { padding-left: 1.1rem; }
+.lead-list li { margin-bottom: .4rem; }
+
+/* ---------- Phase 3: Origami Studio ---------- */
+.studio { display: grid; gap: 1.5rem; }
+.studio .sheet { margin: 0; }
+.cv-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 1rem; }
+.cv-head h3 { margin: 0; }
+.cv-tabs { display: flex; flex-wrap: wrap; gap: .4rem; }
+.cv-tabs button {
+  font: inherit; font-size: .85rem; color: var(--ink); cursor: pointer;
+  background: transparent; border: 1px solid rgba(255, 255, 255, .18); border-radius: 99px; padding: .35rem .8rem;
+}
+.cv-tabs button[aria-pressed="true"] { background: var(--accent); color: #1a1a1a; border-color: var(--accent); font-weight: 650; }
+.cv-body { display: grid; grid-template-columns: minmax(220px, 380px) 1fr; gap: 2rem; align-items: center; margin-top: 1.5rem; }
+@media (max-width: 760px) { .cv-body { grid-template-columns: 1fr; } }
+.cv-svg { width: 100%; height: auto; }
+.cv-paper { fill: #ebe5da; }
+.cv-svg line, .cv-legend line { stroke-width: 3; stroke-linecap: round; }
+.cv-svg line { pointer-events: stroke; transition: stroke-width 120ms; }
+.cv-svg line:hover { stroke-width: 6; }
+line.m { stroke: #c0392b; stroke-dasharray: 14 6 3 6; }
+line.v { stroke: #2c5aa0; stroke-dasharray: 10 7; }
+line.p { stroke: #b3aa9b; stroke-width: 1.5 !important; }
+.cv-legend line.p { stroke-width: 2 !important; }
+.cv-legend { list-style: none; padding: 0; margin: 1rem 0; }
+.cv-legend li { display: flex; align-items: center; gap: .6rem; margin: .3rem 0; }
+.cv-legend svg { background: #ebe5da; border-radius: 2px; }
+.cv-count { color: var(--muted); }
+.cv-check { font-size: .9rem; color: #d6d1c9; }
