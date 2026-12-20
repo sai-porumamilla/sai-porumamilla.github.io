@@ -33,7 +33,11 @@
     var title = active && active.getAttribute('aria-labelledby');
     document.title = (state.route && title ? document.getElementById(title).textContent + ' · ' : '') + 'Sai Porumamilla';
     // On first load leave scrolling to the browser (restores position on reload/back).
-    if (!fromUser) return;
+    if (!fromUser) {
+      // A deep link to a card or heading: the browser scrolls there, we move focus there too.
+      if (state.target && state.target.hasAttribute('tabindex')) state.target.focus({ preventScroll: true });
+      return;
+    }
     if (state.target) state.target.scrollIntoView({ behavior: 'instant' });
     else window.scrollTo({ top: 0, left: 0, behavior: 'instant' });
     if (!active) return;
@@ -57,7 +61,9 @@
   // Timing comes from the stylesheet's --fold-dur, so CSS stays the single source of truth.
   function foldMs() {
     var v = getComputedStyle(document.documentElement).getPropertyValue('--fold-dur').trim();
-    var n = parseFloat(v) || 450;
+    var n = parseFloat(v);
+    if (isNaN(n)) n = 450;
+    if (n === 0) return 0;
     return (/m?s$/.test(v) && !/ms$/.test(v) ? n * 1000 : n) + 60;
   }
   var pendingUnfold = null;
@@ -91,12 +97,14 @@
       };
     });
   }
+  var refoldTimer = null;
   function playRefold(after) {
-    if (!sheet || !motionOK()) { after(); return; }
+    if (!sheet || !motionOK() || foldMs() === 0) { after(); return; }
+    clearTimeout(refoldTimer);
     sheet.classList.remove('is-refolding');
     void sheet.offsetWidth; // restart the animation
     sheet.classList.add('is-refolding');
-    setTimeout(function () { sheet.classList.remove('is-refolding'); after(); }, foldMs() + 140);
+    refoldTimer = setTimeout(function () { refoldTimer = null; sheet.classList.remove('is-refolding'); after(); }, foldMs() + 140);
   }
 
   if (views.length) {
