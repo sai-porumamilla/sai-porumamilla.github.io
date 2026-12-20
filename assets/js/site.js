@@ -1,6 +1,19 @@
 // Hash router for the four quadrants, the Cmd+K palette and Copy email.
 (function () {
   var root = document.documentElement;
+  // Fragment targets clear the sticky header, whatever height it wraps to.
+  var header = document.querySelector('.site-header');
+  // If it grows past a quarter of the screen (large text, short windows), it stops being sticky.
+  function setHeaderH() {
+    if (!header) return;
+    var h = Math.ceil(header.getBoundingClientRect().height);
+    var tall = h > window.innerHeight * 0.25;
+    root.classList.toggle('header-static', tall);
+    root.style.setProperty('--header-h', (tall ? 0 : h) + 'px');
+  }
+  setHeaderH();
+  if (header && 'ResizeObserver' in window) new ResizeObserver(setHeaderH).observe(header);
+  window.addEventListener('resize', setHeaderH);
   var views = Array.prototype.slice.call(document.querySelectorAll('[data-view]'));
   var routeIds = views.map(function (v) { return v.getAttribute('data-view'); });
 
@@ -35,7 +48,10 @@
     // On first load leave scrolling to the browser (restores position on reload/back).
     if (!fromUser) {
       // A deep link to a card or heading: the browser scrolls there, we move focus there too.
-      if (state.target && state.target.hasAttribute('tabindex')) state.target.focus({ preventScroll: true });
+      if (state.target && state.target.hasAttribute('tabindex')) {
+        state.target.scrollIntoView({ behavior: 'instant' });
+        state.target.focus({ preventScroll: true });
+      }
       return;
     }
     if (state.target) state.target.scrollIntoView({ behavior: 'instant' });

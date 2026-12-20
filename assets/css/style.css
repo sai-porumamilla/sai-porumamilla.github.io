@@ -55,6 +55,7 @@ a:hover { color: #fff; }
   backdrop-filter: blur(8px);
   border-bottom: 1px solid var(--crease);
 }
+.header-static .site-header { position: relative; }
 .brand { display: flex; align-items: center; gap: .6rem; font-weight: 650; text-decoration: none; letter-spacing: .01em; }
 .brand-mark { width: 26px; height: 26px; color: var(--accent-text); }
 .site-header nav { display: flex; gap: clamp(.8rem, 2.5vw, 1.8rem); }
@@ -151,7 +152,7 @@ h2::after { content: ""; display: block; width: 2.2rem; height: 3px; margin-top:
   transform-style: preserve-3d;
 }
 /* Open: the card takes a whole row so its flaps have room to unfold. */
-.fold-card { scroll-margin-top: 90px; }
+.fold-card { scroll-margin-top: calc(var(--header-h, 70px) + 20px); }
 .fold-card:focus { outline: none; }
 .fold-card:focus-visible { outline: 3px solid var(--accent); outline-offset: 5px; }
 .fold-card.is-open { grid-column: 1 / -1; width: calc(var(--w) * 3); justify-self: center; }
@@ -322,7 +323,7 @@ h2::after { content: ""; display: block; width: 2.2rem; height: 3px; margin-top:
 .js[data-route="studio"] #studio, .js[data-route="about"] #about,
 .js [data-view].is-active { display: block; }
 .js:not([data-route]) .landing, .js[data-route=""] .landing { display: grid; }
-.view { margin-bottom: 3rem; scroll-margin-top: 80px; }
+.view { margin-bottom: 3rem; scroll-margin-top: calc(var(--header-h, 70px) + 10px); }
 .view-head { display: flex; align-items: center; gap: 1rem; margin: 1rem 0 1.6rem; }
 .view-head h2 { margin: 0; }
 .view-head h2:focus { outline: none; }
@@ -572,7 +573,7 @@ line.p { stroke: #7d7364; stroke-width: 1.5 !important; }
 
 /* Phones and narrow windows (< 1000px, where a tri-fold won't fit): a content-sized vertical
    accordion. Folded shows the cover; open stacks the three panels, each unfolding downward. */
-@media screen and (max-width: 999px) {
+@media screen and (width < 1000px) {
   .card-list { --w: min(100%, 560px); grid-template-columns: var(--w); }
   .fold-card { width: 100%; height: auto; perspective: none; transform-style: flat; }
   .fold-card.is-open { width: 100%; }
