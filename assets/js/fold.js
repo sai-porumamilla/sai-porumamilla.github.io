@@ -7,7 +7,16 @@
 
   // ----- Fold-out cards -----
   function setOpen(card, open) {
+    var wasOpen = card.classList.contains('is-open');
     card.classList.toggle('is-open', open);
+    // Phones: keep the card tall until its flaps have folded back up.
+    if (wasOpen && !open) {
+      card.classList.add('is-closing');
+      clearTimeout(card._closeTimer);
+      card._closeTimer = setTimeout(function () { card.classList.remove('is-closing'); }, reduceMotion ? 0 : 700);
+    } else if (open) {
+      card.classList.remove('is-closing');
+    }
     var toggle = card.querySelector('.fold-toggle');
     toggle.setAttribute('aria-expanded', String(open));
     toggle.setAttribute('aria-label', (open ? 'Fold up ' : 'Unfold ') + card.querySelector('h3').textContent);
@@ -58,9 +67,19 @@
 
   // ----- Light that follows the cursor -----
   if (!reduceMotion && window.matchMedia('(pointer: fine)').matches) {
+    var light = document.createElement('div');
+    light.className = 'cursor-light';
+    light.setAttribute('aria-hidden', 'true');
+    document.body.prepend(light);
+    var lx = 0, ly = 0, queued = false;
     window.addEventListener('pointermove', function (e) {
-      root.style.setProperty('--mx', e.clientX + 'px');
-      root.style.setProperty('--my', e.clientY + 'px');
+      lx = e.clientX; ly = e.clientY;
+      if (queued) return;
+      queued = true;
+      requestAnimationFrame(function () {
+        queued = false;
+        light.style.transform = 'translate3d(' + lx + 'px,' + ly + 'px,0)';
+      });
     }, { passive: true });
   }
 })();

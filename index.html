@@ -15,21 +15,30 @@ Each quadrant is a link to one hash route. Without JS everything below is one lo
 
   <nav class="crease-sheet" aria-label="Unfold a section">
     <span class="sheet-shadow" aria-hidden="true"></span>
-    {% for r in site.routes %}
-    <a class="quad quad-{{ forloop.index }}" href="#{{ r.id }}" data-route-link="{{ r.id }}">
-      <span class="quad-face">
-        <span class="quad-label">{{ r.short }}</span>
-        <span class="quad-sub" aria-hidden="true">{{ r.label }}</span>
+    <!-- 3D stage: the four flaps that move. They never take the pointer. -->
+    <div class="flaps" aria-hidden="true">
+      {% for r in site.routes %}
+      <span class="quad quad-{{ forloop.index }}" data-flap="{{ r.id }}">
+        <span class="quad-face">
+          <span class="quad-label">{{ r.short }}</span>
+          <span class="quad-sub">{{ r.label }}</span>
+        </span>
       </span>
-    </a>
-    {% endfor %}
-    <!-- Waterbomb base: valley folds (dashed) on the diagonals, mountain folds (dash-dot) on the midlines. -->
+      {% endfor %}
+    </div>
+    <!-- Flat overlay: crease lines (waterbomb base: valley dashed, mountain dash-dot)
+         and four static triangular links, so hit areas never move with the flaps. -->
     <svg class="creases" viewBox="0 0 400 400" aria-hidden="true" focusable="false">
       <line class="valley" x1="0" y1="0" x2="400" y2="400"/>
       <line class="valley" x1="400" y1="0" x2="0" y2="400"/>
       <line class="mountain" x1="200" y1="0" x2="200" y2="400"/>
       <line class="mountain" x1="0" y1="200" x2="400" y2="200"/>
     </svg>
+    <div class="hits">
+      {% for r in site.routes %}
+      <a class="hit hit-{{ forloop.index }}" href="#{{ r.id }}" data-route-link="{{ r.id }}" aria-label="{{ r.label }}"><span class="hit-text" aria-hidden="true">{{ r.short }}</span><span class="hit-sub" aria-hidden="true">{{ r.label }}</span></a>
+      {% endfor %}
+    </div>
   </nav>
 </section>
 

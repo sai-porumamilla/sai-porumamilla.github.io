@@ -27,7 +27,6 @@ body {
   background-color: var(--bg);
   /* A big crease pattern (like an unfolded square base) plus a soft light that follows the cursor. */
   background-image:
-    radial-gradient(520px circle at var(--mx) var(--my), rgba(255, 255, 255, .045), transparent 70%),
     repeating-linear-gradient(45deg, transparent 0 239px, var(--crease) 239px 240px),
     repeating-linear-gradient(-45deg, transparent 0 239px, var(--crease) 239px 240px);
   background-attachment: fixed;
@@ -202,11 +201,12 @@ h2::after { content: ""; display: block; width: 2.2rem; height: 3px; margin-top:
   content: ""; position: absolute; top: 0; right: 0; width: 46px; height: 46px;
   background: linear-gradient(225deg, var(--bg) 50%, var(--accent) 50%);
   box-shadow: -3px 3px 6px rgba(0, 0, 0, .35);
-  transition: width .25s, height .25s;
+  transform-origin: 100% 0;
+  transition: transform .25s var(--fold-ease);
 }
-.fold-card:not(.is-open):hover .cover::after { width: 60px; height: 60px; }
-@media (hover: hover) and (min-width: 761px) {
-  .fold-card:not(.is-open):hover .flap-b { transform: rotateY(-168deg); transition-delay: 0s; }
+.fold-card:not(.is-open):has(.fold-toggle:hover, .fold-toggle:focus-visible) .cover::after { transform: scale(1.3); }
+@media (hover: hover) and (min-width: 761px) and (prefers-reduced-motion: no-preference) {
+  .fold-card:not(.is-open):has(.fold-toggle:hover) .flap-b { transform: rotateY(-168deg); transition-delay: 0s; }
 }
 .unfold-hint { color: var(--accent); font-weight: 650; font-size: .9rem; }
 
@@ -237,7 +237,7 @@ h2::after { content: ""; display: block; width: 2.2rem; height: 3px; margin-top:
 @media (max-width: 760px) {
   /* Height changes instantly; only transforms animate. */
   .fold-card { --w: 100%; --h: 400px; width: 100%; height: var(--h); transform: none; transition: none; }
-  .fold-card.is-open { height: calc(var(--h) * 3); }
+  .fold-card.is-open, .fold-card.is-closing { height: calc(var(--h) * 3); }
   .flap { left: 0; top: 100%; width: 100%; transform-origin: 50% 0; }
   .flap-b { top: var(--h); transform: rotateX(180deg); }
   .flap-c { top: 100%; transform: rotateX(180deg) translateZ(-2px); }
@@ -347,26 +347,30 @@ h2::after { content: ""; display: block; width: 2.2rem; height: 3px; margin-top:
   background: radial-gradient(circle, rgba(224, 87, 60, .35), rgba(242, 176, 80, .12) 45%, transparent 70%);
   opacity: .5;
 }
+.flaps { position: absolute; inset: 0; transform-style: preserve-3d; pointer-events: none; }
 .quad {
-  position: absolute; inset: 0; display: block; text-decoration: none; color: var(--ink);
+  position: absolute; inset: 0; display: block; color: var(--ink);
   transition: transform var(--fold-dur) var(--fold-ease);
   backface-visibility: hidden; -webkit-backface-visibility: hidden;
-  pointer-events: none; /* only the clipped face below takes the pointer */
-  outline: none;
 }
-/* The clip-path goes on the face, not on the transformed link: Chromium drops
+/* The clip-path goes on the face, not on the transformed flap: Chromium drops
    clipped elements that are 3D-transformed inside a preserve-3d context. */
 .quad-face {
-  position: absolute; inset: 0; display: block; pointer-events: auto;
+  position: absolute; inset: 0; display: block;
   background: var(--grain), linear-gradient(var(--shade-angle, 180deg), #303035, #232327);
   clip-path: var(--clip);
+  backface-visibility: hidden; -webkit-backface-visibility: hidden;
   transition: filter 200ms ease;
 }
-.quad-1 { --clip: polygon(0 0, 100% 0, 50% 50%); transform-origin: 50% 0;   --shade-angle: 180deg; }
-.quad-2 { --clip: polygon(100% 0, 100% 100%, 50% 50%); transform-origin: 100% 50%; --shade-angle: 270deg; }
-.quad-3 { --clip: polygon(100% 100%, 0 100%, 50% 50%); transform-origin: 50% 100%; --shade-angle: 0deg; }
-.quad-4 { --clip: polygon(0 100%, 0 0, 50% 50%); transform-origin: 0 50%;   --shade-angle: 90deg; }
-.quad-label, .quad-sub { position: absolute; transform: translate(-50%, -50%); white-space: nowrap; pointer-events: none; }
+.quad-1, .hit-1 { --clip: polygon(0 0, 100% 0, 50% 50%); }
+.quad-2, .hit-2 { --clip: polygon(100% 0, 100% 100%, 50% 50%); }
+.quad-3, .hit-3 { --clip: polygon(100% 100%, 0 100%, 50% 50%); }
+.quad-4, .hit-4 { --clip: polygon(0 100%, 0 0, 50% 50%); }
+.quad-1 { transform-origin: 50% 0;   --shade-angle: 180deg; }
+.quad-2 { transform-origin: 100% 50%; --shade-angle: 270deg; }
+.quad-3 { transform-origin: 50% 100%; --shade-angle: 0deg; }
+.quad-4 { transform-origin: 0 50%;   --shade-angle: 90deg; }
+.quad-label, .quad-sub { position: absolute; transform: translate(-50%, -50%); white-space: nowrap; }
 .quad-label { font-weight: 650; font-size: clamp(.95rem, 1.6vw, 1.1rem); letter-spacing: .04em; }
 .quad-sub { font-size: .72rem; color: var(--muted); opacity: 0; transition: opacity 200ms; }
 .quad-1 .quad-label { left: 50%; top: 18%; }  .quad-1 .quad-sub { left: 50%; top: 25%; }
@@ -374,30 +378,39 @@ h2::after { content: ""; display: block; width: 2.2rem; height: 3px; margin-top:
 .quad-3 .quad-label { left: 50%; top: 82%; }  .quad-3 .quad-sub { left: 50%; top: 88%; }
 .quad-4 .quad-label { left: 19%; top: 50%; }  .quad-4 .quad-sub { left: 19%; top: 56%; }
 
-/* Hover / focus: the flap peels up a little on its outer hinge. */
-@media (hover: hover) {
-  .quad:hover .quad-face { filter: brightness(1.18); }
-  .quad:hover .quad-sub { opacity: 1; }
-  .quad-1:hover { transform: rotateX(14deg); }
-  .quad-2:hover { transform: rotateY(14deg); }
-  .quad-3:hover { transform: rotateX(-14deg); }
-  .quad-4:hover { transform: rotateY(-14deg); }
-}
-.quad:focus-visible .quad-face { filter: brightness(1.25); background: var(--grain), linear-gradient(var(--shade-angle), #4a2c25, #2a2320); }
-.quad:focus-visible .quad-sub { opacity: 1; }
-.quad-1:focus-visible { transform: rotateX(14deg); }
-.quad-2:focus-visible { transform: rotateY(14deg); }
-.quad-3:focus-visible { transform: rotateX(-14deg); }
-.quad-4:focus-visible { transform: rotateY(-14deg); }
-
-.creases { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; transform: translateZ(1px); transition: opacity 150ms; }
+/* Static, flat hit layer on top. Each link is clipped to its own triangle. */
+.creases { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; transition: opacity 150ms; }
 .creases line { stroke: rgba(255, 255, 255, .28); stroke-width: 1.2; vector-effect: non-scaling-stroke; }
 .creases .valley { stroke-dasharray: 8 6; }
 .creases .mountain { stroke-dasharray: 10 4 2 4; stroke: rgba(224, 87, 60, .55); }
+.hits { position: absolute; inset: 0; }
+.hit { position: absolute; inset: 0; clip-path: var(--clip); outline: none; color: transparent; text-decoration: none; }
+.hit-text, .hit-sub { display: none; }
+
+/* Hover / focus on a static link lifts its flap on the outer hinge. */
+.crease-sheet:has(.hit-1:hover, .hit-1:focus-visible) .quad-1 .quad-face,
+.crease-sheet:has(.hit-2:hover, .hit-2:focus-visible) .quad-2 .quad-face,
+.crease-sheet:has(.hit-3:hover, .hit-3:focus-visible) .quad-3 .quad-face,
+.crease-sheet:has(.hit-4:hover, .hit-4:focus-visible) .quad-4 .quad-face { filter: brightness(1.2); }
+.crease-sheet:has(.hit-1:hover, .hit-1:focus-visible) .quad-1 .quad-sub,
+.crease-sheet:has(.hit-2:hover, .hit-2:focus-visible) .quad-2 .quad-sub,
+.crease-sheet:has(.hit-3:hover, .hit-3:focus-visible) .quad-3 .quad-sub,
+.crease-sheet:has(.hit-4:hover, .hit-4:focus-visible) .quad-4 .quad-sub { opacity: 1; }
+.crease-sheet:has(.hit:focus-visible) .quad .quad-face { background-blend-mode: normal; }
+.crease-sheet:has(.hit-1:focus-visible) .quad-1 .quad-face,
+.crease-sheet:has(.hit-2:focus-visible) .quad-2 .quad-face,
+.crease-sheet:has(.hit-3:focus-visible) .quad-3 .quad-face,
+.crease-sheet:has(.hit-4:focus-visible) .quad-4 .quad-face { background: var(--grain), linear-gradient(var(--shade-angle), #4a2c25, #2a2320); }
+@media (prefers-reduced-motion: no-preference) {
+  .crease-sheet:not(.is-refolding):has(.hit-1:hover, .hit-1:focus-visible) .quad-1 { transform: rotateX(14deg); }
+  .crease-sheet:not(.is-refolding):has(.hit-2:hover, .hit-2:focus-visible) .quad-2 { transform: rotateY(14deg); }
+  .crease-sheet:not(.is-refolding):has(.hit-3:hover, .hit-3:focus-visible) .quad-3 { transform: rotateX(-14deg); }
+  .crease-sheet:not(.is-refolding):has(.hit-4:hover, .hit-4:focus-visible) .quad-4 { transform: rotateY(-14deg); }
+}
 
 /* Unfold: every flap opens outward on its hinge; the chosen one leads. */
 .crease-sheet.is-unfolding .creases { opacity: 0; }
-.crease-sheet.is-unfolding .quad-face { pointer-events: none; }
+.crease-sheet.is-unfolding .hit { pointer-events: none; }
 .crease-sheet.is-unfolding .quad-1 { transform: rotateX(160deg); }
 .crease-sheet.is-unfolding .quad-2 { transform: rotateY(160deg); }
 .crease-sheet.is-unfolding .quad-3 { transform: rotateX(-160deg); }
@@ -417,24 +430,22 @@ h2::after { content: ""; display: block; width: 2.2rem; height: 3px; margin-top:
 
 /* Phones: a vertical accordion of folded bands instead of four small triangles. */
 @media (max-width: 760px) {
-  .crease-sheet { aspect-ratio: auto; display: flex; flex-direction: column; gap: 6px; perspective: none; }
-  .sheet-shadow, .creases { display: none; }
-  .quad { position: relative; inset: auto; pointer-events: auto; transform-style: flat; }
-  .quad-face {
+  .crease-sheet { aspect-ratio: auto; perspective: none; }
+  .sheet-shadow, .creases, .flaps { display: none; }
+  .hits { position: static; display: flex; flex-direction: column; gap: 6px; }
+  .hit {
     position: relative; inset: auto; clip-path: none; min-height: 64px; padding: 1rem 1.2rem;
-    border-radius: 3px; box-shadow: 0 6px 16px rgba(0, 0, 0, .4);
+    color: var(--ink); border-radius: 3px; box-shadow: 0 6px 16px rgba(0, 0, 0, .4);
     background: var(--grain),
       linear-gradient(135deg, transparent 0 calc(100% - 34px), var(--accent) calc(100% - 34px)),
       linear-gradient(180deg, #303035, #232327);
   }
-  .quad-label, .quad-sub { position: static; transform: none; display: block; }
-  .quad-sub { opacity: 1; }
-  .quad:hover, .quad:focus-visible { transform: none !important; }
-  .crease-sheet.is-unfolding .quad, .crease-sheet.is-refolding .quad { transform: none; animation: none; }
+  .hit-text { position: static; display: block; font-weight: 650; }
+  .hit-sub { display: block; font-size: .78rem; color: var(--muted); }
+  .hit:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 }
 @media (prefers-reduced-motion: reduce) {
   .quad { transition: none; }
-  .quad:hover, .quad:focus-visible { transform: none !important; }
   .crease-sheet.is-unfolding .quad { transform: none; }
   .crease-sheet.is-refolding .quad { animation: none; }
 }
@@ -467,3 +478,12 @@ h2::after { content: ""; display: block; width: 2.2rem; height: 3px; margin-top:
   .utility { order: 3; width: 100%; }
 }
 
+
+/* Cursor light: its own fixed, composited layer moved with transform. */
+.cursor-light {
+  position: fixed; z-index: -1; left: 0; top: 0; width: 1040px; height: 1040px; margin: -520px 0 0 -520px;
+  border-radius: 50%; pointer-events: none;
+  background: radial-gradient(circle, rgba(255, 255, 255, .045), transparent 70%);
+  transform: translate3d(50vw, 30vh, 0); will-change: transform;
+}
+@media (prefers-reduced-motion: reduce), (pointer: coarse) { .cursor-light { display: none; } }

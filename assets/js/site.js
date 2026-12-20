@@ -37,11 +37,13 @@
     if (state.target) state.target.scrollIntoView({ behavior: 'instant' });
     else window.scrollTo({ top: 0, left: 0, behavior: 'instant' });
     if (!active) return;
-    if (state.route === '' && previous) playRefold();
-    // Back on the sheet: return focus to the quadrant you came from.
-    var focusEl = state.target ||
-      (state.route === '' && previous && active.querySelector('[data-route-link="' + previous + '"]')) ||
-      active.querySelector('h1, h2');
+    if (state.route === '' && previous) {
+      // Back on the sheet: refold, then return focus to the quadrant you came from.
+      var back = active.querySelector('.hit[data-route-link="' + previous + '"]') || active.querySelector('h1');
+      playRefold(function () { if (back && current === '') back.focus({ preventScroll: true }); });
+      return;
+    }
+    var focusEl = state.target || active.querySelector('h1, h2');
     if (focusEl) focusEl.focus({ preventScroll: true });
   }
 
@@ -52,33 +54,48 @@
       window.matchMedia('(min-width: 761px)').matches;
   };
   var FOLD_MS = 450 + 60;
+  var pendingUnfold = null;
+  function cancelUnfold() {
+    if (!pendingUnfold) return;
+    clearTimeout(pendingUnfold.timer);
+    sheet.classList.remove('is-unfolding');
+    pendingUnfold.flap && pendingUnfold.flap.classList.remove('is-chosen');
+    pendingUnfold = null;
+  }
   if (sheet) {
     sheet.addEventListener('click', function (e) {
-      var quad = e.target.closest('.quad');
-      if (!quad || !motionOK() || e.metaKey || e.ctrlKey || e.shiftKey || e.button !== 0) return;
+      var hit = e.target.closest('.hit');
+      if (!hit || !motionOK() || e.metaKey || e.ctrlKey || e.shiftKey || e.button !== 0) return;
       e.preventDefault();
-      if (sheet.classList.contains('is-unfolding')) return;
-      quad.classList.add('is-chosen');
+      if (pendingUnfold) return;
+      var route = hit.getAttribute('data-route-link');
+      var flap = sheet.querySelector('[data-flap="' + route + '"]');
+      if (flap) flap.classList.add('is-chosen');
       sheet.classList.add('is-unfolding');
-      setTimeout(function () {
-        location.hash = quad.getAttribute('data-route-link');
-        sheet.classList.remove('is-unfolding');
-        quad.classList.remove('is-chosen');
-      }, FOLD_MS);
+      var startHash = location.hash;
+      pendingUnfold = {
+        flap: flap,
+        timer: setTimeout(function () {
+          var still = location.hash === startHash;
+          cancelUnfold();
+          // Something else navigated meanwhile (header, palette, Back): don't override it.
+          if (still) location.hash = route;
+        }, FOLD_MS)
+      };
     });
   }
-  function playRefold() {
-    if (!sheet || !motionOK()) return;
+  function playRefold(after) {
+    if (!sheet || !motionOK()) { after(); return; }
     sheet.classList.remove('is-refolding');
     void sheet.offsetWidth; // restart the animation
     sheet.classList.add('is-refolding');
-    setTimeout(function () { sheet.classList.remove('is-refolding'); }, FOLD_MS + 140);
+    setTimeout(function () { sheet.classList.remove('is-refolding'); after(); }, FOLD_MS + 140);
   }
 
   if (views.length) {
     root.classList.add('has-router');
     show(routeFromHash(), false);
-    window.addEventListener('hashchange', function () { show(routeFromHash(), true); });
+    window.addEventListener('hashchange', function () { cancelUnfold(); show(routeFromHash(), true); });
   }
 
   // ----- Toast -----
