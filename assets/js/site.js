@@ -37,11 +37,42 @@
     if (state.target) state.target.scrollIntoView({ behavior: 'instant' });
     else window.scrollTo({ top: 0, left: 0, behavior: 'instant' });
     if (!active) return;
+    if (state.route === '' && previous) playRefold();
     // Back on the sheet: return focus to the quadrant you came from.
     var focusEl = state.target ||
       (state.route === '' && previous && active.querySelector('[data-route-link="' + previous + '"]')) ||
       active.querySelector('h1, h2');
     if (focusEl) focusEl.focus({ preventScroll: true });
+  }
+
+  // ----- Fold animations for the landing sheet -----
+  var sheet = document.querySelector('.crease-sheet');
+  var motionOK = function () {
+    return !window.matchMedia('(prefers-reduced-motion: reduce)').matches &&
+      window.matchMedia('(min-width: 761px)').matches;
+  };
+  var FOLD_MS = 450 + 60;
+  if (sheet) {
+    sheet.addEventListener('click', function (e) {
+      var quad = e.target.closest('.quad');
+      if (!quad || !motionOK() || e.metaKey || e.ctrlKey || e.shiftKey || e.button !== 0) return;
+      e.preventDefault();
+      if (sheet.classList.contains('is-unfolding')) return;
+      quad.classList.add('is-chosen');
+      sheet.classList.add('is-unfolding');
+      setTimeout(function () {
+        location.hash = quad.getAttribute('data-route-link');
+        sheet.classList.remove('is-unfolding');
+        quad.classList.remove('is-chosen');
+      }, FOLD_MS);
+    });
+  }
+  function playRefold() {
+    if (!sheet || !motionOK()) return;
+    sheet.classList.remove('is-refolding');
+    void sheet.offsetWidth; // restart the animation
+    sheet.classList.add('is-refolding');
+    setTimeout(function () { sheet.classList.remove('is-refolding'); }, FOLD_MS + 140);
   }
 
   if (views.length) {

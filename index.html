@@ -14,31 +14,21 @@ Each quadrant is a link to one hash route. Without JS everything below is one lo
   </div>
 
   <nav class="crease-sheet" aria-label="Unfold a section">
-    <svg viewBox="0 0 400 400" role="presentation" focusable="false">
-      <defs>
-        <filter id="grain" x="0" y="0" width="100%" height="100%">
-          <feTurbulence type="fractalNoise" baseFrequency=".9" numOctaves="2" stitchTiles="stitch"/>
-          <feColorMatrix values="0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 .05 0"/>
-          <feComposite in2="SourceGraphic" operator="in"/>
-        </filter>
-      </defs>
-      {% assign pts = "0,0 400,0 200,200|400,0 400,400 200,200|400,400 0,400 200,200|0,400 0,0 200,200" | split: "|" %}
-      {% assign lx = "200,330,200,70" | split: "," %}
-      {% assign ly = "78,206,334,206" | split: "," %}
-      {% for r in site.routes %}
-      <a class="quad quad-{{ forloop.index }}" href="#{{ r.id }}" data-route-link="{{ r.id }}">
-        <polygon points="{{ pts[forloop.index0] }}"/>
-        <text x="{{ lx[forloop.index0] }}" y="{{ ly[forloop.index0] }}" text-anchor="middle">{{ r.short }}</text>
-      </a>
-      {% endfor %}
-      <rect width="400" height="400" fill="#fff" filter="url(#grain)" pointer-events="none"/>
-      <!-- Valley folds (dashed) on the diagonals, mountain folds (dash-dot) on the midlines. -->
-      <g class="creases" pointer-events="none">
-        <line class="valley" x1="0" y1="0" x2="400" y2="400"/>
-        <line class="valley" x1="400" y1="0" x2="0" y2="400"/>
-        <line class="mountain" x1="200" y1="0" x2="200" y2="400"/>
-        <line class="mountain" x1="0" y1="200" x2="400" y2="200"/>
-      </g>
+    <span class="sheet-shadow" aria-hidden="true"></span>
+    {% for r in site.routes %}
+    <a class="quad quad-{{ forloop.index }}" href="#{{ r.id }}" data-route-link="{{ r.id }}">
+      <span class="quad-face">
+        <span class="quad-label">{{ r.short }}</span>
+        <span class="quad-sub" aria-hidden="true">{{ r.label }}</span>
+      </span>
+    </a>
+    {% endfor %}
+    <!-- Waterbomb base: valley folds (dashed) on the diagonals, mountain folds (dash-dot) on the midlines. -->
+    <svg class="creases" viewBox="0 0 400 400" aria-hidden="true" focusable="false">
+      <line class="valley" x1="0" y1="0" x2="400" y2="400"/>
+      <line class="valley" x1="400" y1="0" x2="0" y2="400"/>
+      <line class="mountain" x1="200" y1="0" x2="200" y2="400"/>
+      <line class="mountain" x1="0" y1="200" x2="400" y2="200"/>
     </svg>
   </nav>
 </section>
