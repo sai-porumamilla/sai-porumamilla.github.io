@@ -44,11 +44,20 @@
 
   cards.forEach(function (card) {
     setOpen(card, false);
-    card.querySelector('.fold-toggle').addEventListener('click', function () {
+    var toggle = card.querySelector('.fold-toggle');
+    function flip() {
       var open = !card.classList.contains('is-open');
       setOpen(card, open);
       // Opening can move the card to its own row; keep it in view.
       if (open) card.scrollIntoView({ block: 'nearest', behavior: reduceMotion ? 'auto' : 'smooth' });
+    }
+    toggle.addEventListener('click', flip);
+    // Browsers hit-test 3D layers differently (Firefox and Safari can hand the click to the
+    // cover's text), so a click anywhere on a folded card opens it.
+    card.addEventListener('click', function (e) {
+      if (card.classList.contains('is-open') || e.target.closest('a, .fold-toggle')) return;
+      flip();
+      toggle.focus({ preventScroll: true });
     });
   });
   if (cards.length) {
