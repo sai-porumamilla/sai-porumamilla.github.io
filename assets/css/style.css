@@ -152,7 +152,8 @@ h2::after { content: ""; display: block; width: 2.2rem; height: 3px; margin-top:
   transform-style: preserve-3d;
 }
 /* Open: the card takes a whole row so its flaps have room to unfold. */
-.fold-card { scroll-margin-top: calc(var(--header-h, 70px) + 20px); }
+/* Every fragment target (cards, headings, views) clears the sticky header. */
+html { scroll-padding-top: calc(var(--header-h, 70px) + 16px); }
 .fold-card:focus { outline: none; }
 .fold-card:focus-visible { outline: 3px solid var(--accent); outline-offset: 5px; }
 .fold-card.is-open { grid-column: 1 / -1; width: calc(var(--w) * 3); justify-self: center; }
@@ -323,7 +324,7 @@ h2::after { content: ""; display: block; width: 2.2rem; height: 3px; margin-top:
 .js[data-route="studio"] #studio, .js[data-route="about"] #about,
 .js [data-view].is-active { display: block; }
 .js:not([data-route]) .landing, .js[data-route=""] .landing { display: grid; }
-.view { margin-bottom: 3rem; scroll-margin-top: calc(var(--header-h, 70px) + 10px); }
+.view { margin-bottom: 3rem; }
 .view-head { display: flex; align-items: center; gap: 1rem; margin: 1rem 0 1.6rem; }
 .view-head h2 { margin: 0; }
 .view-head h2:focus { outline: none; }
@@ -573,7 +574,7 @@ line.p { stroke: #7d7364; stroke-width: 1.5 !important; }
 
 /* Phones and narrow windows (< 1000px, where a tri-fold won't fit): a content-sized vertical
    accordion. Folded shows the cover; open stacks the three panels, each unfolding downward. */
-@media screen and (width < 1000px) {
+@media screen and (max-width: 999px), screen and (width < 1000px) {
   .card-list { --w: min(100%, 560px); grid-template-columns: var(--w); }
   .fold-card { width: 100%; height: auto; perspective: none; transform-style: flat; }
   .fold-card.is-open { width: 100%; }
