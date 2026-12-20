@@ -4,7 +4,7 @@
 
 [**Try the live app**](https://sai-porumamilla.github.io/UI-Project_1/) · [Source code on GitHub](https://github.com/sai-porumamilla/UI-Project_1) · [Demo video](https://youtu.be/1EIqHLhcfME)
 
-![The master page: device UI on the left, testing panel on the right](images/overview.png)
+![The master page: device UI on the left, testing panel on the right](images/overview.webp)
 
 ## The project
 
@@ -144,7 +144,7 @@ The **bottom half** has ten variations on the starred idea, the touchscreen, exp
 
 The final design combines several of them: the touchscreen controls, the warning from idea 5, and the strip and warning-with-Pause variations. Together they became the hands-off strip, the tonearm warning and the automatic tonearm.
 
-![10-plus-10 sketch for the play, pause, stop or skip challenge](images/sketch-10plus10-challenge1.jpg)
+![10-plus-10 sketch for the play, pause, stop or skip challenge](images/sketch-10plus10-challenge1.webp)
 
 #### 10-plus-10: feedback when a physical knob turns
 
@@ -173,7 +173,7 @@ The **bottom half** has ten variations on the arched gauge:
 
 The arched gauge became the volume meter, which appears whenever either knob or the phone changes the volume. The second row of ideas, the wrong-speed warning, "record playing, cannot change" and "size detected", became the speed lock and disc-size detection after P3's interview comment.
 
-![10-plus-10 sketch for knob feedback](images/sketch-10plus10-challenge2.jpg)
+![10-plus-10 sketch for knob feedback](images/sketch-10plus10-challenge2.webp)
 
 #### 10-plus-10: tell the user to flip the record or swap discs
 
@@ -202,7 +202,7 @@ The **bottom half** has ten layouts for the side picker:
 
 The final picker combines the disc-grouped layout with "Not now", the starred "Side A is over" heading, "Swap in Disc 2", the flip animation, "Up next" and suggesting a new album. It now appears on both the player and the phone.
 
-![10-plus-10 sketch for flipping or swapping records](images/sketch-10plus10-challenge3.jpg)
+![10-plus-10 sketch for flipping or swapping records](images/sketch-10plus10-challenge3.webp)
 
 #### Vanilla sketch
 
@@ -221,7 +221,7 @@ The second page sketches the mobile interface. I showed both pages to the three 
 
 | Player and display | Mobile interface |
 | --- | --- |
-| ![Vanilla sketch of the player and display](images/sketch-vanilla-player.png) | ![Vanilla sketch of the mobile interface](images/sketch-vanilla-mobile.png) |
+| ![Vanilla sketch of the player and display](images/sketch-vanilla-player.webp) | ![Vanilla sketch of the mobile interface](images/sketch-vanilla-mobile.webp) |
 
 #### Storyboard
 
@@ -234,7 +234,7 @@ One evening with the Smart Vinyl Player, in six panels:
 5. **Later, Side A ends.** Their phone tells them to flip the record.
 6. **They flip it,** the player detects Side B, and the music keeps going.
 
-![Storyboard: six panels of an evening with the player](images/sketch-storyboard.jpg)
+![Storyboard: six panels of an evening with the player](images/sketch-storyboard.webp)
 
 #### Hybrid sketch
 
@@ -246,7 +246,7 @@ The hybrid sketch places the design on a real record player. The interface is dr
 - **Lid:** it can stay closed, because the screen shows where the needle is.
 - **Phone:** the companion app, paired over Bluetooth.
 
-![Hybrid sketch: the interface annotated on a photo of a real record player](images/sketch-hybrid.png)
+![Hybrid sketch: the interface annotated on a photo of a real record player](images/sketch-hybrid.webp)
 
 *Base photo: a retail product photo of a record player with a front display.*
 
@@ -285,7 +285,7 @@ Overall the reactions were positive, and nobody raised concerns about the concep
 
 A switch at the top chooses **Player display**, **Companion app** or **Side by side**. Below the device sits a front-view drawing of the player that highlights where the current interface lives. The **Testing UI** panel holds the project info, an info button that explains the simulation, and controls that stand in for physical actions.
 
-![Side-by-side view, with the testing panel underneath](images/side-by-side.png)
+![Side-by-side view, with the testing panel underneath](images/side-by-side.webp)
 
 #### Testing UI controls
 
@@ -301,11 +301,11 @@ A switch at the top chooses **Player display**, **Companion app** or **Side by s
 
 **Now Playing.** Play/pause, previous/next, ±10-second skips and a scrub bar, with the song, artist, album and where you are on the record (for example "Side A · Song 1 of 4 · 12″ LP"). A record peeks out behind the album art and spins at the selected speed, so 45 RPM visibly spins faster than 33⅓.
 
-![Now Playing on the player display](images/display-playback.png)
+![Now Playing on the player display](images/display-playback.webp)
 
 **Scrubbing moves the needle.** On a turntable, a point in a song is a physical place on the record, so seeking works the way a real automatic tonearm would. Dragging the scrub bar, tapping ±10 seconds or tapping a lyric lifts the needle, swings the arm to the groove for that moment and lowers it again, then playback resumes. While this happens, a top-down view of the platter replaces the album art. The arm's shadow moves away from it as it lifts, a ring in the album's color marks the groove where it will land, and the target time is shown. Pausing mid-move leaves the arm up. In Bluetooth mode there's no needle, so seeking is instant.
 
-![Cueing the tonearm while scrubbing](images/display-cueing.png)
+![Cueing the tonearm while scrubbing](images/display-cueing.webp)
 
 **Sides, flipping and swapping records.** The display treats a record the way it physically is: as sides. The scrub bar spans only the side that's face up, with small marks at the gaps between songs, and a chip in the header shows the current disc and side (for example "Disc 1 · Side A"). When the needle reaches the end of a side, it returns to rest and the display tells you what to do next:
 
@@ -319,22 +319,22 @@ The sample records are SZA's *Ctrl* (two discs, Sides A–D) and Steve Lacy's *T
 
 | Side over | Flipping the record | New album detected |
 | --- | --- | --- |
-| ![Side picker](images/display-side-over.png) | ![Flip animation](images/display-flip.png) | ![New album detected](images/display-new-album.png) |
+| ![Side picker](images/display-side-over.webp) | ![Flip animation](images/display-flip.webp) | ![New album detected](images/display-new-album.webp) |
 
 **Idle mode.** If nobody touches the Now Playing screen for 8 seconds, it fades to large album art with the song, artist and album names, readable from across the room. One tap brings the controls back.
 
-![Idle mode](images/display-idle.png)
+![Idle mode](images/display-idle.webp)
 
 **Synced lyrics.** The line being sung is highlighted and kept centered, Apple Music / Spotify style. Tapping a line jumps the song to it. Lyrics come from [LRCLIB](https://lrclib.net), a free synced-lyrics database.
 
-![Synced lyrics](images/display-lyrics.png)
+![Synced lyrics](images/display-lyrics.webp)
 
 **Hands off the tonearm.** Lifting the needle mid-song can scratch the record, so the display steers people to a safer action:
 
 - **Signifier:** while the needle is down, a strip along the bottom says not to lift the arm and to tap pause instead.
 - **Feedback:** if the proximity sensor detects a hand near the arm, a full-screen warning appears with a large, pulsing pause button. Pausing dismisses it.
 
-![Tonearm warning](images/display-needle-warning.png)
+![Tonearm warning](images/display-needle-warning.webp)
 
 **Physical knobs.** The display reacts whenever either knob turns:
 
@@ -343,7 +343,7 @@ The sample records are SZA's *Ctrl* (two discs, Sides A–D) and Steve Lacy's *T
 
 | Volume knob | Mode knob |
 | --- | --- |
-| ![Volume meter](images/display-volume.png) | ![Mode overlay](images/display-mode.png) |
+| ![Volume meter](images/display-volume.webp) | ![Mode overlay](images/display-mode.webp) |
 
 **Speed lock (from interview feedback).** P3 pointed out that you can switch a record to the wrong speed, so the player now guards against it:
 
@@ -353,7 +353,7 @@ The sample records are SZA's *Ctrl* (two discs, Sides A–D) and Steve Lacy's *T
 
 | Locked while playing | Wrong speed for this disc | What the speed chip shows |
 | --- | --- | --- |
-| ![Speed locked](images/display-speed-locked.png) | ![Wrong speed](images/display-wrong-speed.png) | ![Amber speed chip](images/display-wrong-speed-chip.png) |
+| ![Speed locked](images/display-speed-locked.webp) | ![Wrong speed](images/display-wrong-speed.webp) | ![Amber speed chip](images/display-wrong-speed-chip.webp) |
 
 ### Companion app
 
@@ -361,35 +361,35 @@ A mini player at the top controls the same player as the touchscreen, with previ
 
 **Now Playing sheet.** Tapping the mini player's artwork or title slides up a full Now Playing view. It shows large artwork, the song, artist and album, the side and song number, the disc size and speed, and a scrubber for the current song. It also has previous, play/pause and next, the same volume controls, and what's up next. On the last song of a side, "up next" becomes a reminder to flip the record or swap discs, which answers P2's wish to see the next song while one is playing. The chevron at the top, or Escape, closes it.
 
-![Now Playing sheet in the app](images/phone-now-playing.png)
+![Now Playing sheet in the app](images/phone-now-playing.webp)
 
 **Scrubbing from the phone.** Dragging the song scrubber in the sheet works like the one on the display: it moves the real tonearm. When you press, the needle lifts; as you drag, the arm follows; when you let go, it drops at that point in the song. The phone shows "Moving the needle…" while the player's screen shows the arm swinging to the new groove. In Bluetooth mode the scrubber seeks instantly.
 
-![Scrubbing on the phone moves the player's tonearm](images/phone-scrub-sync.png)
+![Scrubbing on the phone moves the player's tonearm](images/phone-scrub-sync.webp)
 
 **End of a side, on the phone.** When the needle reaches the end of a side, the phone shows the same choices as the player's screen. The heading says what to do ("Side A is over. Flip the record to Side B"), every side is listed as Flip, Swap disc or Play again with the next one highlighted, and other albums are offered. Choosing on the phone does exactly what choosing on the player does. Both screens walk through the step (the disc flipping over, or one disc going back in its sleeve and the next coming in), both show "✓ Detected", and the needle drops. "Not now" closes the choices on both screens. The phone then keeps a tappable "Side A is over" notice, and the side chip on the Now Playing sheet opens the same choices at any time.
 
 | Side over on the phone | New album detected on both |
 | --- | --- |
-| ![Side picker on the phone](images/phone-side-over.png) | ![Detected on both screens](images/both-new-album-detected.png) |
+| ![Side picker on the phone](images/phone-side-over.webp) | ![Detected on both screens](images/both-new-album-detected.webp) |
 
 **Remote volume.** Below the mini player, a volume row with down/up buttons and a slider sets the speaker volume from anywhere in the room. It's the same volume as the physical knob. The knob is an endless rotary encoder with an LED ring, so it never disagrees with a change made from the phone. The player's screen shows the arched volume meter labelled "Set from the companion app", so people near the player know why the sound changed.
 
 | Volume row in the app | What the player shows |
 | --- | --- |
-| ![Phone volume control](images/phone-volume.png) | ![Remote volume on the display](images/display-volume-remote.png) |
+| ![Phone volume control](images/phone-volume.webp) | ![Remote volume on the display](images/display-volume-remote.webp) |
 
 **Health.** One headline rating out of four tiers (**Excellent / Good / Fair / Poor**), computed from six sensors. Each sensor card shows its reading, its own tier and a four-segment bar. Anything Fair or Poor also shows how to fix it. The overall rating is the average of the sensors, but a single Poor sensor caps it at Fair so a serious problem can't hide behind good readings. Every tier pairs its color with a symbol and a label, so the rating doesn't depend on color alone.
 
 | Excellent (Audiophile collector) | Poor (Inherited player) | Sensor cards |
 | --- | --- | --- |
-| ![Excellent health](images/phone-health-excellent.png) | ![Poor health](images/phone-health-poor.png) | ![Sensor detail](images/phone-health-sensors.png) |
+| ![Excellent health](images/phone-health-excellent.webp) | ![Poor health](images/phone-health-poor.webp) | ![Sensor detail](images/phone-health-sensors.webp) |
 
 **Library.** The collection shows each record as a disc in its actual vinyl color, with special and limited editions starred and a filter to show only those. Insights shows hours listened, songs spun, the day streak, songs the player detected this session, a day-by-hour heatmap (hover a cell for the count) and top artists.
 
 | Collection | Insights | Heatmap & top artists |
 | --- | --- | --- |
-| ![Collection](images/phone-collection.png) | ![Insights](images/phone-insights.png) | ![Heatmap](images/phone-insights-heatmap.png) |
+| ![Collection](images/phone-collection.webp) | ![Insights](images/phone-insights.webp) | ![Heatmap](images/phone-insights-heatmap.webp) |
 
 ### Why a companion app (Option 2)
 
