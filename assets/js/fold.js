@@ -46,6 +46,7 @@
 
   document.addEventListener('keydown', function (e) {
     if (e.key !== 'Escape') return;
+    if (document.querySelector('dialog[open]')) return; // the palette closes itself
     var card = document.activeElement && document.activeElement.closest('[data-fold].is-open');
     // Mouse users may have focus elsewhere (e.g. Safari doesn't focus clicked buttons).
     if (!card && lastOpened && lastOpened.classList.contains('is-open') && lastOpened.offsetParent) card = lastOpened;
