@@ -9,7 +9,7 @@
 .narrow-only { display: none; }
 .hero-links { display: flex; flex-wrap: wrap; gap: 24px; margin: 0; }
 .hero-links .btn { font-size: 15px; }
-.hero-art { margin-block: -70px -135px; }
+.hero-art { margin-block: -70px -85px; }
 .hero-art svg { display: block; width: 100%; height: auto; overflow: visible; }
 
 /* Design note 01: hovering the illustration moves the koi and widens the rings. Still on touch and reduced motion. */
@@ -35,7 +35,7 @@
   .narrow-only { display: inline; }
   .hero-links { gap: 10px; }
   .hero-links .btn { min-height: 40px; padding: 0 14px; font-size: 14px; }
-  .hero-art { margin: 0 auto -48px; width: min(100%, 520px); }
+  .hero-art { margin: 0 auto -24px; width: min(100%, 520px); }
 }
 
 /* ---------- Selected projects ---------- */
