@@ -10,7 +10,7 @@ body_class: case-study
   {% if p %}
   <header class="gatefold sheet">
     <div class="gatefold-cover" data-project="{{ p.id }}"{% if p.cover_bg %} style="background: var(--{{ p.cover_bg }})"{% endif %}>
-      <img class="gatefold-art" src="{{ p.cover | relative_url }}" alt="">
+      <img class="gatefold-art" src="{{ p.cover_clean | default: p.cover | relative_url }}" alt="" width="{{ p.cover_w }}" height="{{ p.cover_h }}">
       <p class="gatefold-caption">{{ p.chip | default: p.tags.first }}</p>
     </div>
     <div class="gatefold-notes">

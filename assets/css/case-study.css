@@ -9,7 +9,7 @@
 .gatefold { display: grid; padding: 0; overflow: hidden; }
 /* Match the edges of covers without a shared cover_bg token. */
 .gatefold-cover[data-project="randy"] { background: #ffcba6; }
-.gatefold-cover[data-project="portraits"] { background: #202022; color: var(--paper); }
+.gatefold-cover[data-project="portraits"] { background: #1e1e20; color: var(--paper); }
 .gatefold-cover[data-project="lowvision"] { background: #144a41; color: var(--paper); }
 .gatefold-cover[data-project="gemistudi"] { background: #cbc8ff; }
 .gatefold-cover[data-project="snapscheduli"] { background: #f8d974; }
