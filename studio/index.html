@@ -4,12 +4,17 @@ title: Studio
 css: studio
 crease_viewer: true
 ---
-<section class="band paper">
+<section class="band mint studio-hero">
   <div class="wrap">
     <p class="eyebrow">Studio  /  @sai_folds</p>
-    <h1>Origami Studio</h1>
-    <p class="lede">I fold modular origami and light-art pieces and share them as <a href="{{ site.origami_url }}">@sai_folds on Instagram <span aria-hidden="true">↗</span></a>. Every model starts as a crease pattern: a flat map of mountain and valley folds. Try a few below.</p>
-    <p><a class="btn" href="{{ site.origami_url }}">See my folds <span aria-hidden="true">↗</span></a></p>
+    <h1>Off the screen</h1>
+    <p class="lede studio-lede">I fold modular origami and light-art pieces and share them as <a href="{{ site.origami_url }}">@sai_folds on Instagram <span aria-hidden="true">↗</span></a>. Every model starts as a crease pattern: a flat map of mountain and valley folds. Try a few below.</p>
+    <p class="studio-actions"><a class="btn" href="{{ site.origami_url }}">See my folds <span aria-hidden="true">↗</span></a></p>
+  </div>
+</section>
+
+<section class="band paper studio-viewer-band">
+  <div class="wrap">
     {% include crease-viewer.html %}
   </div>
 </section>
