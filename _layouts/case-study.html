@@ -40,6 +40,8 @@ body_class: case-study
         </a>
         {% endfor %}
       </p>
+      {% elsif p.status %}
+      <p class="glance-status muted">{{ p.status }}</p>
       {% endif %}
     </div>
   </header>
@@ -47,7 +49,7 @@ body_class: case-study
   <h1>{{ page.title | escape }}</h1>
   {% endif %}
 
-  <div class="prose">
+  <div class="prose{% if page.notes == 'compact' %} compact{% endif %}">
     {{ content }}
   </div>
 

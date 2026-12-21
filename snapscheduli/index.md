@@ -3,6 +3,7 @@ layout: case-study
 title: SnapScheduli
 description: Turn a photo of a class schedule into a calendar file for several weeks.
 project: snapscheduli
+notes: compact
 glance:
   - { k: Context, v: "Personal project · Summer 2025" }
   - { k: Built with, v: "React Native, Expo, TypeScript, Flask and Google Cloud Vision" }
@@ -10,7 +11,7 @@ glance:
 
 I built an app that turns a photo of your class schedule into a file you can import into Google or Apple Calendar.
 
-![SnapScheduli logo: an orange-to-purple calendar icon with a green checkmark above the SnapScheduli wordmark](images/logo.jpg){: width="1024" height="1024"}
+![SnapScheduli logo: an orange-to-purple calendar icon with a green checkmark above the SnapScheduli wordmark](images/logo.jpg){: .sized width="280" height="280"}
 
 ## The project
 

@@ -8,6 +8,7 @@
 #   The card opens case_study when set, otherwise the first link that isn't internal.
 #   Add case_study (and an internal "Read the case study" link) when a project's page exists.
 # links: every link for the project; the command palette lists them all.
+# status: a one-line note the case study shows in place of link buttons, for a project with none.
 # The rest (context, process, my_part, outcome, tags, quick) is the long-form record for case studies.
 - id: vinyl
   code: A1
@@ -146,6 +147,7 @@
     - Their ideal text size, color scheme and pointer apply live, so specialists start with a personalized setup
   my_part: The magnification and color-contrast tests, mirroring ZoomText's 1x to 60x levels and color schemes, plus the shared voice-and-button interaction reused across all 4 tests.
   tags: [React, FastAPI, Web Speech API]
+  status: "Closed hackathon: no public demo or code"
   links:
     - { label: Read the case study, url: /low-vision-pre-assessment/, internal: true }
 

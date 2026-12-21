@@ -3,6 +3,7 @@ layout: case-study
 title: GemiStudi
 description: A VS Code extension that turns selected Python code into a lesson and a quiz.
 project: gemistudi
+notes: compact
 glance:
   - { k: Team, v: "Four people" }
   - { k: Built with, v: "TypeScript, the VS Code extension API and Gemini" }

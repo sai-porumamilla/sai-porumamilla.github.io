@@ -24,7 +24,7 @@
 .gatefold .lede { font-size: 1.0625rem; font-weight: 700; }
 .gatefold .glance { padding: 1rem 0 0; border: 0; border-top: 1px solid var(--rule); border-radius: 0; margin: 1.25rem 0 0; }
 .gatefold dl { margin: 0; font-size: .9375rem; }
-.gatefold .glance-links { margin-top: 1.5rem; }
+.gatefold :is(.glance-links, .glance-status) { margin-top: 1.5rem; }
 
 @media (min-width: 900px) {
   .gatefold { grid-template-columns: 46.25% 1fr; }
@@ -59,3 +59,13 @@
 }
 .study .prose th { background: rgb(189 237 221 / .5); }
 
+/* notes: compact lays short sections out as liner notes: heading left, text right. */
+@media (min-width: 900px) {
+  .study .prose.compact { max-width: none; display: grid; grid-template-columns: 13rem minmax(0, 46rem); justify-content: center; }
+  .study .prose.compact > * { grid-column: 2; margin-block: 0 1rem; }
+  .study .prose.compact > h2 { grid-column: 1; padding-right: 2rem; font-size: 1.75rem; }
+  .study .prose.compact > :is(h2, h2 + *) {
+    margin-top: 1.25rem; padding-top: 1.25rem;
+    border-top: 1px solid color-mix(in srgb, var(--rule) 55%, transparent);
+  }
+}

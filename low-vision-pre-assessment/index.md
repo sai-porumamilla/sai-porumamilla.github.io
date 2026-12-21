@@ -3,6 +3,7 @@ layout: case-study
 title: Low-Vision Pre-Assessment
 description: An assistive-technology pre-assessment people with low vision can complete by voice at home.
 project: lowvision
+notes: compact
 glance:
   - { k: Context, v: "JPMorgan Chase Code for Good · November 2026" }
   - { k: Team, v: "Four people · 24 hours" }
