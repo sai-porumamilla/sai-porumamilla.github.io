@@ -50,7 +50,7 @@
 .card-link::after { content: ""; position: absolute; inset: 0; z-index: 1; }
 .card-link:focus-visible { outline: none; }
 .card:has(.card-link:focus-visible) { outline: 2px solid var(--ink); outline-offset: 3px; }
-@media (prefers-reduced-motion: no-preference) {
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
   .card:has(.card-link) { transition: transform 160ms ease, box-shadow 160ms ease; }
   .card:has(.card-link):hover { transform: translateY(-3px); box-shadow: 0 14px 30px rgba(16, 58, 51, .14); }
 }
@@ -87,11 +87,12 @@
 .sleeve-cover { display: block; width: 100%; height: auto; aspect-ratio: 400 / 208; object-fit: cover; }
 .sleeve::before {
   content: ""; position: absolute; top: 0; right: 0; width: 37px; height: 37px;
-  background: linear-gradient(225deg, var(--paper) 50%, #e4e9e2 50%);
-  box-shadow: -2px 2px 4px rgba(16, 58, 51, .12);
-  transition: width 160ms ease, height 160ms ease;
+  background: linear-gradient(225deg, rgba(16, 58, 51, .12) 50%, var(--paper) 50%);
 }
-.sleeve:has(.card-link):hover::before { width: 48px; height: 48px; }
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .sleeve::before { transition: width 160ms ease, height 160ms ease; }
+  .sleeve:has(.card-link):hover::before { width: 48px; height: 48px; }
+}
 .sleeve-body { display: flex; flex-direction: column; flex: 1; padding: 18px 25px 14px 17px; }
 .sleeve .eyebrow { margin-bottom: 8px; }
 .sleeve h3 { font-size: 26px; line-height: 36px; margin: 0 0 6px; }
