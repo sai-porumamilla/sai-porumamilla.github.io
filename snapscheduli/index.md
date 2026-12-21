@@ -10,7 +10,7 @@ glance:
 
 I built an app that turns a photo of your class schedule into a file you can import into Google or Apple Calendar.
 
-![SnapScheduli logo: an orange-to-purple calendar icon with a green checkmark above the SnapScheduli wordmark](images/logo.jpg)
+![SnapScheduli logo: an orange-to-purple calendar icon with a green checkmark above the SnapScheduli wordmark](images/logo.jpg){: width="1024" height="1024"}
 
 ## The project
 

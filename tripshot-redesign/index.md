@@ -36,7 +36,7 @@ We drew the phone and desktop layouts in Figma. We kept the route colors riders 
 | Can I make it to the stop? | **Live route** puts the bus, stop and arrival time on one map screen. **Leave now** counts the walk to the stop. |
 | Where do I board if my stop closes? | The map points to the temporary stop and the app recalculates the walk. |
 
-![Three phone screens. Running now near Langsam Library in the day theme and in the dark night view, each listing North Night Ride and Southwest Night Ride departures from Transit Row. The live route screen for Southwest says "Arriving in 3 min" with a "Leave now for Transit Row" card, a progress bar for the 2-minute walk and the bus on the map.](images/running-now-and-leave-now.jpg)
+![Three phone screens. Running now near Langsam Library in the day theme and in the dark night view, each listing North Night Ride and Southwest Night Ride departures from Transit Row. The live route screen for Southwest says "Arriving in 3 min" with a "Leave now for Transit Row" card, a progress bar for the 2-minute walk and the bus on the map.](images/running-now-and-leave-now.jpg){: width="1434" height="1000"}
 
 ## What I built
 
@@ -50,13 +50,13 @@ An early version sent a rider at University Edge on a nine-minute walk to catch 
 
 TripShot only listed arrivals for the current lap. If you couldn't reach the stop in time, the planner lost sight of that bus. I used the time between buses and the day's scheduled trips to estimate the next pass at the closer stop.
 
-![Phone screen of Running now, listing a Northeast departure from Jefferson & Ruther, a 2-minute walk away, in about 14 minutes and labeled "Next lap"](images/phone-16-next-lap-now.jpg){: width="320"}
+![Phone screen of Running now, listing a Northeast departure from Jefferson & Ruther, a 2-minute walk away, in about 14 minutes and labeled "Next lap"](images/phone-16-next-lap-now.jpg){: width="320" height="692"}
 
 ### Nearly every bus was "Delayed"
 
 The status label gave riders little help deciding whether to wait. The live route screen remembers the first arrival estimate for your stop. If that estimate slips by three minutes or more, the app flags the delay and checks whether another option gets you there sooner.
 
-![Phone screen of a Southwest Night Ride live route marked "Delayed 6 min". A card reads "ETA changed: 13 min → 19 min" and explains heavy traffic, and a "Still faster?" section compares waiting for the bus with walking.](images/phone-05-delay.jpg){: width="320"}
+![Phone screen of a Southwest Night Ride live route marked "Delayed 6 min". A card reads "ETA changed: 13 min → 19 min" and explains heavy traffic, and a "Still faster?" section compares waiting for the bus with walking.](images/phone-05-delay.jpg){: width="320" height="692"}
 
 ### A closure was a paragraph
 
@@ -64,13 +64,13 @@ On October 7, an MLK Drive closure moved boarding from Transit Row to Jefferson 
 
 I built a [replay of the closure](https://sai-porumamilla.github.io/TripShot_Redesign/?scenario=mlk-closure) that applies the change to today's buses. You can see the new stop, walk and departures together. The prototype needs someone to enter the change because TripShot only supplies the alert as text.
 
-![Desktop Running now screen during the closure replay. A banner says Transit Row is closed and to board on Jefferson Ave instead, both NightRide departures now leave from Jefferson Ave (temporary) with a 5-minute walk, and a map marks Transit Row as closed beside the stop to board at today.](images/desktop-08-service-change.jpg)
+![Desktop Running now screen during the closure replay. A banner says Transit Row is closed and to board on Jefferson Ave instead, both NightRide departures now leave from Jefferson Ave (temporary) with a 5-minute walk, and a map marks Transit Row as closed beside the stop to board at today.](images/desktop-08-service-change.jpg){: width="1600" height="1085"}
 
 ## Outcome
 
 The working prototype uses live UC shuttles. If you're more than 3 km from campus, the demo starts you at Langsam Library. Try searching for **Ravine & Straight**. Depending on what's running, you might see a transfer at Transit Row or find out you'd get there sooner on foot.
 
-![Desktop search results for Ravine & Straight. The best trip arrives around 12:22 PM: walk 2 minutes, board Northeast at Jefferson & Ruther, then change to Southwest at Transit Row with a 4-minute wait. Other options list Southwest from Transit Row and a 23-minute walk.](images/desktop-14-two-shuttles.jpg)
+![Desktop search results for Ravine & Straight. The best trip arrives around 12:22 PM: walk 2 minutes, board Northeast at Jefferson & Ruther, then change to Southwest at Transit Row with a 4-minute wait. Other options list Southwest from Transit Row and a 23-minute walk.](images/desktop-14-two-shuttles.jpg){: width="1600" height="1117"}
 
 ## Links
 

@@ -13,7 +13,7 @@ glance:
 
 [Poster](https://github.com/sai-porumamilla/Deep_Learning_Project_2026/blob/main/poster.pdf) · [Trained weights](https://github.com/sai-porumamilla/Deep_Learning_Project_2026/releases/tag/weights-v1)
 
-![Five real daguerreotypes from the Library of Congress, colorized by every model we trained and by DDColor](images/real-plates.jpg)
+![Five real daguerreotypes from the Library of Congress, colorized by every model we trained and by DDColor](images/real-plates.jpg){: width="2000" height="896"}
 
 ## The project
 
@@ -106,4 +106,4 @@ This was a three-person project. Krrish Suresh built the film simulation, the da
 
 ## Poster
 
-[![The project poster](images/poster.jpg)](https://github.com/sai-porumamilla/Deep_Learning_Project_2026/blob/main/poster.pdf)
+[![The project poster](images/poster.jpg){: width="1600" height="1200"}](https://github.com/sai-porumamilla/Deep_Learning_Project_2026/blob/main/poster.pdf)
