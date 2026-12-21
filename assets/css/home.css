@@ -1,1 +1,139 @@
-/* home page styles. Owned by the home page; loaded via `css: home` in front matter. */
+/* Home. Loaded via `css: home` in index.html front matter. */
+
+/* ---------- Hero ---------- */
+.home-hero { padding-block: 61px 72px; overflow: hidden; }
+.hero-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 610px); gap: 24px; align-items: center; }
+.home-hero h1 { margin: 0 0 18px; }
+.home-hero .lede { margin: 0 0 22px; }
+.hero-meta { margin: 0 0 28px; font-size: 16px; line-height: 21px; white-space: pre-wrap; }
+.narrow-only { display: none; }
+.hero-links { display: flex; flex-wrap: wrap; gap: 24px; margin: 0; }
+.hero-links .btn { font-size: 15px; }
+.hero-art { margin-block: -70px -135px; }
+.hero-art svg { display: block; width: 100%; height: auto; overflow: visible; }
+
+/* Design note 01: hovering the illustration moves the koi and widens the rings. Still on touch and reduced motion. */
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .hero-art #rings, .hero-art #koi-vermilion, .hero-art #koi-teal, .hero-art #lily {
+    transition: transform 1.2s cubic-bezier(.2, .7, .2, 1);
+  }
+  .hero-art #rings { transform-box: view-box; transform-origin: 316px 263px; }
+  .hero-art #koi-vermilion, .hero-art #koi-teal, .hero-art #lily { transform-box: fill-box; transform-origin: center; }
+  .hero-art:hover #rings { transform: scale(1.07); }
+  .hero-art:hover #koi-vermilion { transform: translate(-16px, -10px) rotate(-4deg); }
+  .hero-art:hover #koi-teal { transform: translate(14px, 8px) rotate(5deg); }
+  .hero-art:hover #lily { transform: rotate(24deg); }
+}
+
+@media (max-width: 899px) {
+  .home-hero { padding-block: 24px 0; }
+  .hero-grid { grid-template-columns: minmax(0, 1fr); gap: 0; }
+  .home-hero h1 { margin-bottom: 10px; }
+  .home-hero .lede { margin-bottom: 12px; }
+  .hero-meta { margin-bottom: 20px; font-size: 14px; }
+  .wide-only { display: none; }
+  .narrow-only { display: inline; }
+  .hero-links { gap: 10px; }
+  .hero-links .btn { min-height: 40px; padding: 0 14px; font-size: 14px; }
+  .hero-art { margin: 0 auto -48px; width: min(100%, 520px); }
+}
+
+/* ---------- Selected projects ---------- */
+.home-projects { padding-block: 27px 79px; }
+.projects-head { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; margin-bottom: 23px; }
+.projects-head h2 { margin: 0; }
+.projects-head .eyebrow { margin: 0 13px 0 0; color: var(--muted); white-space: nowrap; }
+
+/* Each card is one stretched link (.card-link) so the whole card opens it. */
+.card { position: relative; border-radius: var(--radius); overflow: hidden; }
+.card-link { text-decoration: none; }
+.card-link::after { content: ""; position: absolute; inset: 0; z-index: 1; }
+.card-link:focus-visible { outline: none; }
+.card:has(.card-link:focus-visible) { outline: 2px solid var(--ink); outline-offset: 3px; }
+@media (prefers-reduced-motion: no-preference) {
+  .card:has(.card-link) { transition: transform 160ms ease, box-shadow 160ms ease; }
+  .card:has(.card-link):hover { transform: translateY(-3px); box-shadow: 0 14px 30px rgba(16, 58, 51, .14); }
+}
+
+/* Featured: a full-width sleeve, art on one side and an ink panel on the other. */
+.feature { display: grid; grid-template-columns: 558fr 690fr; background: var(--ink); color: var(--paper); margin-bottom: 24px; }
+.feature.flip { grid-template-columns: 690fr 558fr; }
+.feature.flip .feature-art { order: 2; }
+.feature-art { display: block; width: 100%; height: 100%; object-fit: cover; }
+.feature-body { padding: 43px 56px 40px 57px; align-self: center; }
+.feature .eyebrow { margin-bottom: 7px; }
+.feature h3 { font-size: clamp(2rem, 1.5rem + 1.6vw, 3rem); line-height: 1.4; margin: 0 0 4px; }
+.feature-lede { font-size: 20px; line-height: 28px; max-width: 522px; margin: 0 0 17px; }
+.feature-role { font-size: 16px; line-height: 24px; max-width: 500px; color: #c9dcd4; margin: 0 0 31px; }
+.feature-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 33px; margin: 0; }
+.feature-actions .btn { background: var(--mint); color: var(--ink); }
+.feature-second { position: relative; z-index: 2; font: 700 16px/23px var(--sans); text-decoration: none; }
+.feature-second:hover { text-decoration: underline; }
+.feature :focus-visible { outline-color: var(--mint); }
+.card.feature:has(.card-link:focus-visible) { outline-color: var(--ink); }
+
+@media (max-width: 899px) {
+  .feature, .feature.flip { grid-template-columns: minmax(0, 1fr); }
+  .feature.flip .feature-art { order: 0; }
+  .feature-art { height: auto; aspect-ratio: 558 / 386; }
+  .feature-body { padding: 24px 20px 28px; }
+  .feature-lede { font-size: 17px; line-height: 24px; }
+  .feature-role { font-size: 15px; line-height: 22px; margin-bottom: 24px; }
+}
+
+/* Sleeves: six record-sleeve cards with a dog-eared corner. */
+.sleeves { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 23px 24px; }
+.sleeve { display: flex; flex-direction: column; background: var(--card); border: 1px solid var(--rule); }
+.sleeve-cover { display: block; width: 100%; height: auto; aspect-ratio: 400 / 208; object-fit: cover; }
+.sleeve::before {
+  content: ""; position: absolute; top: 0; right: 0; width: 37px; height: 37px;
+  background: linear-gradient(225deg, var(--paper) 50%, #e4e9e2 50%);
+  box-shadow: -2px 2px 4px rgba(16, 58, 51, .12);
+  transition: width 160ms ease, height 160ms ease;
+}
+.sleeve:has(.card-link):hover::before { width: 48px; height: 48px; }
+.sleeve-body { display: flex; flex-direction: column; flex: 1; padding: 18px 25px 14px 17px; }
+.sleeve .eyebrow { margin-bottom: 8px; }
+.sleeve h3 { font-size: 26px; line-height: 36px; margin: 0 0 6px; }
+.sleeve-role { font-size: 15px; line-height: 22px; margin: 0 0 38px; }
+.sleeve-foot { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: auto 0 0; }
+.sleeve-open { font: 700 15px/20px var(--sans); white-space: nowrap; }
+
+@media (max-width: 1099px) { .sleeves { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 639px) { .sleeves { grid-template-columns: minmax(0, 1fr); gap: 20px; } }
+
+/* ---------- Experience strip ---------- */
+.home-rnd { padding-block: 34px 72px; }
+.home-rnd h2 { margin: 0 0 31px; }
+.home-rnd h2 a { text-decoration: none; }
+.home-rnd h2 a:hover { text-decoration: underline; text-decoration-thickness: 2px; }
+.rnd-strip { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px 36px; }
+.rnd-strip li { border-top: 1px solid var(--rule-mint); padding-top: 12px; }
+.rnd-strip .eyebrow { margin-bottom: 13px; }
+.rnd-strip h3 { font: 700 28px/38px var(--sans); margin: 0 0 11px; }
+.rnd-strip p:last-child { font-size: 16px; line-height: 24px; color: #c9dcd4; margin: 0; }
+@media (max-width: 899px) {
+  .rnd-strip { grid-template-columns: minmax(0, 1fr); gap: 28px; }
+  .rnd-strip h3 { font-size: 24px; line-height: 32px; }
+}
+
+/* ---------- Studio teaser ---------- */
+.home-studio { padding-block: 35px 39px; overflow: hidden; }
+.studio-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 24px; align-items: center; }
+.home-studio h2 { margin: 0 0 14px; }
+.studio-line { font-size: 20px; line-height: 27px; max-width: 566px; margin: 0 0 49px; }
+.studio-links { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 28px; margin: 0; }
+.studio-open { font: 700 16px/21px var(--sans); text-decoration: none; }
+.studio-open:hover { text-decoration: underline; }
+.studio-art { position: relative; justify-self: end; width: min(100%, 568px); aspect-ratio: 568 / 260; }
+.crease { position: absolute; top: -11px; right: -27px; width: 40%; height: auto; }
+.crease * { stroke: var(--rule-mint); stroke-dasharray: 4 4; }
+.studio-koi { position: absolute; left: 0; top: -24px; width: 78%; }
+
+@media (max-width: 899px) {
+  .home-studio { padding-bottom: 0; }
+  .studio-grid { grid-template-columns: minmax(0, 1fr); }
+  .studio-line { font-size: 17px; line-height: 24px; margin-bottom: 28px; }
+  .studio-art { justify-self: center; width: min(100%, 420px); margin-bottom: 10px; }
+  .studio-koi { top: auto; bottom: -24px; }
+}
