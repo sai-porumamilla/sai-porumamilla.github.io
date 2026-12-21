@@ -1,0 +1,25 @@
+<svg width="400" height="208" viewBox="0 0 400 208" fill="none" xmlns="http://www.w3.org/2000/svg">
+<rect width="400" height="208" fill="#F8D974"/>
+<rect x="47" y="28" width="58" height="171" rx="6" fill="#FFF6D7"/>
+<path d="M70.035 52V41.5H72.45L75.66 48.055L78.855 41.5H81.27V52H79.245V44.935L76.455 50.53H74.85L72.06 44.95V52H70.035Z" fill="#103A33"/>
+<rect x="52" y="70" width="48" height="26" rx="4" fill="#FF633C"/>
+<rect x="52" y="128" width="48" height="40" rx="4" fill="#103A33"/>
+<rect x="109" y="28" width="58" height="171" rx="6" fill="#FFF6D7"/>
+<path d="M134.465 52V43.135H131.405V41.5H139.55V43.135H136.49V52H134.465Z" fill="#103A33"/>
+<rect x="114" y="78" width="48" height="40" rx="4" fill="#103A33"/>
+<rect x="114" y="136" width="48" height="26" rx="4" fill="#98CCBC"/>
+<rect x="171" y="28" width="58" height="171" rx="6" fill="#FFF6D7"/>
+<path d="M196.135 52L193.39 41.5H195.55L197.38 49.705L199.54 41.5H201.775L203.86 49.705L205.72 41.5H207.895L205.06 52H202.645L200.62 44.35L198.55 52H196.135Z" fill="#103A33"/>
+<rect x="176" y="86" width="48" height="26" rx="4" fill="#98CCBC"/>
+<rect x="176" y="144" width="48" height="40" rx="4" fill="#FF633C"/>
+<rect x="233" y="28" width="58" height="171" rx="6" fill="#FFF6D7"/>
+<path d="M258.465 52V43.135H255.405V41.5H263.55V43.135H260.49V52H258.465Z" fill="#103A33"/>
+<rect x="238" y="70" width="48" height="40" rx="4" fill="#FF633C"/>
+<rect x="238" y="128" width="48" height="26" rx="4" fill="#103A33"/>
+<rect x="295" y="28" width="58" height="171" rx="6" fill="#FFF6D7"/>
+<path d="M318.035 52V41.5H324.86V43.135H320.06V45.94H323.915V47.53H320.06V52H318.035Z" fill="#103A33"/>
+<rect x="300" y="78" width="48" height="26" rx="4" fill="#103A33"/>
+<rect x="300" y="136" width="48" height="40" rx="4" fill="#98CCBC"/>
+<path d="M363 0L400 37H363V0Z" fill="#FAF8EF"/>
+<path opacity="0.12" d="M400 37L363 0L400 0V37Z" fill="#103A33"/>
+</svg>
