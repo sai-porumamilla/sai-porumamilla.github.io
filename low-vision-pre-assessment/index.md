@@ -1,0 +1,32 @@
+---
+layout: case-study
+title: Low-Vision Pre-Assessment
+description: An assistive-technology pre-assessment people with low vision can complete by voice at home.
+project: lowvision
+glance:
+  - { k: Context, v: "JPMorgan Chase Code for Good · November 2026" }
+  - { k: Team, v: "Four people · 24 hours" }
+  - { k: Built with, v: "React, FastAPI and the Web Speech API" }
+---
+
+We built a voice-first check-up for Lions Services that people with low vision can complete at home.
+
+## The project
+
+The pre-assessment helps a specialist start with text, colors and a pointer that work for the person using them.
+
+## What I built
+
+I built the magnification and color-contrast tests. They follow ZoomText's magnification levels from 1× to 60× and its color schemes. I also built the voice and button controls we used across all four tests.
+
+## How it works
+
+You can speak or use buttons to make a choice. The text size, color scheme and pointer change as you go, so you can try each setting on the screen.
+
+## Outcome
+
+Our team built the four tests in 24 hours. Specialists would start each appointment with the person's settings already chosen.
+
+## Links
+
+Code for Good is a closed hackathon, so there is no public demo or code, and we did not get feedback from Lions Services.
