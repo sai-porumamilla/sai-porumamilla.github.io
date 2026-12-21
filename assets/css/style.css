@@ -192,7 +192,15 @@ a:hover { text-decoration-color: currentColor; }
 .prose ul, .prose ol { padding-left: 1.3rem; margin: 0 0 1em; }
 .prose li { margin-bottom: .35em; }
 .prose img { display: block; border-radius: var(--radius); border: 1px solid var(--rule); margin: 1.5rem 0; }
-.prose table { display: block; width: 100%; overflow-x: auto; border-collapse: collapse; font-size: .92rem; margin: 0 0 1.5em; }
+.prose table {
+  display: block; width: 100%; overflow-x: auto; border-collapse: collapse; font-size: .92rem; margin: 0 0 1.5em;
+  /* Scroll cue: an ink shadow shows at an edge only while more table hides past it. */
+  background:
+    linear-gradient(to right, var(--paper) 30%, transparent) left / 40px 100% no-repeat local,
+    linear-gradient(to left, var(--paper) 30%, transparent) right / 40px 100% no-repeat local,
+    radial-gradient(farthest-side at 0 50%, rgba(16, 58, 51, .2), transparent) left / 14px 100% no-repeat scroll,
+    radial-gradient(farthest-side at 100% 50%, rgba(16, 58, 51, .2), transparent) right / 14px 100% no-repeat scroll;
+}
 .prose th, .prose td { border: 1px solid var(--rule); padding: .55rem .75rem; vertical-align: top; text-align: left; min-width: 9rem; }
 .prose th { background: var(--mint-soft); }
 .prose hr { border: 0; border-top: 1px solid var(--rule); margin: 3rem 0; }
