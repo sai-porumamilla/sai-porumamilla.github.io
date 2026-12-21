@@ -2,7 +2,6 @@
 layout: default
 css: home
 ---
-{%- comment -%} Placeholder: the Home builder replaces this page. {%- endcomment -%}
 <script>
   // Old one-page links (/#experience and friends) now live on their own pages.
   (function (m) { var to = m[location.hash]; if (to) location.replace(to); })({
@@ -11,14 +10,111 @@ css: home
     '#about': '{{ "/about/" | relative_url }}'
   });
 </script>
-<section class="band mint">
-  <div class="wrap">
-    <p class="eyebrow">Software engineer  /  Origami artist</p>
-    <h1>Hi, I'm Sai.</h1>
+
+<section class="band mint home-hero" aria-labelledby="hero-title">
+  <div class="wrap hero-grid">
+    <div class="hero-copy">
+      <p class="eyebrow">Software engineer  /  Origami artist</p>
+      <h1 id="hero-title">Hi, I’m Sai.</h1>
+      <p class="lede">I build software, fold paper and listen to vinyl.</p>
+      <p class="hero-meta muted"><span class="wide-only">University of Cincinnati  ·  Computer Science</span><span class="narrow-only">Computer Science at UC</span>  ·  Siemens R&amp;D</p>
+      <p class="hero-links">
+        <a class="btn ghost" href="{{ site.github_url }}">GitHub <span aria-hidden="true">↗</span></a>
+        <a class="btn ghost" href="{{ site.linkedin_url }}">LinkedIn <span aria-hidden="true">↗</span></a>
+        <a class="btn ghost" href="{{ site.origami_url }}">@sai_folds <span aria-hidden="true">↗</span></a>
+      </p>
+    </div>
+    <div class="hero-art" aria-hidden="true">{% include_relative assets/img/home/hero.svg %}</div>
   </div>
 </section>
-<section class="band paper" id="projects" aria-labelledby="projects-title">
+
+<section class="band paper home-projects" id="projects" aria-labelledby="projects-title">
   <div class="wrap">
-    <h2 id="projects-title">Selected projects</h2>
+    <div class="projects-head">
+      <h2 id="projects-title">Selected projects</h2>
+      <p class="eyebrow">01 — {{ site.data.projects.size | prepend: '0' | slice: -2, 2 }}</p>
+    </div>
+    {%- assign featured = site.data.projects | where: "featured", true -%}
+    {%- assign sleeves = site.data.projects | where_exp: "p", "p.featured != true" -%}
+    {%- for p in featured -%}
+    {%- assign ext = p.links | where_exp: "l", "l.internal != true" -%}
+    {%- if p.case_study -%}
+      {%- assign href = p.case_study | relative_url -%}{%- assign cta = "Read case study →" -%}{%- assign second = ext[0] -%}
+    {%- else -%}
+      {%- assign href = ext[0].url -%}{%- assign cta = ext[0].label -%}{%- assign second = ext[1] -%}
+    {%- endif %}
+    <article class="feature{% cycle '', ' flip' %} card">
+      <img class="feature-art" src="{{ p.cover | relative_url }}" alt="" width="558" height="386" loading="lazy">
+      <div class="feature-body">
+        <p class="eyebrow">{{ p.code }}  /  {{ p.kicker }}</p>
+        <h3><a class="card-link" href="{{ href }}">{{ p.title }}</a></h3>
+        <p class="feature-lede">{{ p.lede | default: p.cover_line }}</p>
+        <p class="feature-role">{{ p.role_line }}</p>
+        <p class="feature-actions">
+          <span class="btn" aria-hidden="true">{{ cta }}</span>
+          {%- if second %}
+          <a class="feature-second" href="{{ second.url }}">{{ second.label | remove: ' ↗' }} <span aria-hidden="true">↗</span></a>
+          {%- endif %}
+        </p>
+      </div>
+    </article>
+    {%- endfor %}
+
+    <ul class="sleeves" role="list">
+      {%- for p in sleeves -%}
+      {%- assign ext = p.links | where_exp: "l", "l.internal != true" -%}
+      {%- if p.case_study -%}{%- assign href = p.case_study | relative_url -%}{%- else -%}{%- assign href = ext[0].url -%}{%- endif %}
+      <li class="sleeve card">
+        <img class="sleeve-cover" src="{{ p.cover | relative_url }}" alt="" width="400" height="208" loading="lazy">
+        <div class="sleeve-body">
+          <p class="eyebrow">{{ p.code }}  /  {{ p.kicker }}</p>
+          <h3>{% if href %}<a class="card-link" href="{{ href }}">{{ p.title }}</a>{% else %}{{ p.title }}{% endif %}</h3>
+          <p class="sleeve-role muted">{{ p.role_line }}</p>
+          <p class="sleeve-foot">
+            <span class="chip{% if p.chip_award %} award{% endif %}">{{ p.chip }}</span>
+            {%- if href %}<span class="sleeve-open" aria-hidden="true">Open +</span>{% endif %}
+          </p>
+        </div>
+      </li>
+      {%- endfor %}
+    </ul>
+  </div>
+</section>
+
+<section class="band ink home-rnd" aria-labelledby="rnd-title">
+  <div class="wrap">
+    <p class="eyebrow">Side B  /  Experience</p>
+    <h2 id="rnd-title"><a href="{{ '/rnd/' | relative_url }}">Siemens R&amp;D</a></h2>
+    <ul class="rnd-strip" role="list">
+      {%- for r in site.data.rnd %}
+      <li>
+        <p class="eyebrow">0{{ site.data.rnd.size | minus: forloop.index0 }}  /  {{ r.season | default: r.when | split: ' · ' | last }}</p>
+        <h3>{{ r.short | default: r.title }}</h3>
+        <p>{{ r.line | default: r.summary }}</p>
+      </li>
+      {%- endfor %}
+    </ul>
+  </div>
+</section>
+
+<section class="band mint home-studio" aria-labelledby="studio-title">
+  <div class="wrap studio-grid">
+    <div class="studio-copy">
+      <p class="eyebrow">Studio  /  @sai_folds</p>
+      <h2 id="studio-title">Off the screen</h2>
+      <p class="studio-line">I fold modular origami and build light art. I like seeing how one repeated fold changes the way light falls across a sheet.</p>
+      <p class="studio-links">
+        <a class="btn" href="{{ site.origami_url }}">See my folds <span aria-hidden="true">↗</span></a>
+        <a class="studio-open" href="{{ '/studio/' | relative_url }}">Open the studio <span aria-hidden="true">→</span></a>
+      </p>
+    </div>
+    <div class="studio-art" aria-hidden="true">
+      <svg class="crease" viewBox="0 0 229 229" fill="none">
+        <rect x=".5" y=".5" width="228" height="228"/>
+        <path d="M0 0L229 229M229 0L0 229M114.5 0V229M0 114.5H229"/>
+        <circle cx="114.5" cy="114.5" r="36"/><circle cx="114.5" cy="114.5" r="66"/><circle cx="114.5" cy="114.5" r="96"/>
+      </svg>
+      <img class="studio-koi" src="{{ '/assets/img/home/studio-koi.svg' | relative_url }}" alt="" width="447" height="334" loading="lazy">
+    </div>
   </div>
 </section>
