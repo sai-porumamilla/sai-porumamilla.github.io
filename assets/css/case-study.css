@@ -43,3 +43,8 @@
 .study .prose h2 { margin-top: 1.25em; padding-top: 1em; border-top: 1px solid var(--rule); }
 .study .prose > :first-child { margin-top: 0; padding-top: 0; border: 0; }
 .study .prose img { margin-inline: auto; }
+/* Tall shots and sketches cap their height and let the width follow. Sprites and .sized images
+   (TripShot's phones, the SnapScheduli logo) keep the width their attribute gives them. */
+.study .prose img:not(.pixel, .sized) { width: auto; max-height: min(720px, 80vh); }
+.study .prose img.pixel { image-rendering: pixelated; border: 0; border-radius: 0; }
+

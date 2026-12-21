@@ -50,13 +50,13 @@ An early version sent a rider at University Edge on a nine-minute walk to catch 
 
 TripShot only listed arrivals for the current lap. If you couldn't reach the stop in time, the planner lost sight of that bus. I used the time between buses and the day's scheduled trips to estimate the next pass at the closer stop.
 
-![Phone screen of Running now, listing a Northeast departure from Jefferson & Ruther, a 2-minute walk away, in about 14 minutes and labeled "Next lap"](images/phone-16-next-lap-now.jpg){: width="320" height="692"}
+![Phone screen of Running now, listing a Northeast departure from Jefferson & Ruther, a 2-minute walk away, in about 14 minutes and labeled "Next lap"](images/phone-16-next-lap-now.jpg){: .sized width="320" height="692"}
 
 ### Nearly every bus was "Delayed"
 
 The status label gave riders little help deciding whether to wait. The live route screen remembers the first arrival estimate for your stop. If that estimate slips by three minutes or more, the app flags the delay and checks whether another option gets you there sooner.
 
-![Phone screen of a Southwest Night Ride live route marked "Delayed 6 min". A card reads "ETA changed: 13 min → 19 min" and explains heavy traffic, and a "Still faster?" section compares waiting for the bus with walking.](images/phone-05-delay.jpg){: width="320" height="692"}
+![Phone screen of a Southwest Night Ride live route marked "Delayed 6 min". A card reads "ETA changed: 13 min → 19 min" and explains heavy traffic, and a "Still faster?" section compares waiting for the bus with walking.](images/phone-05-delay.jpg){: .sized width="320" height="692"}
 
 ### A closure was a paragraph
 
