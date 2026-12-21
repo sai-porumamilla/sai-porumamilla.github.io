@@ -48,3 +48,14 @@
 .study .prose img:not(.pixel, .sized) { width: auto; max-height: min(720px, 80vh); }
 .study .prose img.pixel { image-rendering: pixelated; border: 0; border-radius: 0; }
 
+/* Keep identifiers whole; the table scrolls instead. The scroll shadows run the table's full
+   height (the shared radial ones fade out at the header row), and the half-mint header reads
+   as mint-soft on paper while letting them show through. */
+.study .prose :is(th, td) { overflow-wrap: normal; word-break: normal; }
+.study .prose table {
+  background-image:
+    linear-gradient(to right, var(--paper) 30%, transparent), linear-gradient(to left, var(--paper) 30%, transparent),
+    linear-gradient(to right, rgb(16 58 51 / .2), transparent), linear-gradient(to left, rgb(16 58 51 / .2), transparent);
+}
+.study .prose th { background: rgb(189 237 221 / .5); }
+
