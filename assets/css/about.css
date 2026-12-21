@@ -1,1 +1,130 @@
-/* about page styles. Owned by the about page; loaded via `css: about` in front matter. */
+/* About page. Loaded via `css: about` in front matter. */
+
+.about-hero-grid {
+  display: grid;
+  gap: 2.5rem;
+  align-items: center;
+}
+
+.about-hero-copy .lede {
+  max-width: 36rem;
+  margin-bottom: 0;
+}
+
+.about-photo {
+  min-width: 0;
+}
+
+.about-photo .paper-frame {
+  width: min(250px, 78%);
+  margin: 0 auto;
+}
+
+@media (min-width: 900px) {
+  .about-photo .paper-frame {
+    width: min(320px, 100%);
+    margin-inline-start: auto;
+  }
+  .about-hero-grid {
+    grid-template-columns: minmax(0, 1.35fr) minmax(0, .65fr);
+    gap: 4rem;
+  }
+}
+
+.about-body {
+  padding-top: clamp(40px, 5vw, 64px);
+}
+
+.about-grid {
+  display: grid;
+  gap: 1.25rem;
+}
+
+.about-card {
+  min-width: 0;
+}
+
+.about-card h2 {
+  margin-bottom: .5em;
+}
+
+.about-card h3 {
+  margin-bottom: .35em;
+}
+
+.about-card p:last-child {
+  margin-bottom: 0;
+}
+
+.about-more-link {
+  font-weight: 700;
+}
+
+.about-more-link a {
+  text-decoration: none;
+}
+
+.about-more-link a:hover {
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+}
+
+.about-origami {
+  background: var(--mint-soft);
+}
+
+.about-card-intro {
+  color: var(--muted);
+}
+
+.leadership-grid {
+  display: grid;
+  gap: 1.5rem;
+  margin-top: 1.25rem;
+}
+
+.leadership-item {
+  min-width: 0;
+  border-top: 1px solid var(--rule);
+  padding-top: 1.25rem;
+}
+
+.stat-line {
+  font: 500 13px/1.5 var(--mono);
+  letter-spacing: .02em;
+  color: var(--muted);
+  margin-bottom: .4rem;
+}
+
+.stat-num {
+  color: var(--ink);
+  font-weight: 700;
+}
+
+@media (min-width: 760px) {
+  .about-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .about-card-wide {
+    grid-column: 1 / -1;
+  }
+
+  .leadership-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 2.5rem;
+  }
+}
+
+.about-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .75rem;
+  margin-top: 2rem;
+  padding-top: 2rem;
+  border-top: 1px solid var(--rule);
+}
+
+.about-actions .btn {
+  white-space: nowrap;
+}
