@@ -1,0 +1,45 @@
+.study {
+  --content: 60rem;
+  padding-block: clamp(24px, 4vw, 48px) var(--band-pad);
+  overflow-wrap: anywhere;
+}
+.study .back { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 1rem; margin-bottom: 1.5rem; }
+.study nav.back { margin: 0; padding-top: 1.5rem; border-top: 1px solid var(--rule); }
+
+.gatefold { display: grid; padding: 0; overflow: hidden; }
+/* Match the edges of covers without a shared cover_bg token. */
+.gatefold-cover[data-project="randy"] { background: #ffcba6; }
+.gatefold-cover[data-project="portraits"] { background: #202022; color: var(--paper); }
+.gatefold-cover[data-project="lowvision"] { background: #144a41; color: var(--paper); }
+.gatefold-cover[data-project="gemistudi"] { background: #cbc8ff; }
+.gatefold-cover[data-project="snapscheduli"] { background: #f8d974; }
+.gatefold-cover[data-project="pass-it-back"] { background: #bdded3; }
+.gatefold-cover p { display: none; }
+.gatefold-art { display: block; width: 100%; object-fit: contain; }
+.gatefold-notes { padding: 24px 20px; font-size: 1rem; line-height: 1.4; }
+.gatefold-notes > :first-child { color: var(--award-ink); }
+.gatefold h1 { font-size: clamp(1.75rem, 3.2vw, 2rem); }
+.gatefold h1 + .muted { text-wrap: balance; }
+.gatefold .chip { white-space: normal; padding-block: .4rem; }
+.gatefold .lede { font-size: 1.0625rem; font-weight: 700; }
+.gatefold .glance { padding: 1rem 0 0; border: 0; border-top: 1px solid var(--rule); border-radius: 0; margin: 1.25rem 0 0; }
+.gatefold dl { margin: 0; font-size: .9375rem; }
+.gatefold .glance-links { margin-top: 1.5rem; }
+
+@media (min-width: 900px) {
+  .gatefold { grid-template-columns: 46.25% 1fr; }
+  .gatefold-cover { display: grid; grid-template-rows: auto 1fr auto; align-items: center; }
+  .gatefold-cover p { display: block; margin: 28px; }
+  .gatefold-caption { border-top: 1px solid; padding-top: 20px; font: 700 1.5rem/1.3 var(--sans); }
+  .gatefold-notes { padding: 28px 34px; font-size: 1.0625rem; }
+  .gatefold .lede { font-size: 1.1875rem; }
+}
+@media (min-width: 561px) {
+  .gatefold .glance dl div { grid-template-columns: 5.5rem 1fr; }
+}
+
+.study .prose { margin-inline: auto; max-width: min(68ch, 46rem); font-size: clamp(1rem, .9rem + .35vw, 1.1875rem); }
+.study .prose p { text-wrap: pretty; }
+.study .prose h2 { margin-top: 1.25em; padding-top: 1em; border-top: 1px solid var(--rule); }
+.study .prose > :first-child { margin-top: 0; padding-top: 0; border: 0; }
+.study .prose img { margin-inline: auto; }

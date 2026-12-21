@@ -1,5 +1,7 @@
 ---
 layout: case-study
+project: vinyl
+byline: Sai Porumamilla · User Interface I, Project 1
 title: Smart Vinyl Player
 description: UI case study of a smart record player with a front touchscreen and a companion phone app.
 glance:
@@ -8,10 +10,6 @@ glance:
   - { k: Solution, v: "A front touchscreen and companion phone app that move the tonearm for you, with signifiers, constraints and feedback." }
   - { k: Built with, v: "Svelte 5 and Vite" }
 ---
-
-# Smart Vinyl Player
-
-**Sai Porumamilla** · User Interface I, Project 1
 
 [**Try the live app**](https://sai-porumamilla.github.io/UI-Project_1/) · [Source code on GitHub](https://github.com/sai-porumamilla/UI-Project_1) · [Demo video](https://youtu.be/1EIqHLhcfME)
 
