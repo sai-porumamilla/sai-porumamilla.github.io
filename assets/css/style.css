@@ -124,16 +124,21 @@ a:hover { text-decoration-color: currentColor; }
 .site-nav a:hover, .site-nav a[aria-current="page"] { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 8px; text-decoration-color: var(--ink); }
 .btn.resume { min-height: 42px; font-size: 14px; margin-left: 15px; }
 
-/* Phones: brand and Resume on one row, the four links spread across the next. */
+/* Phones: brand and Resume on one row, the five links spread across the next. */
 @media (max-width: 899px) {
   .header-bar { gap: 14px 0; padding-block: 10px 14px; }
   .brand { font-size: 18px; line-height: 23px; gap: 9px; }
   .brand-mark { width: 31px; }
   .btn.resume { margin-left: 0; }
-  .site-nav { order: 3; width: 100%; justify-content: space-between; gap: 12px; }
+  .site-nav { order: 3; width: 100%; flex-wrap: wrap; justify-content: space-between; gap: 6px 12px; }
   .site-nav a { font-size: 15px; line-height: 19px; }
 }
-@media (min-width: 900px) and (max-width: 1099px) { .site-nav { gap: 24px; } }
+@media (max-width: 389px) { .site-nav { column-gap: 8px; } .site-nav a { font-size: 14px; } }
+@media (min-width: 900px) and (max-width: 1099px) {
+  .header-bar { column-gap: 24px; }
+  .site-nav { gap: 20px; }
+  .btn.resume { margin-left: 0; }
+}
 
 /* ---------- Contact (footer on every page) ---------- */
 .contact { padding-block: 31px 48px; }

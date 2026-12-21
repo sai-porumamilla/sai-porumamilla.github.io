@@ -19,4 +19,4 @@ sections:
   - { label: Projects,   url: "/#projects", nav: true }
   - { label: Experience, url: /rnd/,        nav: true }
   - { label: Studio,     url: /studio/,     nav: true }
-  - { label: About,      url: /about/ }
+  - { label: About,      url: /about/,     nav: true }
