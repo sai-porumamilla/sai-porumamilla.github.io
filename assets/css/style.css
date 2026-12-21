@@ -232,7 +232,7 @@ a:hover { text-decoration-color: currentColor; }
 
 /* ---------- Crease-pattern viewer (_includes/crease-viewer.html + creases.js) ---------- */
 .cv-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 1rem; }
-.cv-head h3 { margin: 0; }
+.cv-head h2 { margin: 0; font-size: clamp(1.5rem, 1.3rem + .6vw, 1.75rem); }
 .cv-tabs { display: flex; flex-wrap: wrap; gap: .4rem; }
 .cv-tabs button {
   font: 700 14px/1 var(--sans); color: var(--ink); cursor: pointer; min-height: 36px;
@@ -240,7 +240,7 @@ a:hover { text-decoration-color: currentColor; }
 }
 .cv-tabs button[aria-pressed="true"] { background: var(--ink); color: var(--paper); border-color: var(--ink); }
 .cv-body { display: grid; grid-template-columns: minmax(220px, 380px) 1fr; gap: 2rem; align-items: center; margin-top: 1.5rem; }
-@media (max-width: 760px) { .cv-body { grid-template-columns: 1fr; } }
+@media (max-width: 760px) { .cv-body { grid-template-columns: minmax(0, 1fr); } }
 .cv-svg { width: 100%; height: auto; }
 .cv-paper { fill: var(--paper); stroke: var(--rule); }
 .cv-svg line, .cv-legend line { stroke-width: 3; stroke-linecap: round; }
@@ -255,6 +255,7 @@ line.p { stroke: #8a9a92; stroke-width: 1.5 !important; }
 .cv-legend svg { background: var(--paper); border-radius: 2px; }
 .cv-count, .cv-check { color: var(--muted); }
 .cv-check { font-size: .9rem; }
+.cv-side .btn { white-space: normal; text-align: left; padding-block: 10px; }
 
 /* ---------- Print ---------- */
 @media print {
