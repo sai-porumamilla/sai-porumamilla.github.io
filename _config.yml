@@ -13,9 +13,10 @@ origami_url: https://www.instagram.com/sai_folds/
 linkedin_url: https://www.linkedin.com/in/sai-mukunda-porumamilla
 github_url: https://github.com/sai-porumamilla
 
-# The four quadrants of the landing sheet, in clockwise order from the top.
-routes:
-  - { id: projects,   label: Projects,         short: Projects }
-  - { id: experience, label: R&D & Experience, short: R&D }
-  - { id: studio,     label: Origami Studio,   short: Studio }
-  - { id: about,      label: About & Resume,   short: About }
+# Site sections. nav: true puts one in the header; the palette lists them all.
+sections:
+  - { label: Home,       url: / }
+  - { label: Projects,   url: "/#projects", nav: true }
+  - { label: Experience, url: /rnd/,        nav: true }
+  - { label: Studio,     url: /studio/,     nav: true }
+  - { label: About,      url: /about/ }
