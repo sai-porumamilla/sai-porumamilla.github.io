@@ -1,6 +1,7 @@
 ---
 layout: page
 title: About
+css: about
 ---
 
 {% include photo-frame.html %}
@@ -11,7 +12,7 @@ I'm Sai Mukunda Porumamilla, a computer science student at the University of Cin
 
 ## Work
 
-I spent three rotations as an AI software development co-op and intern at Siemens Digital Industries Software: a CAD-to-simulation digital twin for robotics, a federated learning proof of concept for LLM training, and benchmarks of AI coding agents. The details are on the [R&amp;D page]({{ '/#experience' | relative_url }}).
+I spent three rotations as an AI software development co-op and intern at Siemens Digital Industries Software: a CAD-to-simulation digital twin for robotics, a federated learning proof of concept for LLM training, and benchmarks of AI coding agents. The details are on the [R&amp;D page]({{ '/rnd/' | relative_url }}).
 
 ## Projects
 

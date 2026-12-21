@@ -1,122 +1,24 @@
 ---
 layout: default
-body_class: home
+css: home
 ---
-{%- comment -%}
-Landing sheet: a square split into four triangular quadrants along a square-base crease pattern.
-Each quadrant is a link to one hash route. Without JS everything below is one long page.
-{%- endcomment -%}
-<section class="landing" id="sheet" data-view="" aria-labelledby="landing-title">
-  <div class="landing-copy">
-    <p class="eyebrow">Software engineer · origami artist</p>
-    <h1 id="landing-title" tabindex="-1">Hi, I'm Sai.</h1>
-    <p class="lede">I build software one careful crease at a time. Pick a corner of the sheet to unfold it.</p>
-  </div>
-
-  <nav class="crease-sheet" aria-label="Unfold a section">
-    <span class="sheet-shadow" aria-hidden="true"></span>
-    <!-- 3D stage: the four flaps that move. They never take the pointer. -->
-    <div class="flaps" aria-hidden="true">
-      {% for r in site.routes %}
-      <span class="quad quad-{{ forloop.index }}" data-flap="{{ r.id }}">
-        <span class="quad-face">
-          <span class="quad-label">{{ r.short }}</span>
-          <span class="quad-sub">{{ r.label }}</span>
-        </span>
-      </span>
-      {% endfor %}
-    </div>
-    <!-- Flat overlay: the square-base crease pattern (same as the Studio viewer): book folds are
-         mountains (dash-dot), one diagonal is a valley (dashed), the other a precrease (thin).
-         Also four static triangular links, so hit areas never move with the flaps. -->
-    <svg class="creases" viewBox="0 0 400 400" aria-hidden="true" focusable="false">
-      <line class="precrease" x1="0" y1="0" x2="400" y2="400"/>
-      <line class="valley" x1="400" y1="0" x2="0" y2="400"/>
-      <line class="mountain" x1="200" y1="0" x2="200" y2="400"/>
-      <line class="mountain" x1="0" y1="200" x2="400" y2="200"/>
-      <polygon class="ring ring-1" points="2,2 398,2 200,198"/>
-      <polygon class="ring ring-2" points="398,2 398,398 202,200"/>
-      <polygon class="ring ring-3" points="398,398 2,398 200,202"/>
-      <polygon class="ring ring-4" points="2,398 2,2 198,200"/>
-    </svg>
-    <div class="hits">
-      {% for r in site.routes %}
-      <a class="hit hit-{{ forloop.index }}" href="#{{ r.id }}" data-route-link="{{ r.id }}" aria-label="{{ r.label }}"><span class="hit-text" aria-hidden="true">{{ r.short }}</span><span class="hit-sub" aria-hidden="true">{{ r.label }}</span></a>
-      {% endfor %}
-    </div>
-  </nav>
-</section>
-
-<section class="view" id="projects" data-view="projects" aria-labelledby="projects-title">
-  {% include view-head.html title="Projects" id="projects-title" %}
-  <p class="section-note">Tap a card to unfold it.</p>
-  <div class="card-list">
-  {% for p in site.data.projects %}
-    {% include fold-card.html project=p %}
-  {% endfor %}
+{%- comment -%} Placeholder: the Home builder replaces this page. {%- endcomment -%}
+<script>
+  // Old one-page links (/#experience and friends) now live on their own pages.
+  (function (m) { var to = m[location.hash]; if (to) location.replace(to); })({
+    '#experience': '{{ "/rnd/" | relative_url }}',
+    '#studio': '{{ "/studio/" | relative_url }}',
+    '#about': '{{ "/about/" | relative_url }}'
+  });
+</script>
+<section class="band mint">
+  <div class="wrap">
+    <p class="eyebrow">Software engineer  /  Origami artist</p>
+    <h1>Hi, I'm Sai.</h1>
   </div>
 </section>
-
-<section class="view" id="experience" data-view="experience" aria-labelledby="experience-title">
-  {% include view-head.html title="R&amp;D &amp; Experience" id="experience-title" %}
-  <p class="section-note">AI Software Development Co-op and Intern at Siemens Digital Industries Software, Milford, Ohio. Three rotations, newest first.</p>
-  <div class="rd-grid">
-  {% for r in site.data.rnd %}
-    <article class="rd-card sheet" id="rd-{{ r.id }}">
-      <p class="eyebrow">{{ r.when }}</p>
-      <h3>{{ r.title }}</h3>
-      <p>{{ r.summary }}</p>
-      <ol class="flow" aria-label="Architecture">
-        {% for step in r.flow %}<li>{{ step }}</li>{% endfor %}
-      </ol>
-      {% if r.stats %}
-      <dl class="stats">
-        {% for st in r.stats %}<div><dt>{{ st.label }}</dt><dd>{{ st.value }}</dd></div>{% endfor %}
-      </dl>
-      {% endif %}
-      {% if r.outcome %}<p class="rd-outcome"><strong>Outcome:</strong> {{ r.outcome }}</p>{% endif %}
-      <ul class="tags">{% for t in r.tags %}<li>{{ t }}</li>{% endfor %}</ul>
-    </article>
-  {% endfor %}
-  </div>
-  <div class="sheet rd-other">
-    <p class="eyebrow">University of Cincinnati</p>
-    <h3>Peer Teaching Assistant, ENED 1100</h3>
-  </div>
-</section>
-
-<section class="view" id="studio" data-view="studio" aria-labelledby="studio-title">
-  {% include view-head.html title="Origami Studio" id="studio-title" %}
-  <div class="studio">
-    <div class="sheet studio-intro">
-      <p class="eyebrow">@sai_folds</p>
-      <p>I fold modular origami and light-art pieces and share them as <a href="{{ site.origami_url }}">@sai_folds on Instagram <span aria-hidden="true">↗</span></a>. Every model starts as a crease pattern: a flat map of mountain and valley folds. Try a few below.</p>
-      <p><a class="btn" href="{{ site.origami_url }}">See the gallery on Instagram <span aria-hidden="true">↗</span></a></p>
-    </div>
-    {% include crease-viewer.html %}
-  </div>
-</section>
-
-<section class="view" id="about" data-view="about" aria-labelledby="about-title">
-  {% include view-head.html title="About &amp; Resume" id="about-title" %}
-  <div class="sheet split">
-    {% include photo-frame.html small=true %}
-    <div>
-      <p>I'm Sai Mukunda Porumamilla, a BS/MEng computer science student at the University of Cincinnati. I've done three R&amp;D rotations at Siemens Digital Industries Software. I'm the Social Media &amp; Marketing Chair for UC SASE and ColorStack, and I fold origami as @sai_folds.</p>
-      <h3 class="about-h">Education</h3>
-      <p>University of Cincinnati, College of Engineering and Applied Science. BS in Computer Science with a minor in Mathematics, and MEng in Computer Science, expected May 2028.</p>
-      <h3 class="about-h">Leadership</h3>
-      <ul class="lead-list">
-        <li><strong>UC SASE, Social Media &amp; Marketing Chair:</strong> grew views 440% to 159K in 90 days by timing a content calendar to chapter events and recruitment.</li>
-        <li><strong>UC ColorStack, Social Media &amp; Marketing Chair:</strong> grew views 900% to 82K and followers 18% in 90 days with event and recruitment graphics.</li>
-      </ul>
-      <p class="about-actions">
-        {% if site.resume_pdf %}<a class="btn" href="{{ site.resume_pdf | relative_url }}" target="_blank" rel="noopener">Resume (PDF) <span aria-hidden="true">↗</span></a>{% else %}<span class="todo">Resume PDF link</span>{% endif %}
-        {% if site.email %}<button class="btn ghost" type="button" data-copy-email="{{ site.email }}">Copy email</button>{% endif %}
-        <a class="btn ghost" href="{{ site.linkedin_url }}">LinkedIn <span aria-hidden="true">↗</span></a>
-        <a class="btn ghost" href="{{ site.github_url }}">GitHub <span aria-hidden="true">↗</span></a>
-      </p>
-      <p class="about-more"><a href="{{ '/about/' | relative_url }}">More about me →</a></p>
-    </div>
+<section class="band paper" id="projects" aria-labelledby="projects-title">
+  <div class="wrap">
+    <h2 id="projects-title">Selected projects</h2>
   </div>
 </section>
