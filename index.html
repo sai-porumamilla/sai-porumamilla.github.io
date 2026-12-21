@@ -3,9 +3,10 @@ layout: default
 css: home
 ---
 <script>
-  // Old one-page links (/#experience and friends) now live on their own pages.
+  // Old one-page links (/#experience, /#rd-agents and friends) now live on their own pages.
   (function (m) { var to = m[location.hash]; if (to) location.replace(to); })({
-    '#experience': '{{ "/rnd/" | relative_url }}',
+    '#experience': '{{ "/rnd/" | relative_url }}',{% for r in site.data.rnd %}
+    '#rd-{{ r.id }}': '{{ "/rnd/" | relative_url }}#rd-{{ r.id }}',{% endfor %}
     '#studio': '{{ "/studio/" | relative_url }}',
     '#about': '{{ "/about/" | relative_url }}'
   });
@@ -43,7 +44,7 @@ css: home
     {%- else -%}
       {%- assign href = ext[0].url -%}{%- assign cta = ext[0].label -%}{%- assign second = ext[1] -%}
     {%- endif %}
-    <article class="feature{% cycle '', ' flip' %} card">
+    <article class="feature{% cycle '', ' flip' %} card" id="card-{{ p.id }}">
       <img class="feature-art" src="{{ p.cover | relative_url }}" alt="" width="558" height="386" loading="lazy">
       <div class="feature-body">
         <p class="eyebrow">{{ p.code }}  /  {{ p.kicker }}</p>
@@ -64,7 +65,7 @@ css: home
       {%- for p in sleeves -%}
       {%- assign ext = p.links | where_exp: "l", "l.internal != true" -%}
       {%- if p.case_study -%}{%- assign href = p.case_study | relative_url -%}{%- else -%}{%- assign href = ext[0].url -%}{%- endif %}
-      <li class="sleeve card">
+      <li class="sleeve card" id="card-{{ p.id }}">
         <img class="sleeve-cover" src="{{ p.cover | relative_url }}" alt="" width="400" height="208" loading="lazy">
         <div class="sleeve-body">
           <p class="eyebrow">{{ p.code }}  /  {{ p.kicker }}</p>
