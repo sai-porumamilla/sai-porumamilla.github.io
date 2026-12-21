@@ -1,11 +1,23 @@
-# Projects shown as fold-out cards, in order.
-# Panel A: image (or a paper monogram), title, context, award.
-# Panel B: process_title + process steps.
-# Panel C: my_part, outcome, tags, links (first link is the main button).
-# quick: the link shown on the folded cover, one click from the grid.
+# Projects, in the order Home shows them. Side A then Side B, like a record.
+# Home card: code, kicker, title, role_line, chip, cover. An award replaces the chip, tinted.
+#   featured: true makes a wide card that also shows lede (default cover_line) and two links.
+#   cover_bg: the color token behind a featured cover, matching its flat edge, so a cover that
+#   can't fill the card's height letterboxes into its own background.
+#   The card opens case_study when set, otherwise the first link that isn't internal.
+#   Add case_study (and an internal "Read the case study" link) when a project's page exists.
+# links: every link for the project; the command palette lists them all.
+# The rest (context, process, my_part, outcome, tags, quick) is the long-form record for case studies.
 - id: vinyl
+  code: A1
+  kicker: Featured project
+  featured: true
   title: Smart Vinyl Player
   context: User Interface I · Project 1
+  lede: Pause or skip a song without lifting the needle by hand.
+  role_line: I interviewed three listeners, designed both screens and built the prototype in Svelte.
+  cover: /assets/img/home/card-vinyl-sleeve.jpg
+  cover_bg: yellow
+  case_study: /smart-vinyl-player/
   cover_line: A record player that keeps your hands off the needle.
   image: /assets/img/vinyl-player-display.jpg
   image_alt: The player's front touchscreen on the Now Playing page, with a "Needle is on the record" strip at the bottom
@@ -20,12 +32,42 @@
   quick: { label: Live app ↗, url: "https://sai-porumamilla.github.io/UI-Project_1/" }
   links:
     - { label: Read the case study, url: /smart-vinyl-player/, internal: true }
-    - { label: Try the live app ↗, url: "https://sai-porumamilla.github.io/UI-Project_1/" }
+    - { label: Live demo ↗, url: "https://sai-porumamilla.github.io/UI-Project_1/" }
+
+- id: tripshot
+  code: A2
+  kicker: Featured project
+  featured: true
+  title: TripShot Redesign
+  context: UI/UX · Team of 3
+  role_line: I built the SvelteKit app, trip planner, live map and Cloudflare Worker with Claude Code.
+  cover: /assets/img/home/card-tripshot-feature.jpg
+  cover_bg: mint
+  cover_line: Tell the app where your class is. It'll tell you which shuttle to catch and when to leave.
+  image: /assets/img/home/card-tripshot.jpg
+  image_alt: Three phone screens showing nearby departures, a transfer at Transit Row and a reminder to leave for the stop
+  process_title: How we planned a ride
+  process:
+    - Start with a building, dorm or stop and compare walking with the shuttles running now
+    - Recommend one trip and show where to change buses if it takes two
+    - Count the walk to the stop and check the next lap if the bus will pass too soon
+  my_part: I built the SvelteKit app, trip planner, live map and Cloudflare Worker with Claude Code.
+  outcome: A working prototype that uses live UC shuttle data and lets you replay a stop closure.
+  tags: [UI/UX, SvelteKit, Leaflet, Cloudflare Workers]
+  quick: { label: Live app ↗, url: "https://sai-porumamilla.github.io/TripShot_Redesign/" }
+  links:
+    - { label: Try the live app ↗, url: "https://sai-porumamilla.github.io/TripShot_Redesign/" }
+    - { label: Demo video ↗, url: "https://youtu.be/vjof9EEIPKQ" }
+    - { label: Code ↗, url: "https://github.com/sai-porumamilla/TripShot_Redesign" }
 
 - id: randy
+  code: A3
+  kicker: SASEhack 2026
   title: Randy the Otter
   context: SASEhack 2026 · Team of 3
   award: Best Design · Pitch finalist
+  role_line: I built the otter's state machine and chat UI for 22 sprite animations.
+  cover: /assets/img/home/card-randy.svg
   glyph: R
   cover_line: A pixel otter who keeps you company through the job hunt.
   process_title: What it does
@@ -42,8 +84,14 @@
     - { label: Code ↗, url: "https://github.com/Rai1975/Randy-The-Otter" }
 
 - id: portraits
+  code: A4
+  kicker: Deep learning
   title: Colorizing 1800s Portraits
   context: Deep Learning · UC · Team of 3
+  role_line: I built the data pipeline, upgraded the models and evaluated colorized portraits.
+  chip: FID 28.1 → 24.7
+  cover: /assets/img/home/card-portraits.jpg
+  case_study: /colorizing-1800s-portraits/
   cover_line: A GAN that adds color to 19th-century daguerreotypes.
   image: /assets/img/portraits-before-after.jpg
   image_alt: Two real daguerreotypes from the Library of Congress, each shown in black and white and colorized by the final model
@@ -62,8 +110,13 @@
     - { label: Code ↗, url: "https://github.com/sai-porumamilla/Deep_Learning_Project_2026" }
 
 - id: lowvision
+  code: B1
+  kicker: Code for Good
   title: Low-Vision Pre-Assessment
   context: JPMorgan Chase Code for Good · Nov 2026
+  role_line: I built magnification and contrast tests with shared voice and button controls.
+  chip: 4 accessible tests
+  cover: /assets/img/home/card-lowvision.svg
   glyph: Aa
   cover_line: A voice-first assistive-tech check-up you can do from home.
   process_title: What it does
@@ -76,8 +129,13 @@
   links: []
 
 - id: gemistudi
+  code: B2
+  kicker: RevUC 2025
   title: GemiStudi
   context: RevUC 2025 · Team of 4
+  award: Best Use of Gemini API
+  role_line: I built the VS Code side panel, text selection command and lesson prompt.
+  cover: /assets/img/home/card-gemistudi.jpg
   glyph: G
   cover_line: A Python tutor that lives inside VS Code.
   process_title: What it does
@@ -91,8 +149,13 @@
     - { label: Code ↗, url: "https://github.com/MaxwellABlevins/GemiStudi" }
 
 - id: snapscheduli
+  code: B3
+  kicker: Personal project
   title: SnapScheduli
   context: Personal project · Summer 2025
+  role_line: I built the Expo client and a weekly calendar model for editing recurring events.
+  chip: Web + mobile
+  cover: /assets/img/home/card-snapscheduli.svg
   glyph: S
   cover_line: Photograph your class schedule, get a calendar file.
   process_title: How it works
@@ -104,3 +167,26 @@
   tags: [React Native, TypeScript, Flask, Cloud Vision]
   links:
     - { label: Code ↗, url: "https://github.com/sai-porumamilla/snap-scheduli" }
+
+- id: pass-it-back
+  code: B4
+  kicker: UI for Good
+  title: Pass It Back
+  context: UI for Good · Project 3
+  role_line: I co-built a gear exchange with Evan Soreefan and Jonathan Cheruiyot. Families find gear by size.
+  chip: Class prototype
+  cover: /assets/img/home/card-passitback.jpg
+  glyph: P
+  cover_line: A way to pass outgrown sports gear to a kid who needs that size.
+  process_title: How it works
+  process:
+    - Families request gear by sport, item and size and choose a pickup spot
+    - Donors see how many kids nearby need their item and get a drop-off pass
+    - The hub checks in the gear and the next matching family's pass updates
+  my_part: "Dark mode (theme toggle and dark styles), press feedback, directional step slides and the favicon, with Evan Soreefan and Jonathan Cheruiyot."
+  outcome: A class prototype that lets you try all three roles with sample data in one browser.
+  tags: [React, TypeScript, Vite]
+  quick: { label: Demo ↗, url: "https://jonathan-cheruiyot.github.io/pass_it_back/" }
+  links:
+    - { label: Try the demo ↗, url: "https://jonathan-cheruiyot.github.io/pass_it_back/" }
+    - { label: Code ↗, url: "https://github.com/Jonathan-Cheruiyot/pass_it_back" }

@@ -1,18 +1,19 @@
+<p class="toast" role="status" aria-live="polite" hidden></p>
 <dialog class="palette" aria-label="Command palette">
   <form method="dialog" class="palette-inner">
-    <label class="sr-only" for="palette-input">Go to a section, project or action</label>
+    <label class="sr-only" for="palette-input">Go to a page, project or action</label>
     <input id="palette-input" type="text" autocomplete="off" spellcheck="false"
       placeholder="Jump to… (projects, resume, vinyl)" role="combobox"
       aria-expanded="true" aria-controls="palette-list" aria-autocomplete="list">
     <ul id="palette-list" role="listbox" aria-label="Results">
-      {% for r in site.routes %}
-      <li role="option" data-href="{{ '/' | relative_url }}#{{ r.id }}" data-kind="Section">{{ r.label }}</li>
+      {% for s in site.sections %}
+      <li role="option" data-href="{{ s.url | relative_url }}" data-kind="Page">{{ s.label }}</li>
       {% endfor %}
       {% for p in site.data.projects %}{% for l in p.links %}
       <li role="option" data-href="{% if l.internal %}{{ l.url | relative_url }}{% else %}{{ l.url }}{% endif %}" data-kind="Project">{{ p.title }}: {{ l.label | remove: ' ↗' }}</li>
       {% endfor %}{% endfor %}
-      {% if site.resume_pdf %}<li role="option" data-href="{{ site.resume_pdf | relative_url }}" data-kind="Action">Download resume (PDF)</li>{% endif %}
-      {% if site.email %}<li role="option" data-action="copy-email" data-kind="Action">Copy email address</li>{% endif %}
+      <li role="option" data-href="{{ site.resume_pdf | relative_url }}" data-kind="Action">Download resume (PDF)</li>
+      <li role="option" data-action="copy-email" data-email="{{ site.email }}" data-kind="Action">Copy email address</li>
       <li role="option" data-href="{{ site.linkedin_url }}" data-kind="Link">LinkedIn</li>
       <li role="option" data-href="{{ site.github_url }}" data-kind="Link">GitHub</li>
       <li role="option" data-href="{{ site.origami_url }}" data-kind="Link">@sai_folds origami</li>

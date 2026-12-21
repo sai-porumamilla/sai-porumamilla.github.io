@@ -1,0 +1,13 @@
+/* Studio page. Loaded via `css: studio` in front matter. */
+
+.studio-lede {
+  max-width: 46rem;
+}
+
+.studio-actions {
+  margin: 1.5rem 0 0;
+}
+
+.studio-viewer-band {
+  padding-top: clamp(32px, 4vw, 56px);
+}

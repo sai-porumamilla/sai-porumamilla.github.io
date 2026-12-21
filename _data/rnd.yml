@@ -1,5 +1,8 @@
 # Siemens Digital Industries Software rotations (from Sai's resume), newest first.
 - id: agents
+  season: Summer 2026
+  short: AI coding agents
+  line: "I benchmarked six token-saving plugins across 23+ tool configurations. Claude Code reached a cache hit rate of about 95%."
   when: Rotation 3 · AI Software Development Intern · May – Aug 2026
   title: Benchmarking AI coding agents and token-saving plugins
   summary: Compared GitHub Copilot and Claude Code over three escalating CLI checkpoints, then benchmarked token-saving plugins on a FastAPI stress test.
@@ -14,6 +17,9 @@
   outcome: Terse instruction hooks performed best, and the work earned an approved follow-on project.
   tags: [Claude Code, GitHub Copilot, Docker, FastAPI]
 - id: fl
+  season: Fall 2025
+  short: Federated learning
+  line: "I prototyped a three-client training pipeline in Flower and presented my privacy research to R&D leadership."
   when: Rotation 2 · AI Software Development Co-op · Aug – Dec 2025
   title: Federated learning and differential privacy for LLM training
   summary: Researched differential privacy and federated learning for training large language models, and presented the findings to R&D leadership, shaping the team's research direction.
@@ -23,6 +29,9 @@
   outcome: Initiated a proof-of-concept federated learning pipeline, so models can train without centralizing sensitive data.
   tags: [Flower (flwr), Federated learning, Differential privacy]
 - id: sim
+  season: Spring 2025
+  short: Robotics simulation
+  line: "I connected Siemens NX, URDF and Genesis to simulate a robot with 15 degrees of freedom."
   when: Rotation 1 · AI Software Development Co-op · Jan – May 2025
   title: CAD-to-simulation digital twin for robotics
   summary: Wrote a technical report on generative AI for robotic simulation, with ways to make training data more realistic, and prototyped an end-to-end CAD-to-simulation workflow.

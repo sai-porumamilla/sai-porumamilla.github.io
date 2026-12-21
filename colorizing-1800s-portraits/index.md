@@ -1,3 +1,8 @@
+---
+layout: case-study
+title: Colorizing 1800s Portraits
+description: A conditional GAN that colorizes 19th-century daguerreotypes.
+---
 # Colorizing 1800s Portraits
 
 **Sai Porumamilla, with Krrish Suresh and Evan Soreefan** · Deep Learning final project, University of Cincinnati, Fall 2026

@@ -1,0 +1,97 @@
+---
+layout: default
+title: Experience
+css: rnd
+---
+{% assign total = site.data.rnd.size %}
+
+<section class="band ink rnd-hero" aria-labelledby="experience-title">
+  <div class="wrap">
+    <p class="eyebrow">Side B  /  Experience</p>
+    <h1 id="experience-title">Siemens R&amp;D</h1>
+    <p class="lede rnd-lede">AI Software Development Co-op and Intern at Siemens Digital Industries Software, Milford, Ohio. Three rotations, newest first.</p>
+
+    <nav class="rnd-index" aria-label="Jump to rotation">
+      {% for r in site.data.rnd %}
+        {% assign num = total | minus: forloop.index0 | prepend: '0' | slice: -2, 2 %}
+        <a class="rnd-index-item" href="#rd-{{ r.id }}">
+          <span class="eyebrow">{{ num }}  /  {{ r.season }}</span>
+          <span class="rnd-index-title">{{ r.short }}</span>
+          <span class="rnd-index-line">{{ r.line }}</span>
+        </a>
+      {% endfor %}
+    </nav>
+  </div>
+</section>
+
+<section class="band paper rnd-rotations" aria-label="R&amp;D rotations">
+  <div class="wrap">
+    {% for r in site.data.rnd %}
+      {% assign num = total | minus: forloop.index0 | prepend: '0' | slice: -2, 2 %}
+      <article class="sheet rd-card" id="rd-{{ r.id }}" aria-labelledby="rd-{{ r.id }}-title">
+        <header class="rd-head">
+          <div class="rd-meta">
+            <p class="eyebrow rd-season">{{ num }}  /  {{ r.season }}</p>
+            <p class="rd-when">{{ r.when }}</p>
+          </div>
+          <h2 class="rd-title" id="rd-{{ r.id }}-title">{{ r.title }}</h2>
+          <p class="rd-summary">{{ r.summary }}</p>
+        </header>
+
+        {% if r.flow %}
+          <div class="rd-block">
+            <p class="eyebrow rd-label" id="rd-{{ r.id }}-flow">Architecture</p>
+            <ol class="rd-flow" aria-labelledby="rd-{{ r.id }}-flow">
+              {% for step in r.flow %}
+                {% assign step_num = forloop.index | prepend: '0' | slice: -2, 2 %}
+                <li class="rd-step">
+                  <span class="rd-step-num" aria-hidden="true">{{ step_num }}</span>
+                  <span class="rd-step-text">{{ step }}</span>
+                </li>
+              {% endfor %}
+            </ol>
+          </div>
+        {% endif %}
+
+        {% if r.stats %}
+          <div class="rd-block">
+            <p class="eyebrow rd-label" id="rd-{{ r.id }}-stats">Key numbers</p>
+            <dl class="rd-stats{% if r.stats.size == 1 %} rd-stats--single{% endif %}" aria-labelledby="rd-{{ r.id }}-stats">
+              {% for st in r.stats %}
+                {% assign val_len = st.value | size %}
+                <div class="rd-stat{% if val_len > 8 %} rd-stat--wide{% endif %}">
+                  <dt class="rd-stat-label">{{ st.label }}</dt>
+                  <dd class="rd-stat-value{% if val_len > 8 %} rd-stat-value--text{% endif %}">{{ st.value }}</dd>
+                </div>
+              {% endfor %}
+            </dl>
+          </div>
+        {% endif %}
+
+        {% if r.outcome %}
+          <p class="rd-outcome"><strong>Outcome:</strong> {{ r.outcome }}</p>
+        {% endif %}
+
+        {% if r.tags %}
+          <ul class="rd-tags" aria-label="Technologies">
+            {% for t in r.tags %}
+              <li class="chip">{{ t }}</li>
+            {% endfor %}
+          </ul>
+        {% endif %}
+      </article>
+    {% endfor %}
+
+    <div class="sheet rd-other">
+      <p class="eyebrow">University of Cincinnati</p>
+      <p class="rd-other-role">Peer Teaching Assistant, ENED 1100</p>
+    </div>
+
+    <div class="rd-actions">
+      <a class="btn ghost" href="{{ '/#projects' | relative_url }}"><span aria-hidden="true">←</span> Back to projects</a>
+      {% if site.resume_pdf %}
+        <a class="btn" href="{{ site.resume_pdf | relative_url }}" target="_blank" rel="noopener">Resume (PDF)&nbsp;<span aria-hidden="true">↗</span></a>
+      {% endif %}
+    </div>
+  </div>
+</section>
