@@ -4,7 +4,6 @@ title: GemiStudi
 description: A VS Code extension that turns selected Python code into a lesson and a quiz.
 project: gemistudi
 glance:
-  - { k: Award, v: "Best Use of Gemini API at RevUC 2025" }
   - { k: Team, v: "Four people" }
   - { k: Built with, v: "TypeScript, the VS Code extension API and Gemini" }
 ---
@@ -28,7 +27,3 @@ The side panel shows the references and expected result next to the editor. Duri
 ## Outcome
 
 Our team won Best Use of Gemini API at RevUC 2025.
-
-## Links
-
-[**Source code on GitHub**](https://github.com/MaxwellABlevins/GemiStudi)

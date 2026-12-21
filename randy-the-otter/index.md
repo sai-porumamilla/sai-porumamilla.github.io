@@ -4,7 +4,6 @@ title: Randy the Otter
 description: A Chrome extension that reads job postings and helps you decide where to apply.
 project: randy
 glance:
-  - { k: Award, v: "Best Design at SASEhack 2026 · Pitch finalist" }
   - { k: Team, v: "Three people" }
   - { k: Built with, v: "Chrome Manifest V3, JavaScript, Flask and Strands agents" }
 ---
@@ -40,7 +39,3 @@ Hover over Randy and click the arrow to open three actions.
 ## Outcome
 
 We made the final round of pitches and won Best Design at SASEhack 2026.
-
-## Links
-
-[**Get Randy**](https://randy-the-otter.vercel.app) · [Demo video](https://youtu.be/tauuwo5TG_A) · [Source code on GitHub](https://github.com/Rai1975/Randy-The-Otter)

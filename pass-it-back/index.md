@@ -37,7 +37,3 @@ I was one of three teammates, with Evan Soreefan and Jonathan Cheruiyot. I built
 ## Outcome
 
 We built a class prototype. You can follow a donation through all three roles in one browser. The families, hubs and donations are sample data. The browser saves your changes until you reset the demo.
-
-## Links
-
-[**Try the demo**](https://jonathan-cheruiyot.github.io/pass_it_back/) · [Source code on GitHub](https://github.com/Jonathan-Cheruiyot/pass_it_back)

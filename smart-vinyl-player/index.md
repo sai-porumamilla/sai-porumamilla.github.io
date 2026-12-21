@@ -11,7 +11,7 @@ glance:
   - { k: Built with, v: "Svelte 5 and Vite" }
 ---
 
-[**Try the live app**](https://sai-porumamilla.github.io/UI-Project_1/) · [Source code on GitHub](https://github.com/sai-porumamilla/UI-Project_1) · [Demo video](https://youtu.be/1EIqHLhcfME)
+[Source code on GitHub](https://github.com/sai-porumamilla/UI-Project_1) · [Demo video](https://youtu.be/1EIqHLhcfME)
 
 ![The master page: device UI on the left, testing panel on the right](images/overview.webp)
 

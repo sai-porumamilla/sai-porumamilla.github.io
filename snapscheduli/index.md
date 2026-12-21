@@ -31,7 +31,3 @@ I also changed how the app stores a schedule. The unit you edit is a single week
 ## Outcome
 
 The template week fixed bugs with events spanning dates and with editing dates. If you correct a Monday class time, every Monday copy in the exported calendar gets the same correction.
-
-## Links
-
-[**Source code on GitHub**](https://github.com/sai-porumamilla/snap-scheduli)

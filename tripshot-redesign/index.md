@@ -74,4 +74,4 @@ The working prototype uses live UC shuttles. If you're more than 3 km from campu
 
 ## Links
 
-[**Try the live app**](https://sai-porumamilla.github.io/TripShot_Redesign/) · [Demo video](https://youtu.be/vjof9EEIPKQ) · [Final design in Figma](https://www.figma.com/design/F7E1kaUqpjY6kxHisKDWsN) · [Source code on GitHub](https://github.com/sai-porumamilla/TripShot_Redesign)
+[Final design in Figma](https://www.figma.com/design/F7E1kaUqpjY6kxHisKDWsN)

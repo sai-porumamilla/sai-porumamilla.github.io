@@ -4,9 +4,14 @@ project: portraits
 byline: Sai Porumamilla, with Krrish Suresh and Evan Soreefan · Deep Learning final project, University of Cincinnati, Fall 2026
 title: Colorizing 1800s Portraits
 description: A conditional GAN that colorizes 19th-century daguerreotypes.
+glance:
+  - { k: Model, v: "A Pix2Pix-style conditional GAN with a pretrained ResNet-34 U-Net" }
+  - { k: Result, v: "FID 28.1 → 24.7 with less than half the parameters" }
+  - { k: Tested on, v: "1,000 simulated plates and 243 real daguerreotypes" }
+  - { k: Built with, v: "PyTorch" }
 ---
 
-[**Read the paper (PDF)**](https://github.com/sai-porumamilla/Deep_Learning_Project_2026/blob/main/report/Group3_Colorizing_1800s_Portraits.pdf) · [Poster](https://github.com/sai-porumamilla/Deep_Learning_Project_2026/blob/main/poster.pdf) · [Source code on GitHub](https://github.com/sai-porumamilla/Deep_Learning_Project_2026) · [Trained weights](https://github.com/sai-porumamilla/Deep_Learning_Project_2026/releases/tag/weights-v1)
+[Poster](https://github.com/sai-porumamilla/Deep_Learning_Project_2026/blob/main/poster.pdf) · [Trained weights](https://github.com/sai-porumamilla/Deep_Learning_Project_2026/releases/tag/weights-v1)
 
 ![Five real daguerreotypes from the Library of Congress, colorized by every model we trained and by DDColor](images/real-plates.jpg)
 

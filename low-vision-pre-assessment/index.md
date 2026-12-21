@@ -27,6 +27,4 @@ You can speak or use buttons to make a choice. The text size, color scheme and p
 
 Our team built the four tests in 24 hours. Specialists would start each appointment with the person's settings already chosen.
 
-## Links
-
 Code for Good is a closed hackathon, so there is no public demo or code, and we did not get feedback from Lions Services.
