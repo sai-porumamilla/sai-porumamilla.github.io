@@ -248,7 +248,7 @@ a:hover { text-decoration-color: currentColor; }
 .cv-svg line:hover { stroke-width: 6; }
 line.m { stroke: var(--award-ink); stroke-dasharray: 14 6 3 6; }
 line.v { stroke: #008c7e; stroke-dasharray: 10 7; }
-line.p { stroke: #8a9a92; stroke-width: 1.5 !important; }
+line.p { stroke: #7f8f88; stroke-width: 1.5 !important; }
 .cv-legend line.p { stroke-width: 2 !important; }
 .cv-legend { list-style: none; padding: 0; margin: 1rem 0; }
 .cv-legend li { display: flex; align-items: center; gap: .6rem; margin: .3rem 0; }
