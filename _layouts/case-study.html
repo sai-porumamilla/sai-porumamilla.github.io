@@ -2,21 +2,66 @@
 layout: default
 body_class: case-study
 ---
-<article class="wrap prose">
+<link rel="stylesheet" href="{{ '/assets/css/case-study.css' | relative_url }}">
+{% comment %} Jekyll 3's where returns the whole list for a nil value, so only look up a page that names its project. {% endcomment %}
+{% if page.project %}{% assign p = site.data.projects | where: "id", page.project | first %}{% endif %}
+<article class="wrap study">
   <p class="back"><a href="{{ '/#projects' | relative_url }}">← Back to projects</a></p>
-  {% assign parts = content | split: '</h1>' %}
-  {% if page.glance and parts.size > 1 %}
-  {{ parts[0] }}</h1>
-  {% if page.glance %}
-  <aside class="glance" aria-label="At a glance">
-    <p class="eyebrow">At a glance</p>
-    <dl>{% for g in page.glance %}<div><dt>{{ g.k }}</dt><dd>{{ g.v }}</dd></div>{% endfor %}</dl>
-    {% if page.glance_links %}<p class="glance-links">{% for l in page.glance_links %}<a class="btn{% unless forloop.first %} ghost{% endunless %}" href="{{ l.url }}">{{ l.label }}</a>{% endfor %}</p>{% endif %}
-  </aside>
-  {% endif %}
-  {{ content | remove_first: parts[0] | remove_first: '</h1>' }}
+  {% if p %}
+  <header class="gatefold sheet">
+    <div class="gatefold-cover" data-project="{{ p.id }}"{% if p.cover_bg %} style="background: var(--{{ p.cover_bg }})"{% endif %}>
+      <img class="gatefold-art" src="{{ p.cover_clean | default: p.cover | relative_url }}" alt="" width="{{ p.cover_w }}" height="{{ p.cover_h }}">
+      <p class="gatefold-caption">{{ p.chip | default: p.tags.first }}</p>
+    </div>
+    <div class="gatefold-notes">
+      <p class="eyebrow">{{ p.code }}  /  {{ p.kicker }}</p>
+      <h1>{{ page.title | escape }}</h1>
+      {% if p.award %}<p class="chip award">{{ p.award }}</p>{% endif %}
+      {% if page.byline %}<p class="muted">{{ page.byline | escape }}</p>{% endif %}
+      <p class="lede">{{ p.cover_line | default: p.lede }}</p>
+      <p class="eyebrow muted">My part</p>
+      <p>{{ p.role_line }}</p>
+      {% if page.glance %}
+      <aside class="glance" aria-label="At a glance">
+        <p class="eyebrow">At a glance</p>
+        <dl>
+          {% for g in page.glance %}
+          <div><dt>{{ g.k }}</dt><dd>{{ g.v }}</dd></div>
+          {% endfor %}
+        </dl>
+      </aside>
+      {% endif %}
+      {% assign links = p.links | where_exp: "link", "link.url != p.case_study" %}
+      {% if links.size > 0 %}
+      <p class="glance-links">
+        {% for link in links %}
+        <a class="btn{% unless forloop.first %} ghost{% endunless %}" href="{% if link.internal %}{{ link.url | relative_url }}{% else %}{{ link.url }}{% endif %}">
+          {{ link.label | remove: ' ↗' }}{% unless link.internal %}&nbsp;<span aria-hidden="true">↗</span>{% endunless %}
+        </a>
+        {% endfor %}
+      </p>
+      {% elsif p.status %}
+      <p class="glance-status muted">{{ p.status }}</p>
+      {% endif %}
+    </div>
+  </header>
   {% else %}
-  {{ content }}
+  <h1>{{ page.title | escape }}</h1>
   {% endif %}
-  <p class="back"><a href="{{ '/#projects' | relative_url }}">← Back to projects</a></p>
+
+  <div class="prose{% if page.notes == 'compact' %} compact{% endif %}">
+    {{ content }}
+  </div>
+
+  <nav class="back" aria-label="Project navigation">
+    <a href="{{ '/#projects' | relative_url }}">← Back to projects</a>
+    {% assign studies = site.data.projects | where_exp: "project", "project.case_study" %}
+    {% for study in studies %}
+      {% if study.id == page.project %}
+        {% assign next = studies[forloop.index] | default: studies.first %}
+        <a href="{{ next.case_study | relative_url }}">Next project →</a>
+        {% break %}
+      {% endif %}
+    {% endfor %}
+  </nav>
 </article>
