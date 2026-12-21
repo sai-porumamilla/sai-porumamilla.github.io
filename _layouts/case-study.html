@@ -2,7 +2,7 @@
 layout: default
 body_class: case-study
 ---
-<article class="sheet prose">
+<article class="wrap prose">
   <p class="back"><a href="{{ '/#projects' | relative_url }}">← Back to projects</a></p>
   {% assign parts = content | split: '</h1>' %}
   {% if page.glance and parts.size > 1 %}
