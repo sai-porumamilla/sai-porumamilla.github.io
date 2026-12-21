@@ -1,11 +1,10 @@
 ---
 layout: case-study
+project: portraits
+byline: Sai Porumamilla, with Krrish Suresh and Evan Soreefan · Deep Learning final project, University of Cincinnati, Fall 2026
 title: Colorizing 1800s Portraits
 description: A conditional GAN that colorizes 19th-century daguerreotypes.
 ---
-# Colorizing 1800s Portraits
-
-**Sai Porumamilla, with Krrish Suresh and Evan Soreefan** · Deep Learning final project, University of Cincinnati, Fall 2026
 
 [**Read the paper (PDF)**](https://github.com/sai-porumamilla/Deep_Learning_Project_2026/blob/main/report/Group3_Colorizing_1800s_Portraits.pdf) · [Poster](https://github.com/sai-porumamilla/Deep_Learning_Project_2026/blob/main/poster.pdf) · [Source code on GitHub](https://github.com/sai-porumamilla/Deep_Learning_Project_2026) · [Trained weights](https://github.com/sai-porumamilla/Deep_Learning_Project_2026/releases/tag/weights-v1)
 
