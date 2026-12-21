@@ -3,13 +3,13 @@ layout: default
 body_class: case-study
 ---
 <link rel="stylesheet" href="{{ '/assets/css/case-study.css' | relative_url }}">
-{% assign p = site.data.projects | where: "id", page.project | first %}
+{% comment %} Jekyll 3's where returns the whole list for a nil value, so only look up a page that names its project. {% endcomment %}
+{% if page.project %}{% assign p = site.data.projects | where: "id", page.project | first %}{% endif %}
 <article class="wrap study">
   <p class="back"><a href="{{ '/#projects' | relative_url }}">← Back to projects</a></p>
   {% if p %}
   <header class="gatefold sheet">
     <div class="gatefold-cover" data-project="{{ p.id }}"{% if p.cover_bg %} style="background: var(--{{ p.cover_bg }})"{% endif %}>
-      <p class="eyebrow">Paper Grooves    /    {{ p.code }}</p>
       <img class="gatefold-art" src="{{ p.cover | relative_url }}" alt="">
       <p class="gatefold-caption">{{ p.chip | default: p.tags.first }}</p>
     </div>
@@ -20,7 +20,7 @@ body_class: case-study
       {% if page.byline %}<p class="muted">{{ page.byline | escape }}</p>{% endif %}
       <p class="lede">{{ p.cover_line | default: p.lede }}</p>
       <p class="eyebrow muted">My part</p>
-      <p>{{ p.my_part | default: p.role_line }}</p>
+      <p>{{ p.role_line }}</p>
       {% if page.glance %}
       <aside class="glance" aria-label="At a glance">
         <p class="eyebrow">At a glance</p>

@@ -28,7 +28,7 @@
 
 @media (min-width: 900px) {
   .gatefold { grid-template-columns: 46.25% 1fr; }
-  .gatefold-cover { display: grid; grid-template-rows: auto 1fr auto; align-items: center; }
+  .gatefold-cover { display: grid; grid-template-rows: 1fr auto; align-items: center; }
   .gatefold-cover p { display: block; margin: 28px; }
   .gatefold-caption { border-top: 1px solid; padding-top: 20px; font: 700 1.5rem/1.3 var(--sans); }
   .gatefold-notes { padding: 28px 34px; font-size: 1.0625rem; }
