@@ -217,7 +217,6 @@ a:hover { text-decoration-color: currentColor; }
   background: var(--card); border: 1px solid var(--rule); transform: rotate(-2deg);
   box-shadow: 0 14px 30px rgba(16, 58, 51, .12);
 }
-.paper-frame.small { width: 200px; }
 .paper-frame img { display: block; width: 100%; }
 .paper-frame::before, .paper-frame::after {
   content: ""; position: absolute; width: 44px; height: 44px;
