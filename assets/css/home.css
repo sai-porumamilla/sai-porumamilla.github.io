@@ -96,8 +96,9 @@
 .sleeve .eyebrow { margin-bottom: 8px; }
 .sleeve h3 { font-size: 26px; line-height: 36px; margin: 0 0 6px; }
 .sleeve-role { font-size: 15px; line-height: 22px; margin: 0 0 38px; }
-.sleeve-foot { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: auto 0 0; }
-.sleeve-open { font: 700 15px/20px var(--sans); white-space: nowrap; }
+.sleeve-foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 12px; margin: auto 0 0; }
+.sleeve-foot .chip { white-space: normal; padding-block: 7px; }
+.sleeve-open { margin-left: auto; font: 700 15px/20px var(--sans); white-space: nowrap; }
 
 @media (max-width: 1099px) { .sleeves { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (max-width: 639px) { .sleeves { grid-template-columns: minmax(0, 1fr); gap: 20px; } }

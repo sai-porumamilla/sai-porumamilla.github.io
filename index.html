@@ -72,7 +72,7 @@ css: home
           <h3>{% if href %}<a class="card-link" href="{{ href }}">{{ p.title }}</a>{% else %}{{ p.title }}{% endif %}</h3>
           <p class="sleeve-role muted">{{ p.role_line }}</p>
           <p class="sleeve-foot">
-            <span class="chip{% if p.chip_award %} award{% endif %}">{{ p.chip }}</span>
+            <span class="chip{% if p.award %} award{% endif %}">{{ p.award | default: p.chip }}</span>
             {%- if href %}<span class="sleeve-open" aria-hidden="true">Open +</span>{% endif %}
           </p>
         </div>

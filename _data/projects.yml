@@ -1,5 +1,5 @@
 # Projects, in the order Home shows them. Side A then Side B, like a record.
-# Home card: code, kicker, title, role_line, chip (chip_award: true tints it), cover.
+# Home card: code, kicker, title, role_line, chip, cover. An award replaces the chip, tinted.
 #   featured: true makes a wide card that also shows lede (default cover_line) and two links.
 #   The card opens case_study when set, otherwise the first link that isn't internal.
 #   Add case_study (and an internal "Read the case study" link) when a project's page exists.
@@ -63,8 +63,6 @@
   context: SASEhack 2026 · Team of 3
   award: Best Design · Pitch finalist
   role_line: I built the otter's state machine and chat UI for 22 sprite animations.
-  chip: Best Design
-  chip_award: true
   cover: /assets/img/home/card-randy.svg
   glyph: R
   cover_line: A pixel otter who keeps you company through the job hunt.
@@ -88,7 +86,6 @@
   context: Deep Learning · UC · Team of 3
   role_line: I built the data pipeline, upgraded the models and evaluated colorized portraits.
   chip: FID 28.1 → 24.7
-  chip_award: false
   cover: /assets/img/home/card-portraits.jpg
   case_study: /colorizing-1800s-portraits/
   cover_line: A GAN that adds color to 19th-century daguerreotypes.
@@ -115,7 +112,6 @@
   context: JPMorgan Chase Code for Good · Nov 2026
   role_line: I built magnification and contrast tests with shared voice and button controls.
   chip: 4 accessible tests
-  chip_award: false
   cover: /assets/img/home/card-lowvision.svg
   glyph: Aa
   cover_line: A voice-first assistive-tech check-up you can do from home.
@@ -135,8 +131,6 @@
   context: RevUC 2025 · Team of 4
   award: Best Use of Gemini API
   role_line: I built the VS Code side panel, text selection command and lesson prompt.
-  chip: Best Use of Gemini API
-  chip_award: true
   cover: /assets/img/home/card-gemistudi.jpg
   glyph: G
   cover_line: A Python tutor that lives inside VS Code.
@@ -157,7 +151,6 @@
   context: Personal project · Summer 2025
   role_line: I built the Expo client and a weekly calendar model for editing recurring events.
   chip: Web + mobile
-  chip_award: false
   cover: /assets/img/home/card-snapscheduli.svg
   glyph: S
   cover_line: Photograph your class schedule, get a calendar file.
@@ -178,7 +171,6 @@
   context: UI for Good · Project 3
   role_line: I co-built a gear exchange with Evan Soreefan and Jonathan Cheruiyot. Families find gear by size.
   chip: Class prototype
-  chip_award: false
   cover: /assets/img/home/card-passitback.jpg
   glyph: P
   cover_line: A way to pass outgrown sports gear to a kid who needs that size.
