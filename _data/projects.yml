@@ -1,6 +1,8 @@
 # Projects, in the order Home shows them. Side A then Side B, like a record.
 # Home card: code, kicker, title, role_line, chip, cover. An award replaces the chip, tinted.
 #   featured: true makes a wide card that also shows lede (default cover_line) and two links.
+#   cover_bg: the color token behind a featured cover, matching its flat edge, so a cover that
+#   can't fill the card's height letterboxes into its own background.
 #   The card opens case_study when set, otherwise the first link that isn't internal.
 #   Add case_study (and an internal "Read the case study" link) when a project's page exists.
 # links: every link for the project; the command palette lists them all.
@@ -14,6 +16,7 @@
   lede: Pause or skip a song without lifting the needle by hand.
   role_line: I interviewed three listeners, designed both screens and built the prototype in Svelte.
   cover: /assets/img/home/card-vinyl-sleeve.jpg
+  cover_bg: yellow
   case_study: /smart-vinyl-player/
   cover_line: A record player that keeps your hands off the needle.
   image: /assets/img/vinyl-player-display.jpg
@@ -39,6 +42,7 @@
   context: UI/UX · Team of 3
   role_line: I built the SvelteKit app, trip planner, live map and Cloudflare Worker with Claude Code.
   cover: /assets/img/home/card-tripshot-feature.jpg
+  cover_bg: mint
   cover_line: Tell the app where your class is. It'll tell you which shuttle to catch and when to leave.
   image: /assets/img/home/card-tripshot.jpg
   image_alt: Three phone screens showing nearby departures, a transfer at Transit Row and a reminder to leave for the stop

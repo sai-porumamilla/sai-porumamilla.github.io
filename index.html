@@ -45,7 +45,7 @@ css: home
       {%- assign href = ext[0].url -%}{%- assign cta = ext[0].label -%}{%- assign second = ext[1] -%}
     {%- endif %}
     <article class="feature{% cycle '', ' flip' %} card" id="card-{{ p.id }}">
-      <img class="feature-art" src="{{ p.cover | relative_url }}" alt="" width="558" height="386" loading="lazy">
+      <img class="feature-art" src="{{ p.cover | relative_url }}" alt="" width="558" height="386" loading="lazy" style="background: var(--{{ p.cover_bg }})">
       <div class="feature-body">
         <p class="eyebrow">{{ p.code }}  /  {{ p.kicker }}</p>
         <h3><a class="card-link" href="{{ href }}">{{ p.title }}</a></h3>
