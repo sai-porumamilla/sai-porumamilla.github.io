@@ -43,6 +43,7 @@
   role_line: I built the SvelteKit app, trip planner, live map and Cloudflare Worker with Claude Code.
   cover: /assets/img/home/card-tripshot-feature.jpg
   cover_bg: mint
+  case_study: /tripshot-redesign/
   cover_line: Tell the app where your class is. It'll tell you which shuttle to catch and when to leave.
   image: /assets/img/home/card-tripshot.jpg
   image_alt: Three phone screens showing nearby departures, a transfer at Transit Row and a reminder to leave for the stop
@@ -56,6 +57,7 @@
   tags: [UI/UX, SvelteKit, Leaflet, Cloudflare Workers]
   quick: { label: Live app ↗, url: "https://sai-porumamilla.github.io/TripShot_Redesign/" }
   links:
+    - { label: Read the case study, url: /tripshot-redesign/, internal: true }
     - { label: Try the live app ↗, url: "https://sai-porumamilla.github.io/TripShot_Redesign/" }
     - { label: Demo video ↗, url: "https://youtu.be/vjof9EEIPKQ" }
     - { label: Code ↗, url: "https://github.com/sai-porumamilla/TripShot_Redesign" }
@@ -69,6 +71,7 @@
   role_line: I built the otter's state machine and chat UI for 22 sprite animations.
   cover: /assets/img/home/card-randy.svg
   glyph: R
+  case_study: /randy-the-otter/
   cover_line: A pixel otter who keeps you company through the job hunt.
   process_title: What it does
   process:
@@ -79,6 +82,7 @@
   tags: [Chrome MV3, JavaScript, Flask, Strands agents]
   quick: { label: Get Randy ↗, url: "https://randy-the-otter.vercel.app" }
   links:
+    - { label: Read the case study, url: /randy-the-otter/, internal: true }
     - { label: Get Randy ↗, url: "https://randy-the-otter.vercel.app" }
     - { label: Demo video ↗, url: "https://youtu.be/tauuwo5TG_A" }
     - { label: Code ↗, url: "https://github.com/Rai1975/Randy-The-Otter" }
@@ -118,6 +122,7 @@
   chip: 4 accessible tests
   cover: /assets/img/home/card-lowvision.svg
   glyph: Aa
+  case_study: /low-vision-pre-assessment/
   cover_line: A voice-first assistive-tech check-up you can do from home.
   process_title: What it does
   process:
@@ -126,7 +131,8 @@
     - Their ideal text size, color scheme and pointer apply live, so specialists start with a personalized setup
   my_part: The magnification and color-contrast tests, mirroring ZoomText's 1x to 60x levels and color schemes, plus the shared voice-and-button interaction reused across all 4 tests.
   tags: [React, FastAPI, Web Speech API]
-  links: []
+  links:
+    - { label: Read the case study, url: /low-vision-pre-assessment/, internal: true }
 
 - id: gemistudi
   code: B2
@@ -137,6 +143,7 @@
   role_line: I built the VS Code side panel, text selection command and lesson prompt.
   cover: /assets/img/home/card-gemistudi.jpg
   glyph: G
+  case_study: /gemistudi/
   cover_line: A Python tutor that lives inside VS Code.
   process_title: What it does
   process:
@@ -146,6 +153,7 @@
   my_part: The side-panel webview, the "learn from highlighted text" command, and the lesson prompt.
   tags: [VS Code extension, TypeScript, Gemini]
   links:
+    - { label: Read the case study, url: /gemistudi/, internal: true }
     - { label: Code ↗, url: "https://github.com/MaxwellABlevins/GemiStudi" }
 
 - id: snapscheduli
@@ -157,6 +165,7 @@
   chip: Web + mobile
   cover: /assets/img/home/card-snapscheduli.svg
   glyph: S
+  case_study: /snapscheduli/
   cover_line: Photograph your class schedule, get a calendar file.
   process_title: How it works
   process:
@@ -166,6 +175,7 @@
   my_part: I started it and wrote most of it, building the React Native (Expo) client for web and mobile, the shared EventBubble component, and the "template week" data model that fixed event-spanning and date-edit bugs.
   tags: [React Native, TypeScript, Flask, Cloud Vision]
   links:
+    - { label: Read the case study, url: /snapscheduli/, internal: true }
     - { label: Code ↗, url: "https://github.com/sai-porumamilla/snap-scheduli" }
 
 - id: pass-it-back
@@ -177,6 +187,7 @@
   chip: Class prototype
   cover: /assets/img/home/card-passitback.jpg
   glyph: P
+  case_study: /pass-it-back/
   cover_line: A way to pass outgrown sports gear to a kid who needs that size.
   process_title: How it works
   process:
@@ -188,5 +199,6 @@
   tags: [React, TypeScript, Vite]
   quick: { label: Demo ↗, url: "https://jonathan-cheruiyot.github.io/pass_it_back/" }
   links:
+    - { label: Read the case study, url: /pass-it-back/, internal: true }
     - { label: Try the demo ↗, url: "https://jonathan-cheruiyot.github.io/pass_it_back/" }
     - { label: Code ↗, url: "https://github.com/Jonathan-Cheruiyot/pass_it_back" }
