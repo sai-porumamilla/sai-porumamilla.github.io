@@ -266,6 +266,18 @@ try {
     await blintz.close();
   }
 
+  // ---- Phones: 44px touch targets; only pills and the current item are bold ----
+  {
+    const page = await open({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true }, URL_ + '#start=cup');
+    await page.tap('.b-strip [data-at="2"]'); await page.tap('[data-act="edit"]'); // shows the edit bar's Cancel
+    const small = await page.$$eval('.builder button', bs => bs.filter(b => b.offsetParent && b.getBoundingClientRect().height < 44)
+      .map(b => `${b.textContent.trim() || b.getAttribute('aria-label')}: ${b.getBoundingClientRect().height}`));
+    check('390: every visible builder button is at least 44px tall', !small.length, small);
+    const weights = await page.evaluate(() => [...document.querySelectorAll('.b-list button')].map(b => `${b.getAttribute('aria-current') ? '*' : ''}${getComputedStyle(b).fontWeight}`));
+    check('  list buttons are regular weight, the current ones bold', weights.every(w => w === '500' || w === '*700') && weights.includes('*700'), weights);
+    await page.close();
+  }
+
   // ---- Structure, no-JS, widths, contrast ----
   {
     const page = await open({}, URL_ + '#start=cup');
