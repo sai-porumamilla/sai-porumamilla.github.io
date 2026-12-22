@@ -12,7 +12,7 @@
   <link rel="stylesheet" href="{{ '/assets/css/style.css' | relative_url }}">
   {% if page.css %}<link rel="stylesheet" href="{{ '/assets/css/' | append: page.css | append: '.css' | relative_url }}">{% endif %}
   <script src="{{ '/assets/js/site.js' | relative_url }}" defer></script>
-  {% if page.crease_viewer %}<script src="{{ '/assets/js/creases.js' | relative_url }}" defer></script>{% endif %}
+  {% if page.fold_tree %}<script type="module" src="{{ '/assets/js/studio/tree.js' | relative_url }}"></script>{% endif %}
 </head>
 <body class="{{ page.body_class }}">
   <a class="skip-link" href="#main">Skip to content</a>

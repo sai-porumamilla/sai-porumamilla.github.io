@@ -87,7 +87,7 @@ a:hover { text-decoration-color: currentColor; }
 .band.ink :focus-visible { outline-color: var(--mint); }
 .band.ink .muted { color: #c9dcd4; }
 
-/* A card surface (crease viewer, glance box, page builders' cards). */
+/* A card surface (glance box, page builders' cards). */
 .sheet { background: var(--card); border: 1px solid var(--rule); border-radius: var(--radius); padding: clamp(20px, 3vw, 32px); }
 
 /* ---------- Buttons and chips ---------- */
@@ -237,37 +237,10 @@ a:hover { text-decoration-color: currentColor; }
   font: 400 clamp(3rem, 8vw, 4.5rem)/1 var(--serif); color: var(--ink); background: var(--mint);
 }
 
-/* ---------- Crease-pattern viewer (_includes/crease-viewer.html + creases.js) ---------- */
-.cv-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 1rem; }
-.cv-head h2 { margin: 0; font-size: clamp(1.5rem, 1.3rem + .6vw, 1.75rem); }
-.cv-tabs { display: flex; flex-wrap: wrap; gap: .4rem; }
-.cv-tabs button {
-  font: 700 14px/1 var(--sans); color: var(--ink); cursor: pointer; min-height: 36px;
-  background: transparent; border: 1px solid var(--rule); border-radius: 999px; padding: 0 14px;
-}
-.cv-tabs button[aria-pressed="true"] { background: var(--ink); color: var(--paper); border-color: var(--ink); }
-.cv-body { display: grid; grid-template-columns: minmax(220px, 380px) 1fr; gap: 2rem; align-items: center; margin-top: 1.5rem; }
-@media (max-width: 760px) { .cv-body { grid-template-columns: minmax(0, 1fr); } }
-.cv-svg { width: 100%; height: auto; }
-.cv-paper { fill: var(--paper); stroke: var(--rule); }
-.cv-svg line, .cv-legend line { stroke-width: 3; stroke-linecap: round; }
-.cv-svg line { pointer-events: stroke; transition: stroke-width 120ms; }
-.cv-svg line:hover { stroke-width: 6; }
-line.m { stroke: var(--award-ink); stroke-dasharray: 14 6 3 6; }
-line.v { stroke: #008c7e; stroke-dasharray: 10 7; }
-line.p { stroke: #7f8f88; stroke-width: 1.5 !important; }
-.cv-legend line.p { stroke-width: 2 !important; }
-.cv-legend { list-style: none; padding: 0; margin: 1rem 0; }
-.cv-legend li { display: flex; align-items: center; gap: .6rem; margin: .3rem 0; }
-.cv-legend svg { background: var(--paper); border-radius: 2px; }
-.cv-count, .cv-check { color: var(--muted); }
-.cv-check { font-size: .9rem; }
-.cv-side .btn { white-space: normal; text-align: left; padding-block: 10px; }
-
 /* ---------- Print ---------- */
 @media print {
   body { background: #fff; font-size: 11pt; }
-  .site-header, .palette, .toast, .skip-link, .contact-links, .crease-viewer { display: none !important; }
+  .site-header, .palette, .toast, .skip-link, .contact-links { display: none !important; }
   .band { background: none !important; color: #000; padding-block: 0 1rem; }
   .prose img { break-inside: avoid; }
 }

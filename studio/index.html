@@ -2,7 +2,7 @@
 layout: default
 title: Studio
 css: studio
-crease_viewer: true
+fold_tree: true
 ---
 <section class="band mint studio-hero">
   <div class="wrap">
@@ -13,8 +13,123 @@ crease_viewer: true
   </div>
 </section>
 
-<section class="band paper studio-viewer-band">
+<section class="band paper fold-tree" aria-labelledby="fold-title">
   <div class="wrap">
-    {% include crease-viewer.html %}
+    <header class="fold-head">
+      <div>
+        <p class="eyebrow">Studio  /  <span>Origami Simulator  /  </span>01<span>  Fold Tree</span></p>
+        <h2 id="fold-title">Fold Tree</h2>
+      </div>
+      <p class="lede"><span>Every model starts as one of four bases. </span>Pick a branch and the paper folds into it<span> in the viewport</span>.</p>
+    </header>
+
+    <div class="fold-workspace">
+      <div class="sheet fold-panel">
+        <fieldset disabled aria-labelledby="branch-label">
+          <p class="eyebrow" id="branch-label">Choose a branch</p>
+          <ul class="branches">
+            <li class="on-path">
+              <button type="button" value="square" data-caption="The square (preliminary) base. Four flaps meet at a closed point. Petal-fold the front and back to reach the bird base.">Square base</button>
+              <ul>
+                <li class="on-path">
+                  <button type="button" value="bird" data-caption="Petal folds on both sides of the square base give four long flaps. Two become the neck and tail, two become the wings.">Bird base</button>
+                  <ul>
+                    <li class="on-path">
+                      <button type="button" value="crane" aria-pressed="true" data-caption="Inside-reverse-fold the two narrow flaps up for the neck and tail, reverse-fold a head, then spread the wings.">Crane</button>
+                    </li>
+                    <li><button type="button" value="flapping" data-caption="Same bird base as the crane, with the neck and tail at a gentler angle. Pull the tail and the wings flap.">Flapping bird</button></li>
+                  </ul>
+                </li>
+              </ul>
+            </li>
+            <li>
+              <button type="button" value="waterbomb" data-caption="The waterbomb base is the square base turned inside out. The diagonals are mountains and one book fold is a valley.">Waterbomb base</button>
+              <ul>
+                <li><button type="button" value="balloon" data-caption="Fold the corners to the top point, tuck the small flaps into the pockets, then blow into the hole to inflate it.">Balloon</button></li>
+                <li><button type="button" value="tulip" data-caption="Fold the flaps up, wrap one side over the other and tuck it, then open the four petals. The stem is a second sheet.">Tulip</button></li>
+              </ul>
+            </li>
+            <li>
+              <button type="button" value="kite" data-caption="Fold two edges to the diagonal. Each valley fold meets the edge at 22.5°.">Kite base</button>
+              <ul>
+                <li><button type="button" value="swan" data-caption="Turn the kite over, fold the edges to the centre again, then fold the point up for the neck and down for the head.">Swan</button></li>
+              </ul>
+            </li>
+            <li>
+              <button type="button" value="blintz" data-caption="Fold all four corners to the centre. You get a square half the area, with four flaps meeting in the middle.">Blintz base</button>
+              <ul>
+                <li><button type="button" value="teller" data-caption="Blintz, turn over, blintz again, fold in half, then push the four corners out into finger pockets.">Fortune teller</button></li>
+                <li><button type="button" value="lotus" data-caption="Repeat the blintz fold, turn the paper over and blintz again. Ease the flaps up from underneath to open the petals.">Lotus</button></li>
+              </ul>
+            </li>
+          </ul>
+        </fieldset>
+        <div class="fold-columns eyebrow" aria-hidden="true"><span>Base</span><span>Intermediate</span><span>Model</span></div>
+        <div class="fold-notes" aria-live="polite" aria-atomic="true">
+          <h3>Crane</h3>
+          <p class="fold-caption">Inside-reverse-fold the two narrow flaps up for the neck and tail, reverse-fold a head, then spread the wings.</p>
+        </div>
+      </div>
+
+      <div class="fold-view">
+        <div class="fold-tools">
+          <p class="eyebrow"><span>Perspective  ·  </span>Yaw <span class="fold-yaw" aria-live="polite">35°</span>  ·  Pitch 26°</p>
+          <div class="fold-orbit" hidden>
+            <button type="button" data-turn="-60" aria-label="Orbit left 60 degrees">
+              <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 8a6 6 0 1 1 0 4M4 3v5h5"/></svg>
+            </button>
+            <button type="button" data-turn="60" aria-label="Orbit right 60 degrees">
+              <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M16 8a6 6 0 1 0 0 4m0-9v5h-5"/></svg>
+            </button>
+          </div>
+        </div>
+        <svg class="fold-model" viewBox="-280 -230 560 460" role="img" aria-label="Folded paper crane">
+          <!-- Static crane at 35° for browsers without JavaScript. -->
+          <polygon fill="#f4431a" points="-32,22 40,42 99,-136"/>
+          <polygon fill="#c73614" points="-37,63 -169,-111 -40,33"/>
+          <polygon fill="#c73614" points="-37,63 0,99 17,55"/>
+          <polygon fill="#f4431a" points="-169,-111 -40,33 -32,22"/>
+          <polygon fill="#a42d13" points="-37,63 17,55 0,17"/>
+          <polygon fill="#f4431a" points="-37,63 0,99 -18,80"/>
+          <polygon fill="#c73614" points="-37,63 -32,22 0,17"/>
+          <polygon fill="#a42d13" points="39,89 0,99 17,55"/>
+          <polygon fill="#c73614" points="-32,22 40,42 17,55"/>
+          <polygon fill="#a42d13" points="-37,63 -40,33 0,17"/>
+          <polygon fill="#f4431a" points="-37,63 -18,80 0,17"/>
+          <polygon fill="#f4431a" points="39,89 17,55 0,17"/>
+          <polygon fill="#c73614" points="39,89 0,99 -18,80"/>
+          <polygon fill="#a42d13" points="-44,29 29,50 -18,80"/>
+          <polygon fill="#c73614" points="39,89 -18,80 0,17"/>
+          <polygon fill="#f4431a" points="0,99 156,-42 26,78"/>
+          <polygon fill="#c73614" points="39,89 0,99 156,-42 168,-49"/>
+          <polygon fill="#f4431a" points="-44,29 29,50 -202,24"/>
+          <polygon fill="#a42d13" points="26,78 156,-42 163,-47 39,89"/>
+          <polygon fill="#c73614" points="39,89 163,-47 168,-49"/>
+          <polygon fill="#cac6b8" points="163,-47 189,-72 233,-19 168,-49"/>
+          <polygon fill="#a9aa9e" points="156,-42 183,-53 233,-19 168,-49"/>
+        </svg>
+        <div class="fold-info">
+          <div>
+            <p class="eyebrow">Lineage</p>
+            <p class="fold-lineage" aria-live="polite">Square base → Bird base → Crane</p>
+            <p class="fold-kind">Model</p>
+          </div>
+          <div>
+            <p class="eyebrow">Root pattern</p>
+            <svg class="fold-pattern" role="img" aria-label="Square base crease pattern" viewBox="0 0 400 400">
+              <path class="precrease" d="M0 0L400 400"/>
+              <path class="valley" d="M0 400L400 0"/>
+              <path class="mountain" d="M200 0V400 M0 200H400"/>
+            </svg>
+          </div>
+        </div>
+      </div>
+    </div>
+    <noscript><p>Turn on JavaScript to select a fold and rotate the model.</p></noscript>
+    <ul class="fold-legend" aria-label="Crease key">
+      <li><svg width="40" height="8" aria-hidden="true"><path class="mountain" d="M0 4H40"/></svg>Mountain</li>
+      <li><svg width="40" height="8" aria-hidden="true"><path class="valley" d="M0 4H40"/></svg>Valley</li>
+      <li><svg width="40" height="8" aria-hidden="true"><path class="precrease" d="M0 4H40"/></svg>Precrease</li>
+    </ul>
   </div>
 </section>
