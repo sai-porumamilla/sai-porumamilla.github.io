@@ -29,7 +29,7 @@
 .branches button:enabled:hover { box-shadow: inset 0 0 0 1px var(--ink); }
 .branches > li > button { background: #f3e6c6; }
 .branches .on-path > button { background: var(--mint); text-decoration: underline; text-underline-offset: 3px; }
-.branches .on-path > [aria-pressed="true"] { background: var(--ink); color: var(--paper); text-decoration: none; }
+.branches .on-path > [aria-current="true"] { background: var(--ink); color: var(--paper); text-decoration: none; }
 .fold-columns, .fold-notes { color: var(--muted); }
 .fold-columns { display: grid; grid-template-columns: 1fr 136px 128px; font-size: 11px; margin: 20px 0 12px; border-top: 1px solid var(--rule); padding-top: 14px; }
 .fold-notes h3 { color: var(--ink); margin-bottom: 0; font-size: 1.75rem; }
@@ -117,8 +117,8 @@
   .fold-columns, .fold-kind, .fold-info .eyebrow { display: none; }
   .branches button { width: 100%; border-radius: 10px; background: #fffdec; font-weight: 500; }
   .branches > li > button { background: #fffdec; }
-  fieldset:enabled .branches > li > button::after { content: "  ▸"; }
-  fieldset:enabled .branches > li.on-path > button::after { content: "  ▾"; }
+  fieldset:enabled .branches > li > button::after { content: "▸" / ""; float: right; }
+  fieldset:enabled .branches > li.on-path > button::after { content: "▾" / ""; }
   .branches li li button { padding-left: 28px; }
   .branches li li li button { padding-left: 42px; }
   .branches li + li, .branches ul { margin-top: 4px; }

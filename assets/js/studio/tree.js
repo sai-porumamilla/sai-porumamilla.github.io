@@ -5,8 +5,11 @@ const branches = tree.querySelector('fieldset');
 const buttons = [...branches.querySelectorAll('button')];
 const viewport = tree.querySelector('.fold-model');
 const yawLabel = tree.querySelector('.fold-yaw');
+const crane = branches.querySelector('[value="crane"]');
+const compact = matchMedia('(max-width: 539px)');
 const pitch = 26 * Math.PI / 180;
 let yaw = 35;
+let selected;
 
 function project({ points, faces }) {
   const angle = yaw * Math.PI / 180;
@@ -34,18 +37,31 @@ function project({ points, faces }) {
   polygons.sort((a, b) => a.depth - b.depth);
   viewport.replaceChildren(...polygons.map(face => face.polygon));
   yawLabel.textContent = yaw + '°';
+  tree.style.setProperty('--yaw', yaw + 'deg');
+}
+
+// Base buttons expand and collapse their branch only in the one-column layout.
+function setExpanded() {
+  for (const item of branches.querySelectorAll('.branches > li')) {
+    const button = item.firstElementChild;
+    if (compact.matches) button.setAttribute('aria-expanded', item.classList.contains('on-path'));
+    else button.removeAttribute('aria-expanded');
+  }
 }
 
 function selectFold() {
   const name = location.hash.slice(1);
-  const selected = buttons.find(button => button.value === name)
-    || branches.querySelector(name ? '[aria-pressed="true"]' : '[value="crane"]');
+  // A hash that names no fold, such as the skip link's #main, keeps the current one.
+  const next = buttons.find(button => button.value === (name || 'crane')) || (!selected && crane);
+  if (!next) return;
+  selected = next;
   const path = [];
   for (let item = selected.parentElement; item; item = item.parentElement.closest('li')) {
     path.unshift(item.firstElementChild);
   }
   for (const button of buttons) {
-    button.setAttribute('aria-pressed', button === selected);
+    if (button === selected) button.setAttribute('aria-current', 'true');
+    else button.removeAttribute('aria-current');
     button.parentElement.classList.toggle('on-path', path.includes(button));
   }
 
@@ -53,8 +69,8 @@ function selectFold() {
   const pattern = patterns[base.value];
   const inset = tree.querySelector('.fold-pattern');
   inset.setAttribute('aria-label', base.textContent + ' crease pattern');
-  for (const line of inset.querySelectorAll('path')) {
-    line.setAttribute('d', pattern[line.classList[0]] || '');
+  for (const kind of ['mountain', 'valley', 'precrease']) {
+    inset.querySelector('.' + kind).setAttribute('d', pattern[kind] || '');
   }
   tree.querySelector('.fold-lineage').textContent = path.map(button => button.textContent).join(' → ');
   tree.querySelector('.fold-kind').textContent = selected === base ? 'Base'
@@ -62,7 +78,7 @@ function selectFold() {
   tree.querySelector('h3').textContent = selected.textContent;
   tree.querySelector('.fold-caption').textContent = selected.dataset.caption;
   viewport.setAttribute('aria-label', 'Folded paper ' + selected.textContent.toLowerCase());
-  yaw = 35;
+  setExpanded();
   project(models[selected.value]);
 }
 
@@ -70,13 +86,14 @@ for (const button of buttons) {
   button.addEventListener('click', () => { location.hash = button.value; });
 }
 window.addEventListener('hashchange', selectFold);
+compact.addEventListener('change', setExpanded);
 
 for (const button of tree.querySelectorAll('[data-turn]')) {
   button.addEventListener('click', () => {
     yaw += Number(button.dataset.turn);
     if (yaw > 180) yaw -= 360;
     if (yaw < -180) yaw += 360;
-    project(models[branches.querySelector('[aria-pressed="true"]').value]);
+    project(models[selected.value]);
   });
 }
 
