@@ -87,11 +87,11 @@
 .back { fill: #f4ecd6; }
 .ghost { fill: rgb(255 99 60 / .16); stroke: var(--award-ink) !important; stroke-dasharray: 4 4; }
 .b-line { stroke-width: 2.5; vector-effect: non-scaling-stroke; }
-.b-line.V { stroke: #008c7e; stroke-dasharray: 9 6; }
+.b-line.V { stroke: #006677; stroke-dasharray: 9 6; }
 .b-line.M { stroke: var(--award-ink); stroke-dasharray: 12 4 2 4; }
 .b-line.refused { stroke: var(--award-ink); stroke-dasharray: 3 5; }
 .b-x { fill: none; stroke: var(--award-ink); stroke-width: 3; stroke-linecap: round; vector-effect: non-scaling-stroke; }
-.b-line.b-suggest { stroke: #008c7e; stroke-width: 1.5; stroke-dasharray: 6 6; opacity: .55; }
+.b-line.b-suggest { stroke: #006677; stroke-width: 1.5; stroke-dasharray: 6 6; opacity: .55; }
 .b-cue { fill: rgb(255 99 60 / .14); stroke: var(--vermilion); stroke-width: 2; vector-effect: non-scaling-stroke; pointer-events: none;
   transform-box: fill-box; transform-origin: center; animation: b-cue 1.8s ease-in-out infinite; }
 .b-cue-label { font-family: var(--mono); font-weight: 500; fill: var(--award-ink); pointer-events: none; }
@@ -125,7 +125,7 @@
 .b-pattern .b-edge { fill: var(--card); }
 .b-pattern line, .b-legend path { fill: none; vector-effect: non-scaling-stroke; }
 .mountain { stroke: var(--award-ink); stroke-width: 1.5; stroke-dasharray: 6 2 1 2; }
-.valley { stroke: #008c7e; stroke-width: 1.5; stroke-dasharray: 5 3; }
+.valley { stroke: #006677; stroke-width: 1.5; stroke-dasharray: 5 3; }
 .precrease { stroke: #7f8f88; stroke-width: 1; }
 .b-pattern .newest { stroke-width: 3.5; }
 .b-legend { list-style: none; margin: 0 0 6px; padding: 0; display: flex; flex-wrap: wrap; gap: 4px 12px; font: 500 11px/1.5 var(--mono); color: var(--muted); }

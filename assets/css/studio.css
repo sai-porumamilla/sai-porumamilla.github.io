@@ -90,7 +90,7 @@
 .fold-pattern { display: block; width: clamp(80px, 8vw, 112px); background: var(--card); border: 1px solid var(--rule); }
 .fold-tree :is(.fold-pattern, .fold-legend) path { vector-effect: non-scaling-stroke; fill: none; }
 .mountain { stroke: var(--award-ink); stroke-width: 2; stroke-dasharray: 6 2 1 2; }
-.valley { stroke: #008c7e; stroke-width: 2; stroke-dasharray: 5 3; }
+.valley { stroke: #006677; stroke-width: 2; stroke-dasharray: 5 3; }
 .precrease { stroke: #7f8f88; }
 .fold-legend {
   display: flex; justify-content: flex-end; flex-wrap: wrap; gap: 8px 24px; margin: 24px 0 0;
