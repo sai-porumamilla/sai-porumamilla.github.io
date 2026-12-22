@@ -11,7 +11,7 @@ const $ = s => root.querySelector(s);
 const canvas = $('.b-canvas'), model = $('.b-model'), pattern = $('.b-pattern');
 const NS = 'http://www.w3.org/2000/svg', U = 100; // SVG units per paper unit
 const FRONT = '#ff633c', BACK = '#f4ecd6';
-const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+const reduced = matchMedia('(prefers-reduced-motion: reduce)'), coarse = matchMedia('(pointer: coarse)');
 const why = {
   'another layer is in the way': 'That fold would push paper through another layer. Try All layers, or fold the other way.',
   'nothing stays put: use Turn over': 'Nothing would stay put. To unfold a flap, pick Top layer. To flip the whole model, use Turn over.',
@@ -64,17 +64,28 @@ function renderPaper() {
     if (result) {
       kids.push(...sheet(result.polys), ...sheet(result.steps.at(-1).moving, ' ghost'));
     } else kids.push(...sheet(st.polys));
-    kids.push(foldLine(op.p, op.d, 'b-line ' + (result ? kind : 'refused')), dot(drag.grab, 5, 'b-grab'), dot(snap.land, 7, 'b-land'));
+    kids.push(foldLine(op.p, op.d, 'b-line ' + (result ? kind : 'refused')), dot(drag.grab, 5, 'b-grab'));
+    if (result) kids.push(dot(snap.land, 7, 'b-land'));
+    else { // an × where it would have landed
+      const [x, y] = [snap.land[0] * U, -snap.land[1] * U], r = 6 * px;
+      kids.push(el('path', { d: `M${x - r} ${y - r}L${x + r} ${y + r}M${x - r} ${y + r}L${x + r} ${y - r}`, class: 'b-x' }));
+    }
     $('.b-hint').textContent = result
-      ? `${snap.label === 'free' ? 'Free fold' : 'Snaps ' + snap.label} · ${snap.angle.toFixed(1)}° · release to fold, Esc cancels`
+      ? `${snap.label === 'free' ? 'Free fold' : 'Snaps ' + snap.label} · ${snap.angle.toFixed(1)}° · release to fold${coarse.matches ? '' : ', Esc cancels'}`
       : 'This fold won’t work: ' + (why[drag.error.message] || drag.error.message);
   } else {
     kids.push(...sheet(st.polys));
+    const blank = !full.steps.length && editing === null && !drag;
+    if (blank) { // the first fold, suggested: bottom corner up to the top, along the diagonal
+      kids.push(foldLine([0, 0], [1, 0], 'b-line b-suggest'), dot([0, -1], 16, 'b-cue'),
+        el('text', { x: 22 * px, y: U + 5 * px, 'font-size': 13 * px, class: 'b-cue-label' }, ['Drag me']));
+    }
     if (editing !== null && !branch().ops[editing].flip) { const o = branch().ops[editing]; kids.push(foldLine(o.p, o.d, 'b-line old')); }
     if (drag) kids.push(dot(drag.grab, 5, 'b-grab'));
     else kids.push(...landmarks(st).filter(v => st.polys.some(q => q.pts.some(w => Math.hypot(w[0] - v[0], w[1] - v[1]) < 1e-6))).map(v => dot(v, 3, 'b-handle')));
-    $('.b-hint').textContent = drag ? 'Picked up. Move to where it should land and click, or press Esc.'
-      : 'Drag a corner where it should land. It snaps to corners, midpoints, crease ends and edge-to-edge folds. Hold Shift to fold freely.';
+    $('.b-hint').textContent = drag ? (coarse.matches ? 'Picked up. Tap where it should land.' : 'Picked up. Move to where it should land and click, or press Esc.')
+      : blank ? 'Step 1: drag the bottom corner up to the top corner. Folds snap to corners, midpoints and edges.'
+        : `Drag a corner where it should land. It snaps to corners, midpoints, crease ends and edge-to-edge folds.${coarse.matches ? '' : ' Hold Shift to fold freely.'}`;
   }
   if (cursor && document.activeElement === canvas) kids.push(dot(cursor, 9, 'b-cursor'));
   canvas.replaceChildren(...kids);

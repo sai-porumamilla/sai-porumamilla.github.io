@@ -125,7 +125,12 @@ try {
     const page = await open({}, URL_ + '#start=cup');
     await page.click('.b-strip [data-at="3"]');
     await page.click('[data-kind="M"]'); await page.click('[data-layers="top"]');
-    await drag(page, [0, 1], [0, 2 * H - 1]);
+    await page.$eval('.b-canvas', c => c.scrollIntoView({ block: 'center', behavior: 'instant' }));
+    const [x0, y0] = await screen(page, [0, 1]), [x1, y1] = await screen(page, [0, 2 * H - 1]);
+    await page.mouse.move(x0, y0); await page.mouse.down(); await page.mouse.move(x1, y1, { steps: 4 });
+    check('a refused fold line is drawn in ink with an × where it would land', await page.evaluate(() =>
+      !!document.querySelector('.b-canvas .b-x') && getComputedStyle(document.querySelector('.b-canvas .b-line.refused')).stroke === 'rgb(180, 50, 26)'));
+    await page.mouse.up();
     const s = await state(page);
     check('a fold through another layer is refused inline', s.refused && /through another layer/.test(s.status) && s.branches.length === 1, s);
     await page.close();
@@ -185,6 +190,22 @@ try {
     check('arrow keys and Enter fold the bottom corner up', s.steps === 1 && !s.refused, s);
     await page.keyboard.press('Enter'); await page.keyboard.press('Escape');
     check('Escape cancels a pick-up', (await state(page)).steps === 1);
+    await page.close();
+  }
+
+  // ---- A blank sheet suggests the first fold and fits the first screen ----
+  for (const [width, height] of [[1440, 900], [1024, 768], [390, 844], [360, 740]]) {
+    const mobile = width < 720;
+    const page = await open({ viewport: { width, height }, ...(mobile && { hasTouch: true, isMobile: true }) });
+    const s = await page.evaluate(() => ({ bottom: document.querySelector('.b-canvas polygon').getBoundingClientRect().bottom,
+      cue: !!document.querySelector('.b-cue') && !!document.querySelector('.b-suggest'),
+      hintAbove: document.querySelector('.b-hint').getBoundingClientRect().bottom <= document.querySelector('.b-canvas').getBoundingClientRect().top,
+      hint: document.querySelector('.b-hint').textContent }));
+    check(`${width}×${height}: the blank square is in view, with the first-fold cue and its hint above`, s.bottom <= height && s.cue && s.hintAbove && /^Step 1/.test(s.hint), s);
+    await drag(page, [0, -1], [0, 1], mobile);
+    check(`${width}×${height}: the cue goes once the first fold is made`, !(await page.$('.b-cue')));
+    const hint = await page.textContent('.b-hint');
+    check(`${width}×${height}: ${mobile ? 'touch hints leave out' : 'mouse hints mention'} Shift`, /Shift/.test(hint) !== mobile, hint);
     await page.close();
   }
 
