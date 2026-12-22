@@ -2,11 +2,13 @@
 // The random builder models run in worker threads, beside the rest.
 import assert from 'node:assert/strict';
 import { Worker, isMainThread, parentPort, workerData } from 'node:worker_threads';
+import { availableParallelism } from 'node:os';
 import { createSim, fromOps, patterns, hingeAngle, SimError } from '../assets/js/studio/solver.js';
-import { starts, build, landmarks, snapFold, normalize, tryFold } from '../assets/js/studio/builder-model.js';
+import { starts, build, landmarks, snapFold, normalize, tryFold, decode } from '../assets/js/studio/builder-model.js';
 import { creasePattern, FoldError } from '../assets/js/studio/flatfold.js';
 
 const finite = a => a.every(Number.isFinite);
+const CYCLE_SEED = 4242, CYCLE_COUNT = 84, CYCLE_STEPS = 5;
 // Seeded random step lists, drawn the way tests/flatfold.test.mjs draws its fuzz.
 function randomModels(seed, count, steps) {
   const rand = () => (seed = 48271 * seed % 2147483647) / 2147483647, pick = a => a[Math.floor(rand() * a.length)];
@@ -38,7 +40,57 @@ function ease(sim, targets) {
   return { worst, ends };
 }
 
-if (!isMainThread) { // one random model: simulates within bounds, or refuses with SimError
+// Every triangle's normal against the first: 0 when the sheet lies flat.
+const normals = (p, x) => p.f.map(([a, b, c]) => {
+  const u = [0, 1, 2].map(d => x[3 * b + d] - x[3 * a + d]), w = [0, 1, 2].map(d => x[3 * c + d] - x[3 * a + d]);
+  const n = [u[1] * w[2] - u[2] * w[1], u[2] * w[0] - u[0] * w[2], u[0] * w[1] - u[1] * w[0]], L = Math.hypot(...n);
+  return n.map(d => d / L);
+});
+const flat = (p, x) => { const ns = normals(p, x); return Math.max(...ns.map(n => 1 - Math.abs(n[0] * ns[0][0] + n[1] * ns[0][1] + n[2] * ns[0][2]))); };
+
+// A builder model opened, closed, opened and closed, then jerked back and forth and let
+// go. Every time it settles it must be flat at 0 and in the engine's folded state at 1,
+// with no tangle on the way; or the solver must stop it with a SimError.
+function cycle(ops) {
+  let p;
+  try { p = fromOps(ops); } catch (e) { if (e instanceof SimError) return { refused: e.message }; throw e; }
+  const sim = createSim(p), wrong = [];
+  const tris = new Map(); p.f.forEach(t => t.forEach((a, e) => tris.set(`${a}>${t[(e + 1) % 3]}`, t[(e + 2) % 3])));
+  const creases = Object.keys(p.c).filter(e => p.c[e] !== 'F').map(e => { const [a, b] = e.split('-').map(Number); return [tris.get(`${b}>${a}`), a, b, tris.get(`${a}>${b}`)]; });
+  const angles = x => creases.map(([i, j, k, l]) => hingeAngle(x, i, j, k, l));
+  const folded = angles(p.folded), foldedDeg = folded.reduce((s, a) => s + Math.abs(a), 0) / folded.length * 180 / Math.PI;
+  let worst = 0, frames = 0;
+  const frame = () => { const more = sim.advance(33); worst = Math.max(worst, sim.stats().maxStrain); return more; };
+  const settle = t => {
+    sim.setTarget(t);
+    while (frame()) if (++frames > 20000) { wrong.push(`never settles at ${t}`); return; }
+    const s = sim.stats(), off = Math.max(...angles(sim.positions).map((a, i) => { const d = a - t * folded[i]; return Math.abs(d - 2 * Math.PI * Math.round(d / (2 * Math.PI))); }));
+    const right = off < 0.09 && (t ? Math.abs(s.meanFoldDeg - foldedDeg) < 2 : flat(p, sim.positions) < 1e-3 && s.meanFoldDeg < 0.5);
+    if (!right || s.maxStrain > 5e-3) wrong.push(`at ${t}: ${s.meanFoldDeg.toFixed(1)}° (want ${t ? foldedDeg.toFixed(1) : 0}°), strain ${s.maxStrain.toFixed(4)}`);
+  };
+  try {
+    for (const t of [0, 1, 0, 1]) settle(t);
+    for (const t of [0.5, 0.2, 0.8, 0.1, 0.9, 0.4]) { sim.setTarget(t); for (let i = 0; i < 8; i++) frame(); }
+    settle(0);
+  } catch (e) { if (e instanceof SimError) return { guarded: e.message }; throw e; }
+  return { wrong, worst };
+}
+
+// Five models that used to tangle on the way back up, the reviewer’s first, then
+// seeded random ones. Workers a core take them one at a time.
+const tangled = [
+  'FgQ_1qCeZn87zgAAAAA_gAAAHgQ8kAAAAAAAAD8gAAA-wAAAAkAEzzPexengP9HV-nPjuV0MP_UjrHgf_98_uTHCwFMJOD4YAAA-GAAADD_4gHjU7lL9P9aTEZ1qatu-htRrPpc00wI_5NPwrNPwcz_P5CEcSIFM',
+  'Hgg8gaYmMxRcBz8AAAA_AAAAGgQ_1qCeZn87zRoMP8agnmZ_O8wIP_-cayOMZDQ_6K-EGJ6-FA4_1zPsvpngeD_M8JXIZfLMv0AAAL6AAAA',
+  'AD_Ul4-jJp7iv8Q9E2JISQ4KQAFd5Mp2PCK_ssPPO9yQ-Ag_3748ohgYsL_uaE3jput0Cj_7nVEY8yERv4Auvbo5tFAAP_2IUetcJJE_1k0dlOvxhAI_0pj-JGtBI7_cgjssyf5o',
+  'FAQ_1qCeZn87zL-AAAAAAAAADD__9XKt7QvoP5_HsmnUIQA_IAAAPsAAAAo_5sNxtYXtAD_Rl2n2luItAEAI4iFVYpLCv9x_BmPRQuo',
+  'Hgw8kAAAAAAAAAAAAAA_gAAACD_Ul4-jJp7gv8Q9E2JISQ4GP__My1Gk5Vg_snftDE_c3b8QAAA9gAAACD_zr5YL0GN5v6Yq4fE2AAYGQAZLn5uHn7G_zh6knq1zSr4Q8PE-EPDx',
+].map(decode);
+const cycled = [...tangled, ...randomModels(CYCLE_SEED, CYCLE_COUNT, CYCLE_STEPS)];
+
+if (!isMainThread && workerData.cycle) {
+  let clock = 0; globalThis.performance = { now: () => clock++ / 1e6 }; // never out of time: the same steps on any machine
+  parentPort.on('message', i => parentPort.postMessage({ i, r: cycle(cycled[i]) }));
+} else if (!isMainThread) { // one random model: simulates within bounds, or refuses with SimError
   let p;
   try { p = fromOps(workerData.ops); } catch (e) {
     if (!(e instanceof SimError)) throw e;
@@ -53,6 +105,16 @@ if (!isMainThread) { // one random model: simulates within bounds, or refuses wi
     const w = new Worker(new URL(import.meta.url), { workerData: { ops } });
     w.once('message', resolve); w.once('error', reject);
   }));
+  const cores = availableParallelism();
+  const cycleRuns = new Promise((resolve, reject) => {
+    const out = []; let next = 0, done = 0;
+    for (let k = 0; k < cores; k++) {
+      const w = new Worker(new URL(import.meta.url), { workerData: { cycle: true } });
+      const feed = () => (next < cycled.length ? w.postMessage(next++) : w.terminate());
+      w.on('message', ({ i, r }) => { out[i] = r; if (++done === cycled.length) resolve(out); feed(); });
+      w.once('error', reject); feed();
+    }
+  });
   const t0 = performance.now();
 
   // 1. the three patterns land where the prototype (after Liu & Paulino's MERLIN) did
@@ -77,12 +139,6 @@ if (!isMainThread) { // one random model: simulates within bounds, or refuses wi
   }
 
   // 2. flat stays flat at 0, and 0 → 0.9 → 0 comes back flat
-  const normals = (p, x) => p.f.map(([a, b, c]) => {
-    const u = [0, 1, 2].map(d => x[3 * b + d] - x[3 * a + d]), w = [0, 1, 2].map(d => x[3 * c + d] - x[3 * a + d]);
-    const n = [u[1] * w[2] - u[2] * w[1], u[2] * w[0] - u[0] * w[2], u[0] * w[1] - u[1] * w[0]], L = Math.hypot(...n);
-    return n.map(d => d / L);
-  });
-  const flat = (p, x) => { const ns = normals(p, x); return Math.max(...ns.map(n => 1 - Math.abs(n[0] * ns[0][0] + n[1] * ns[0][1] + n[2] * ns[0][2]))); };
   for (const [name, p] of Object.entries(patterns)) {
     const sim = createSim(p);
     assert.equal(sim.advance(1000), false, `${name} at rest when flat`);
@@ -171,6 +227,18 @@ if (!isMainThread) { // one random model: simulates within bounds, or refuses wi
   });
   assert.ok(simulated >= random.length / 2, `only ${simulated} of ${random.length} random models simulate`);
 
-  console.log(`all checks pass in ${((performance.now() - t0) / 1000).toFixed(1)} s (${simulated}/${random.length} random models simulate, the rest refuse)`);
+  // 7. builder models fold, open and fold again: right where they settle, or stopped
+  const cycles = await cycleRuns;
+  tangled.forEach((_, i) => assert.ok(!cycles[i].refused && !cycles[i].guarded, `model ${i}, which used to tangle, simulates: ${cycles[i].refused || cycles[i].guarded}`));
+  let cycledOk = 0, guarded = 0;
+  cycles.forEach((r, i) => {
+    if (r.refused) return;
+    if (r.guarded) { guarded++; assert.match(r.guarded, /^[A-Z].*\.$/, `model ${i} stops with a sentence`); return; }
+    assert.ok(r.wrong.length === 0 && r.worst < 0.05, `cycled model ${i}: ${r.wrong.join('; ')}, strain reached ${r.worst}`);
+    cycledOk++;
+  });
+  assert.ok(cycledOk + guarded >= 60, `only ${cycledOk + guarded} cycled models simulate`);
+
+  console.log(`all checks pass in ${((performance.now() - t0) / 1000).toFixed(1)} s (${simulated}/${random.length} random models simulate, the rest refuse; ${cycledOk} of ${cycledOk + guarded} models fold, open and fold again cleanly, ${guarded} stopped)`);
   console.log('0 → 90%: ' + timing.join('; '));
 }
