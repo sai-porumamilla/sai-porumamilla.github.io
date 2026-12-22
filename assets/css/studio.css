@@ -2,7 +2,7 @@
 .studio-hero .wrap { display: grid; align-items: center; column-gap: 2rem; }
 .studio-hero h1 { font-size: clamp(3rem, 5.8vw, 5.25rem); margin-bottom: 0; }
 .studio-lede { max-width: 46rem; margin: 1rem 0 0; font-size: 1.125rem; }
-.studio-actions { margin: 1.25rem 0 0; }
+.studio-actions { display: flex; flex-wrap: wrap; gap: 8px; margin: 1.25rem 0 0; }
 @media (min-width: 950px) {
   .studio-hero .wrap { grid-template-columns: 43% 1fr; }
   .studio-lede { grid-area: 1 / 2 / 3; margin: 0; }
@@ -36,8 +36,10 @@
 .fold-columns { display: grid; grid-template-columns: 1fr 136px 128px; font-size: 11px; margin: 20px 0 12px; border-top: 1px solid var(--rule); padding-top: 14px; }
 .fold-notes h3 { color: var(--ink); margin-bottom: 0; font-size: 1.75rem; }
 .fold-caption { margin: 0; font-size: .9375rem; line-height: 1.4; min-height: 4.2em; }
-.fold-build { margin: .5rem 0 0; font-weight: 700; color: var(--ink); }
-.fold-build[hidden] { display: none; }
+.fold-build, .fold-sim { margin: .5rem 0 0; font-weight: 700; color: var(--ink); }
+.fold-build[hidden], .fold-sim { display: none; }
+.fold-panel:has([value="waterbomb"][aria-current]) .fold-sim { display: block; }
+.fold-sim a { display: inline-flex; align-items: center; min-height: 44px; }
 
 /* The flexible segment after each parent meets the elbow before its children. */
 @media (min-width: 540px) {
@@ -88,7 +90,7 @@
 .fold-pattern { display: block; width: clamp(80px, 8vw, 112px); background: var(--card); border: 1px solid var(--rule); }
 .fold-tree :is(.fold-pattern, .fold-legend) path { vector-effect: non-scaling-stroke; fill: none; }
 .mountain { stroke: var(--award-ink); stroke-width: 2; stroke-dasharray: 6 2 1 2; }
-.valley { stroke: #008c7e; stroke-width: 2; stroke-dasharray: 5 3; }
+.valley { stroke: #006677; stroke-width: 2; stroke-dasharray: 5 3; }
 .precrease { stroke: #7f8f88; }
 .fold-legend {
   display: flex; justify-content: flex-end; flex-wrap: wrap; gap: 8px 24px; margin: 24px 0 0;

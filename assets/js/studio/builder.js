@@ -224,6 +224,9 @@ function renderBranches() {
 
 function render() {
   const b = branch();
+  const simulator = $('.b-sim');
+  simulator.hidden = !b.ops.some(op => !op.flip);
+  simulator.hash = simulator.hidden ? '' : 's=' + encode(b.ops);
   full = build(b.ops);
   st = editing !== null ? build(b.ops.slice(0, editing)) : doc.at === b.ops.length ? full : build(b.ops.slice(0, doc.at));
   cursor = null;

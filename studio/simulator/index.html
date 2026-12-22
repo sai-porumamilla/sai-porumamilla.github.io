@@ -1,0 +1,132 @@
+---
+layout: default
+title: Fold simulator
+description: Fold a crease pattern in 3D, turn the paper and compare strain in the Waterbomb base, Miura-ori and Hypar.
+css: simulator
+---
+<section class="band paper simulator" aria-labelledby="sim-title">
+  <div class="wrap">
+    <header class="sim-head">
+      <p class="eyebrow"><a href="{{ '/studio/' | relative_url }}">Studio</a>  /  Simulator  /  01 Workbench</p>
+      <h1 id="sim-title">Fold simulator</h1>
+      <p class="lede">Pick a pattern and slide to fold. Drag the paper to turn it, or switch to Strain to see where it stretches.</p>
+    </header>
+    <span id="sim-announcement" class="sr-only" role="status"></span>
+    <p id="sim-status" role="status">Turn on JavaScript and use a browser with module workers and WebGL2 to fold the paper in 3D.</p>
+    <div class="workbench" hidden>
+      <div class="sheet sim-patterns">
+        <h2 class="eyebrow">Patterns</h2>
+        <div role="group" aria-label="Patterns">
+          <button type="button" value="waterbomb">Waterbomb<span> base</span><small>Single vertex</small></button>
+          <button type="button" value="miura">Miura-ori<small>Folding grid</small></button>
+          <button type="button" value="hypar">Hypar<small>Saddle shape</small></button>
+        </div>
+        <a class="sim-back" href="{{ '/studio/builder/' | relative_url }}" hidden>Back to the builder</a>
+      </div>
+
+      <div class="sim-stage">
+        <div class="sim-shadow" hidden></div>
+        <div class="sim-tools">
+          <span id="turn-help">Drag to orbit<span> or use the arrow keys</span></span>
+          <button type="button" data-turn="-45" aria-label="Orbit left 45 degrees">
+            <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 8a6 6 0 1 1 0 4M4 3v5h5"/></svg>
+          </button>
+          <button type="button" data-turn="45" aria-label="Orbit right 45 degrees">
+            <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M16 8a6 6 0 1 0 0 4m0-9v5h-5"/></svg>
+          </button>
+        </div>
+        <canvas tabindex="0" role="img" aria-label="Paper in 3D" aria-describedby="turn-help"></canvas>
+        <div class="sim-caption">
+          <h2>Waterbomb base</h2>
+          <p class="settling" hidden>Paper catching up</p>
+          <div class="heat" hidden>
+            <p></p>
+            <small>Strain scale for this model. Each pattern has its own.</small>
+          </div>
+          <div class="mv-key" hidden>
+            <span><svg width="30" height="8" aria-hidden="true"><path class="M" d="M0 4H30"/></svg>Mountain</span>
+            <span><svg width="30" height="8" aria-hidden="true"><path class="V" d="M0 4H30"/></svg>Valley</span>
+          </div>
+        </div>
+      </div>
+      <div class="sheet sim-controls">
+        <button type="button" class="btn" id="play" aria-label="Play fold">
+          <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5 3L17 10L5 17Z"/></svg>
+        </button>
+        <label for="fold"><span aria-hidden="true">0%</span> Fold</label>
+        <input id="fold" type="range" min="0" max="100" value="0">
+        <button type="button" class="btn ghost" id="reset">Reset</button>
+      </div>
+      <section class="sheet sim-settings" aria-labelledby="view-title">
+        <h2 class="eyebrow" id="view-title">View</h2>
+        <div role="group" aria-labelledby="view-title">
+          <button type="button" value="paper" aria-pressed="true">Paper</button>
+          <button type="button" value="strain" aria-pressed="false">Strain</button>
+          <button type="button" value="mv" aria-pressed="false" aria-label="Mountain and valley">M / V</button>
+        </div>
+        <dl>
+          <div><dt>Average fold angle</dt><dd id="angle"></dd></div>
+          <div><dt>Worst strain</dt><dd id="strain"></dd></div>
+          <div><dt>Creases</dt><dd id="creases"></dd></div>
+          <div><dt>Triangles</dt><dd id="triangles"></dd></div>
+        </dl>
+        <h3 class="eyebrow">Reading the model</h3>
+        <p>The slider sets a target. At 50%, each crease aims for a right angle. The average shows how far the creases actually fold.</p>
+        <p>The Waterbomb base and Miura-ori stop at 99%. At 100% their layers share one plane, with none on top.</p>
+        <p>Strain shows the largest change in edge length on each triangle. Warmer colors mean more strain.</p>
+        <p>M / V marks mountain and valley folds with the same lines as the flat pattern.</p>
+      </section>
+      <section class="sheet sim-map" aria-labelledby="map-title">
+        <h2 class="eyebrow" id="map-title">Crease pattern</h2>
+        <svg role="img" aria-label="Flat crease pattern"></svg>
+        <div class="sim-key">
+          <span><svg width="30" height="8" aria-hidden="true"><path class="M" d="M0 4H30"/></svg>Mountain</span>
+          <span><svg width="30" height="8" aria-hidden="true"><path class="V" d="M0 4H30"/></svg>Valley</span>
+        </div>
+      </section>
+    </div>
+  </div>
+</section>
+
+<section class="band paper strain-lab" aria-labelledby="lab-title">
+  <div class="wrap">
+    <header class="sim-head">
+      <p class="eyebrow">Studio  /  Simulator  /  02 Strain lab</p>
+      <h2 id="lab-title">How well it folds</h2>
+      <p class="lede">Strain measures how much an edge stretches or shrinks. If an edge starts at 100 mm and stretches to 101 mm, that’s 1% strain.</p>
+    </header>
+    <div class="lab-data" hidden>
+      <div class="plots">
+        <section class="sheet" id="fold-plot">
+          <h3>Average fold angle</h3>
+          <p>How far the creases fold, in degrees.</p>
+        </section>
+        <section class="sheet" id="strain-plot">
+          <h3>Worst strain</h3>
+          <p>The largest change in any edge, as a percentage of its original length.</p>
+        </section>
+      </div>
+      <p class="lab-note">Both charts record folding up from flat. A Hypar opened back down from 100% can settle at a different angle and strain.</p>
+      <details>
+        <summary>View the data table</summary>
+        <table>
+          <caption class="sr-only">Average fold angle and worst strain at each fold target</caption>
+          <thead><tr><th scope="col">Fold</th><th scope="col">Pattern</th><th scope="col">Angle</th><th scope="col">Strain</th></tr></thead>
+          <tbody></tbody>
+        </table>
+      </details>
+    </div>
+    <div class="lab-notes">
+      <div>
+        <h3>Why the Hypar stalls</h3>
+        <p>The Waterbomb base and Miura-ori can fold along their creases while the panels stay flat. The Hypar can’t close without bending its flat panels. Push the slider higher and the strain rises while the fold angle barely changes.</p>
+      </div>
+      <div>
+        <h3>What the model leaves out</h3>
+        <p>The numbers come from a simplified simulation. They aren’t measurements of real paper. The model skips collision checks, so the paper can pass through itself.</p>
+        <p>Bar-and-hinge model after Liu and Paulino, with Amanda Ghassaei’s <a href="https://origamisimulator.org/">Origami Simulator</a> as the reference.</p>
+      </div>
+    </div>
+  </div>
+</section>
+<script type="module" src="{{ '/assets/js/studio/simulator.js' | relative_url }}"></script>
