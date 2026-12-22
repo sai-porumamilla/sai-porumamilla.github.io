@@ -16,6 +16,12 @@ const RAMP = 0.0125; // fold fraction per unit of sim time: slow enough to stay 
 const FOLD_MS = 3000; // a whole fold, 0 to 1, takes this long when the machine keeps up
 const SIM_PER_MS = 1 / (RAMP * FOLD_MS);
 const SETTLED_SPEED = 1e-4; // sheet widths per unit of sim time
+// A builder model folds one step at a time, and its creases trail their goal on soft springs.
+// Left to the ramp, a step moves before the one under it has landed, folds layers that aren't
+// stacked yet, and the paper goes the wrong way round. So the ramp waits while any step's
+// crease is further than this from its goal. On 216 seeded random models, 0.5 and 0.35 kept
+// every one clean through fold, open and fold again; 0.7 let one tangle.
+const LAG = 0.5; // radians
 const TAU = 2 * Math.PI;
 const key = (a, b) => (a < b ? `${a}-${b}` : `${b}-${a}`);
 
@@ -113,7 +119,7 @@ export function createSim(p) {
   let maxStiff = 0; for (let i = 0; i < n; i++) maxStiff = Math.max(maxStiff, stiff[i]);
   const dt = 0.5 * 2 / Math.sqrt(2 * maxStiff), damp = 1 - DAMPING * dt, rampStep = RAMP * dt;
 
-  let pct = 0, target = 0, steps = 0, settled = false;
+  let pct = 0, target = 0, steps = 0, settled = false, behind = 0;
   if (p.folded) { // a builder model starts folded: each hinge's full angle is the one it has now
     x.set(p.folded); pct = target = 1;
     for (let e = 0; e < nh; e++) {
@@ -125,7 +131,8 @@ export function createSim(p) {
   }
 
   function step() {
-    pct = Math.abs(target - pct) <= rampStep ? target : pct + Math.sign(target - pct) * rampStep;
+    if (behind <= LAG) pct = Math.abs(target - pct) <= rampStep ? target : pct + Math.sign(target - pct) * rampStep;
+    behind = 0;
     F.fill(0);
     for (let e = 0; e < nb; e++) {
       const a = 3 * ba[e], b = 3 * bb[e];
@@ -143,6 +150,7 @@ export function createSim(p) {
       const phi = last[e] + d; last[e] = phi;
       const w = stage[e] < 0 ? pct : Math.max(0, Math.min(1, pct * S - stage[e]));
       const tq = -hk[e] * (phi - w * full[e]);
+      if (crease[e] && stage[e] >= 0) behind = Math.max(behind, Math.abs(phi - w * full[e]));
       for (let q = 0; q < 4; q++) {
         const o = 3 * hv[e4 + q];
         F[o] += tq * g[3 * q]; F[o + 1] += tq * g[3 * q + 1]; F[o + 2] += tq * g[3 * q + 2];
