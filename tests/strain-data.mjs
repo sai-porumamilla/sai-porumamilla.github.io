@@ -1,5 +1,8 @@
 // Regenerates assets/js/studio/strain-data.json, the strain lab's sweep: each pattern eased
 // from flat to fully folded in steps of 5%, settling at each. Run: node tests/strain-data.mjs
+// It records the way up only. The hypar is multistable: at the same fold it settles at a
+// different angle and strain depending on where it came from (27.3° and 1.25% at 35% on the
+// way up, 29.5° and 1.07% at 35% on the way back down from 100%).
 import { writeFileSync } from 'node:fs';
 import { createSim, patterns } from '../assets/js/studio/solver.js';
 
