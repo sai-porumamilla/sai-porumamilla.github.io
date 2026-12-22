@@ -1,0 +1,114 @@
+---
+layout: default
+title: Builder
+description: Fold a square of paper by hand, one straight fold at a time, and watch its crease pattern write itself.
+css: builder
+---
+<section class="band paper builder-hero">
+  <div class="wrap">
+    <p class="eyebrow"><a href="{{ '/studio/' | relative_url }}">Studio</a>  /  Builder</p>
+    <h1>Fold it yourself</h1>
+    <p class="lede">Pick up a corner, drag it where you want it, and the paper folds. Every fold is a step you can undo, fork or share, and the crease pattern writes itself.</p>
+  </div>
+</section>
+
+<section class="band paper builder-band" aria-label="Builder">
+  <div class="wrap">
+    <noscript><p class="sheet builder-nojs">The builder folds the paper with JavaScript, so it needs JavaScript turned on. The <a href="{{ '/studio/' | relative_url }}">fold tree on Studio</a> works without it.</p></noscript>
+    <div class="builder" data-view="flat" hidden>
+      <div class="b-views" role="group" aria-label="View">
+        <button type="button" data-view="flat" aria-pressed="true">Flat</button>
+        <button type="button" data-view="3d" aria-pressed="false">3D</button>
+        <button type="button" data-view="pattern" aria-pressed="false">Pattern</button>
+      </div>
+
+      <div class="sheet b-start">
+        <h2 class="eyebrow">Start from</h2>
+        <ul class="b-list">
+          <li><button type="button" data-start="blank">Blank square</button></li>
+          <li><button type="button" data-start="kite">Kite base <span>4 steps</span></button></li>
+          <li><button type="button" data-start="blintz">Blintz base <span>8 steps</span></button></li>
+        </ul>
+        <h3 class="eyebrow">Recipes</h3>
+        <ul class="b-list">
+          <li><button type="button" data-start="cup">Cup <span>6 steps</span></button></li>
+        </ul>
+        <h2 class="eyebrow">Branches</h2>
+        <ol class="b-list b-branches"></ol>
+        <p class="b-note">Bases and recipes are saved step lists. Start from one and keep folding, or fold from an earlier step to branch off.</p>
+      </div>
+
+      <div class="sheet b-paper">
+        <div class="b-tools">
+          <div class="b-seg" role="group" aria-label="Fold">
+            <button type="button" data-kind="V" aria-pressed="true">Valley</button>
+            <button type="button" data-kind="M" aria-pressed="false">Mountain</button>
+          </div>
+          <div class="b-seg" role="group" aria-label="Layers">
+            <button type="button" data-layers="all" aria-pressed="true">All layers</button>
+            <button type="button" data-layers="top" aria-pressed="false">Top layer</button>
+          </div>
+          <div class="b-seg">
+            <button type="button" data-act="flip">Turn over</button>
+            <button type="button" data-act="undo">Undo</button>
+            <button type="button" data-act="redo">Redo</button>
+          </div>
+        </div>
+        <p class="b-editing" hidden><span></span> <button type="button" data-act="cancel-edit">Cancel</button></p>
+        <p class="b-hint" aria-hidden="true">Step 1: drag the bottom corner up to the top corner. Folds snap to corners, midpoints and edges.</p>
+        <svg class="b-canvas" viewBox="-150 -150 300 300" tabindex="0" role="application" aria-roledescription="paper" aria-label="Paper" aria-describedby="b-keys"></svg>
+        <p class="sr-only" id="b-keys">Arrow keys move the cursor, Shift for small steps. Brackets jump between corners and midpoints. Enter picks up the nearest corner, then folds it to the cursor. Escape cancels.</p>
+        <p class="b-status" role="status" aria-live="polite"></p>
+      </div>
+
+      <section class="b-3d" aria-labelledby="b-3d-title">
+        <div class="b-3d-head">
+          <h2 class="eyebrow" id="b-3d-title">3D preview</h2>
+          <div class="b-orbit">
+            <button type="button" data-turn="-45" aria-label="Orbit left 45 degrees">
+              <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 8a6 6 0 1 1 0 4M4 3v5h5"/></svg>
+            </button>
+            <button type="button" data-turn="45" aria-label="Orbit right 45 degrees">
+              <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M16 8a6 6 0 1 0 0 4m0-9v5h-5"/></svg>
+            </button>
+          </div>
+        </div>
+        <svg class="b-model" viewBox="-160 -135 320 270" role="img" aria-label="The paper in 3D"></svg>
+      </section>
+
+      <section class="sheet b-cp" aria-labelledby="b-cp-title">
+        <h2 class="eyebrow" id="b-cp-title">Crease pattern</h2>
+        <div class="b-cp-body">
+          <svg class="b-pattern" viewBox="-108 -108 216 216" role="img" aria-label="Crease pattern"></svg>
+          <div>
+            <ul class="b-legend" aria-label="Crease key">
+              <li><svg width="20" height="8" aria-hidden="true"><path class="mountain" d="M0 4H20"/></svg>Mountain</li>
+              <li><svg width="20" height="8" aria-hidden="true"><path class="valley" d="M0 4H20"/></svg>Valley</li>
+              <li><svg width="20" height="8" aria-hidden="true"><path class="precrease" d="M0 4H20"/></svg>Unfolded</li>
+            </ul>
+            <p class="b-count"></p>
+          </div>
+        </div>
+      </section>
+
+      <section class="sheet b-steps" aria-labelledby="b-steps-title">
+        <h2 class="eyebrow" id="b-steps-title">Steps</h2>
+        <ol class="b-strip"></ol>
+        <div class="b-caption">
+          <p class="b-step"></p>
+          <p class="b-step-note"></p>
+          <p class="b-step-actions">
+            <button type="button" class="btn ghost" data-act="edit">Edit this step</button>
+            <button type="button" class="btn ghost b-cancel-edit" data-act="cancel-edit" hidden>Cancel edit</button>
+            <button type="button" class="btn ghost" data-act="last">Go to the last step</button>
+          </p>
+        </div>
+        <div class="b-share">
+          <button type="button" class="btn" data-act="copy">Copy link</button>
+          <button type="button" class="btn ghost" data-act="fold-file">Download .fold</button>
+        </div>
+      </section>
+    </div>
+  </div>
+</section>
+<script type="module" src="{{ '/assets/js/studio/builder.js' | relative_url }}"></script>

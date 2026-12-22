@@ -106,6 +106,14 @@ function selectFold() {
     : selected.nextElementSibling ? 'Intermediate base' : 'Model';
   tree.querySelector('h3').textContent = selected.textContent;
   tree.querySelector('.fold-caption').textContent = selected.dataset.caption;
+  // Bases the builder can fold with straight folds open it from that base.
+  const build = tree.querySelector('.fold-build');
+  build.hidden = !selected.dataset.build;
+  if (selected.dataset.build) {
+    const link = build.firstElementChild;
+    link.hash = 'start=' + selected.dataset.build;
+    link.firstChild.textContent = `Fold the ${selected.textContent.toLowerCase()} in the builder\u00a0`;
+  }
   viewport.setAttribute('aria-label', 'Folded paper ' + selected.textContent.toLowerCase());
   setExpanded();
   project(models[selected.value]);

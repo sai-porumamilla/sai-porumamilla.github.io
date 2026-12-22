@@ -5,6 +5,7 @@ kramdown:
   input: GFM
 exclude:
   - README.md
+  - tests
 
 email: sai.muku.poru@gmail.com
 photo:        # e.g. /assets/img/sai.jpg (add your photo to show it in the paper frame)

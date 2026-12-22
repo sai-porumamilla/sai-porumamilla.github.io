@@ -36,6 +36,8 @@
 .fold-columns { display: grid; grid-template-columns: 1fr 136px 128px; font-size: 11px; margin: 20px 0 12px; border-top: 1px solid var(--rule); padding-top: 14px; }
 .fold-notes h3 { color: var(--ink); margin-bottom: 0; font-size: 1.75rem; }
 .fold-caption { margin: 0; font-size: .9375rem; line-height: 1.4; min-height: 4.2em; }
+.fold-build { margin: .5rem 0 0; font-weight: 700; color: var(--ink); }
+.fold-build[hidden] { display: none; }
 
 /* The flexible segment after each parent meets the elbow before its children. */
 @media (min-width: 540px) {

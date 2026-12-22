@@ -1,4 +1,5 @@
-// Cmd/Ctrl+K palette, Copy email and the toast that confirms it.
+// Cmd/Ctrl+K palette, Copy email and the toast that confirms it. Pages reach the toast and
+// copy through window.site.
 (function () {
   // ----- Toast -----
   var toast = document.querySelector('.toast');
@@ -11,13 +12,15 @@
     toastTimer = setTimeout(function () { toast.hidden = true; }, 2200);
   }
 
-  // ----- Copy email -----
-  function copyEmail(email) {
-    var report = function (ok) { say(ok ? 'Copied ' + email : 'Couldn\'t copy. Email: ' + email); };
+  // ----- Copy, with a toast either way -----
+  function copy(text, done, failed) {
+    var report = function (ok) { say(ok ? done : failed); };
     if (navigator.clipboard && window.isSecureContext) {
-      navigator.clipboard.writeText(email).then(function () { report(true); }, function () { report(fallbackCopy(email)); });
-    } else { report(fallbackCopy(email)); }
+      navigator.clipboard.writeText(text).then(function () { report(true); }, function () { report(fallbackCopy(text)); });
+    } else { report(fallbackCopy(text)); }
   }
+  function copyEmail(email) { copy(email, 'Copied ' + email, 'Couldn\'t copy. Email: ' + email); }
+  window.site = { say: say, copy: copy }; // for page scripts, such as the Studio builder's Copy link
   function fallbackCopy(text) {
     var t = document.createElement('textarea');
     t.value = text; t.setAttribute('readonly', ''); t.style.position = 'fixed'; t.style.opacity = '0';
