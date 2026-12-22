@@ -120,6 +120,36 @@ try {
     await page.close();
   }
 
+  // ---- Edit has its own Cancel beside it, and brings the paper into view ----
+  for (const [width, height] of [[1440, 900], [390, 844]]) {
+    const mobile = width < 720, page = await open({ viewport: { width, height }, ...(mobile && { hasTouch: true, isMobile: true }) }, URL_ + '#start=cup');
+    await press(page, '.b-strip [data-at="3"]', mobile);
+    await press(page, '[data-act="edit"]', mobile);
+    await page.waitForTimeout(700); // smooth scroll
+    const s = await page.evaluate(() => { const c = document.querySelector('.b-canvas').getBoundingClientRect(), x = document.querySelector('.b-cancel-edit');
+      return { cancel: !!x.offsetParent && x.textContent, canvasInView: c.top < innerHeight && c.bottom > 0 }; });
+    check(`${width}: Edit this step shows Cancel edit beside it and scrolls the paper into view`, s.cancel === 'Cancel edit' && s.canvasInView, s);
+    await press(page, '.b-cancel-edit', mobile);
+    check(`${width}:   and Cancel edit ends the edit`, await page.evaluate(() => document.querySelector('.b-editing').hidden && !!document.querySelector('[data-act="edit"]').offsetParent));
+    await page.close();
+  }
+
+  // ---- Lists say where you are ----
+  {
+    const page = await open({}, URL_ + '#start=cup');
+    check('the loaded recipe is marked current', await page.$eval('[data-start="cup"]', b => b.getAttribute('aria-current')) === 'true');
+    await page.click('.b-strip [data-at="2"]');
+    check('  and the current branch says which step is shown', /at step 2 of 6/.test(await page.textContent('.b-branches [aria-current]')));
+    await drag(page, [-1, 0], [0, 1]);
+    await page.click('[data-start="blank"]');
+    await drag(page, [0, -1], [0, 1]);
+    await page.click('.b-strip [data-at="0"]');
+    await drag(page, [-1, 0], [1, 0]);
+    const metas = await page.$$eval('.b-branches button span', s => s.map(x => x.textContent));
+    check('a branch from the blank square says "from the start"', metas.some(m => /from the start/.test(m)) && !metas.some(m => /step 0/.test(m)), metas);
+    await page.close();
+  }
+
   // ---- Refused folds say why, inline, and add nothing ----
   {
     const page = await open({}, URL_ + '#start=cup');
@@ -275,6 +305,7 @@ try {
     check('390: every visible builder button is at least 44px tall', !small.length, small);
     const weights = await page.evaluate(() => [...document.querySelectorAll('.b-list button')].map(b => `${b.getAttribute('aria-current') ? '*' : ''}${getComputedStyle(b).fontWeight}`));
     check('  list buttons are regular weight, the current ones bold', weights.every(w => w === '500' || w === '*700') && weights.includes('*700'), weights);
+    check('  the step caption isn\'t repeated under the strip, which lists every caption', await page.$eval('.b-step-cap', e => getComputedStyle(e).display) === 'none');
     await page.close();
   }
 

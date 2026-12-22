@@ -169,5 +169,6 @@
   .b-seg button, .b-list button, .b-editing button, .b-step-actions .btn, .b-share .btn { min-height: 44px; }
   .b-n { color: var(--award-ink); font-size: 12px; }
   .b-hint { min-height: 4.5em; }
+  .b-step-cap { display: none; }
   .b-3d, .b-model { min-height: 300px; }
 }

@@ -23,8 +23,9 @@ const why = {
   'too many steps': `A model holds at most ${MAX_STEPS} steps.`,
 };
 
-// A start's step list as a fresh document. A blank start's branch is just "Branch 1".
-const fresh = key => newDoc(key === 'blank' ? 'Branch 1' : starts[key].name, starts[key].ops.map(o => (o.flip ? o : normalize(o))));
+// A start's step list as a fresh document, which remembers the start it came from. A blank
+// start's branch is just "Branch 1".
+const fresh = key => ({ ...newDoc(key === 'blank' ? 'Branch 1' : starts[key].name, starts[key].ops.map(o => (o.flip ? o : normalize(o)))), start: key });
 let doc = fresh('blank'), past = [], future = [];
 let kind = 'V', layers = 'all', editing = null; // editing: the 0-based step being refolded
 let full, st; // the whole branch, and the paper as shown
@@ -188,12 +189,17 @@ function renderSteps() {
   const k = doc.at, strip = $('.b-strip'), current = strip.querySelector('[aria-current]');
   // keep the current step in view by scrolling the strip only, never the page under the pointer
   if (current && strip.scrollWidth > strip.clientWidth) strip.scrollLeft = current.offsetLeft - (strip.clientWidth - current.offsetWidth) / 2;
-  $('.b-step').textContent = editing !== null ? `Editing step ${editing + 1} of ${n}`
-    : k ? `Step ${k} of ${n} · ${caption(full.steps[k - 1])}` : n ? `Start · the blank square, ${n} steps to go` : 'Step 1 · drag a corner to begin';
+  // phones list every caption in the strip, so there the caption after "Step k of n" hides
+  const [head, cap] = editing !== null ? [`Editing step ${editing + 1} of ${n}`, '']
+    : k ? [`Step ${k} of ${n}`, ` · ${caption(full.steps[k - 1])}`] : n ? ['Start', ` · the blank square, ${n} steps to go`] : ['Step 1 · drag a corner to begin', ''];
+  const capEl = document.createElement('span');
+  capEl.className = 'b-step-cap'; capEl.textContent = cap;
+  $('.b-step').replaceChildren(head, capEl);
   $('.b-step-note').textContent = editing !== null ? 'Fold again to replace this step. Later steps replay on top while they still fit; any that don’t stay on this branch.'
     : k < n ? `Folding now starts a new branch from here. Steps ${k + 1}–${n} stay on ${branch().name}.`
       : n ? '' : 'Try the bottom corner up to the top corner.';
   $('[data-act="edit"]').hidden = editing !== null || k === 0;
+  $('.b-cancel-edit').hidden = editing === null;
   $('[data-act="last"]').hidden = editing !== null || k === n;
 }
 function renderBranches() {
@@ -203,13 +209,17 @@ function renderBranches() {
     btn.type = 'button';
     btn.dataset.branch = j;
     if (j === doc.cur) btn.setAttribute('aria-current', 'true');
-    const { parent, at } = lin[j];
-    meta.textContent = `${b.ops.length} step${b.ops.length === 1 ? '' : 's'}${parent >= 0 ? ` · from step ${at} of ${doc.branches[parent].name}` : ''}`;
+    const { parent, at } = lin[j], n = b.ops.length;
+    meta.textContent = [j === doc.cur && doc.at < n ? `at step ${doc.at} of ${n}` : `${n} step${n === 1 ? '' : 's'}`,
+      parent >= 0 && (at ? `from step ${at} of ${doc.branches[parent].name}` : 'from the start')].filter(Boolean).join(' · ');
     btn.append(b.name, meta);
     const li = document.createElement('li');
     li.append(btn);
     return li;
   }));
+  for (const x of root.querySelectorAll('[data-start]')) {
+    if (x.dataset.start === doc.start) x.setAttribute('aria-current', 'true'); else x.removeAttribute('aria-current');
+  }
 }
 
 function render() {
@@ -369,7 +379,10 @@ const actions = {
   flip: () => commit({ flip: true, text: 'Turn the model over' }),
   undo: () => { if (!past.length) return; future.push(doc); doc = past.pop(); editing = null; save(); render(); say('Undone.'); },
   redo: () => { if (!future.length) return; past.push(doc); doc = future.pop(); editing = null; save(); render(); say('Redone.'); },
-  edit: () => { editing = doc.at - 1; drag = null; render(); say(`Editing step ${editing + 1}. Fold again to replace it.`); },
+  edit: () => {
+    editing = doc.at - 1; drag = null; render(); say(`Editing step ${editing + 1}. Fold again to replace it.`);
+    canvas.scrollIntoView({ block: 'center', behavior: reduced.matches ? 'auto' : 'smooth' }); // the paper and the edit bar's Cancel
+  },
   'cancel-edit': () => { editing = null; render(); say(''); },
   last: () => { doc = { ...doc, at: branch().ops.length }; render(); },
   copy: () => {

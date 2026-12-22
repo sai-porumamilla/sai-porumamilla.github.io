@@ -124,7 +124,7 @@ function label(ops) {
 // undo is a stack of docs.
 export const newDoc = (name, ops = []) => ({ branches: [{ name, ops }], cur: 0, at: ops.length });
 const setBranch = (doc, b) => ({ ...doc, branches: doc.branches.map((x, j) => (j === doc.cur ? b : x)), at: b.ops.length });
-const addBranch = (doc, b) => ({ branches: [...doc.branches, b], cur: doc.branches.length, at: b.ops.length });
+const addBranch = (doc, b) => ({ ...doc, branches: [...doc.branches, b], cur: doc.branches.length, at: b.ops.length });
 const shared = (a, b) => { let n = 0; while (n < a.length && n < b.length && opKey(a[n]) === opKey(b[n])) n++; return n; };
 
 // A fold at the end of the branch extends it; a fold at an earlier step forks a new branch
