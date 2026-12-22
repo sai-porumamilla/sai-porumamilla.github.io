@@ -78,7 +78,7 @@
 .b-canvas { display: block; width: 100%; aspect-ratio: 1; max-height: min(72vh, 620px); margin-inline: auto; touch-action: none; cursor: crosshair;
   border-radius: 12px; background: radial-gradient(circle, #c3d3c9 1px, transparent 1.5px) 0 0 / 24px 24px; }
 .b-canvas:focus-visible { outline: 3px solid var(--ink); outline-offset: 2px; }
-.b-canvas:focus:not(:focus-visible) { outline: none; }
+.b-canvas:focus:not(:focus-visible), .b-canvas.pointer:focus-visible { outline: none; }
 .builder svg polygon { stroke: var(--ink); stroke-width: 1.5; stroke-linejoin: round; vector-effect: non-scaling-stroke; }
 .front { fill: var(--vermilion); }
 .back { fill: #f4ecd6; }

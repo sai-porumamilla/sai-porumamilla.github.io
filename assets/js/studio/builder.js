@@ -298,6 +298,8 @@ function pickUp(at, e) {
 
 canvas.addEventListener('pointerdown', e => {
   if (e.button !== 0) return;
+  cursor = null; // the keyboard cursor and focus ring are for keyboard use only
+  canvas.classList.add('pointer');
   if (drag?.mode === 'click') return; // the second click drops on pointerup
   if (!pickUp(toPaper(e), e)) return;
   Object.assign(drag, { mode: 'drag', from: [e.clientX, e.clientY] });
@@ -318,7 +320,10 @@ canvas.addEventListener('pointerup', e => {
   drop();
 });
 canvas.addEventListener('pointercancel', cancel);
+const keys = new Set(['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', '[', ']', 'Enter', ' ', 'Escape']);
 canvas.addEventListener('keydown', e => {
+  if (!keys.has(e.key) || (e.key === 'Escape' && !drag)) return; // Shift alone, mid-drag, changes nothing
+  canvas.classList.remove('pointer');
   const moves = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, 1], ArrowDown: [0, -1] }, step = e.shiftKey ? 0.01 : 0.04;
   cursor ||= drag?.to || landmarks(st).at(-1); // starts on the lowest corner
   if (moves[e.key]) {
@@ -332,11 +337,11 @@ canvas.addEventListener('keydown', e => {
     e.preventDefault();
     if (drag) { drag.to = cursor; preview(null, true); drop(); return; }
     if (pickUp(cursor, null)) say('Picked up. Move the cursor to where it should land, then press Enter.');
-  } else if (e.key === 'Escape' && drag) {
+  } else { // Escape, with something picked up
     say('Cancelled.');
     cancel();
     return;
-  } else return;
+  }
   e.preventDefault();
   if (drag) {
     drag.to = cursor;
@@ -346,7 +351,7 @@ canvas.addEventListener('keydown', e => {
 });
 canvas.addEventListener('focus', renderPaper);
 addEventListener('resize', () => { if (!drag) renderPaper(); });
-canvas.addEventListener('blur', renderPaper);
+canvas.addEventListener('blur', () => { canvas.classList.remove('pointer'); renderPaper(); });
 
 // ---------- Buttons ----------
 const actions = {

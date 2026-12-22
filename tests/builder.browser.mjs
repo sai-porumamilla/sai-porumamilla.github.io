@@ -188,6 +188,23 @@ try {
     await page.close();
   }
 
+  // ---- Holding Shift mid-drag folds freely and adds no keyboard cursor or focus ring ----
+  {
+    const page = await open();
+    await page.$eval('.b-canvas', c => c.scrollIntoView({ block: 'center', behavior: 'instant' }));
+    const [x0, y0] = await screen(page, [0, -1]), [x1, y1] = await screen(page, [0.1, 0.6]);
+    await page.mouse.move(x0, y0); await page.mouse.down();
+    await page.mouse.move((x0 + x1) / 2, (y0 + y1) / 2);
+    await page.keyboard.down('Shift');
+    await page.mouse.move(x1, y1);
+    const mid = await page.evaluate(() => ({ cursor: !!document.querySelector('.b-canvas .b-cursor'),
+      ring: getComputedStyle(document.querySelector('.b-canvas')).outlineStyle, hint: document.querySelector('.b-hint').textContent }));
+    check('Shift mid-drag adds no keyboard cursor and no focus ring', !mid.cursor && mid.ring === 'none', mid);
+    check('  and folds freely', /^Free fold/.test(mid.hint), mid.hint);
+    await page.keyboard.up('Shift'); await page.mouse.up();
+    await page.close();
+  }
+
   // ---- Reduced motion stops the fold animation ----
   for (const motion of ['no-preference', 'reduce']) {
     const page = await open({ reducedMotion: motion });
