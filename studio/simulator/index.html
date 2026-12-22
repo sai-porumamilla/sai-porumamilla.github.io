@@ -11,9 +11,8 @@ css: simulator
       <h1 id="sim-title">Fold simulator</h1>
       <p class="lede">Pick a pattern and slide to fold. Drag the paper to turn it, or switch to Strain to see where it stretches.</p>
     </header>
-    <noscript><p class="sheet">Turn on JavaScript to fold the paper in 3D and explore the strain charts.</p></noscript>
     <span id="sim-announcement" class="sr-only" role="status"></span>
-    <p id="sim-status" role="status"></p>
+    <p id="sim-status" role="status">Turn on JavaScript and use a browser with module workers and WebGL2 to fold the paper in 3D.</p>
     <div class="workbench" hidden>
       <div class="sheet sim-patterns">
         <h2 class="eyebrow">Patterns</h2>
@@ -45,7 +44,7 @@ css: simulator
         <button type="button" class="btn" id="play" aria-label="Play fold">
           <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5 3L17 10L5 17Z"/></svg>
         </button>
-        <label for="fold"><span>0%</span> Fold</label>
+        <label for="fold"><span aria-hidden="true">0%</span> Fold</label>
         <input id="fold" type="range" min="0" max="100" value="0">
         <button type="button" class="btn ghost" id="reset">Reset</button>
       </div>

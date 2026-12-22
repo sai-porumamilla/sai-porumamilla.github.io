@@ -69,6 +69,7 @@ function workbench() {
   function setFold(value, send = true) {
     slider.value = value;
     $('.sim-controls label span').textContent = slider.value + '%';
+    slider.setAttribute('aria-valuetext', slider.value + '%');
     if (send) worker.postMessage({ type: 'target', value: slider.valueAsNumber / 100 });
   }
   function stop() {
@@ -143,7 +144,8 @@ function workbench() {
   function load() {
     const query = new URLSearchParams(location.hash.slice(1));
     if (id && location.hash && !query.has('s') && !query.has('p')) return;
-    const pattern = query.has('s') ? null : Object.hasOwn(names, query.get('p')) ? query.get('p') : 'waterbomb';
+    const requested = query.get('p');
+    const pattern = query.has('s') ? null : Object.hasOwn(names, requested) ? requested : 'waterbomb';
     stop();
     id++;
     frame = null;
@@ -182,7 +184,6 @@ function workbench() {
       canvas.setAttribute('aria-label', name + ' in 3D');
       root.classList.remove('sim-failed');
       root.hidden = false;
-
       $('#sim-announcement').textContent = name + ' loaded.';
     } else if (data.type === 'frame') {
       frame = data;
