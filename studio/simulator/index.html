@@ -1,0 +1,81 @@
+---
+layout: default
+title: Fold simulator
+description: Fold a crease pattern in 3D, turn the paper and compare strain in the Waterbomb base, Miura-ori and Hypar.
+css: simulator
+---
+<section class="band paper simulator" aria-labelledby="sim-title">
+  <div class="wrap">
+    <header class="sim-head">
+      <p class="eyebrow"><a href="{{ '/studio/' | relative_url }}">Studio</a>  /  Simulator  /  01 Workbench</p>
+      <h1 id="sim-title">Fold simulator</h1>
+      <p class="lede">Pick a pattern and slide to fold. Drag the paper to turn it, or switch to Strain to see where it stretches.</p>
+    </header>
+    <noscript><p class="sheet">Turn on JavaScript to fold the paper in 3D and explore the strain charts.</p></noscript>
+    <span id="sim-announcement" class="sr-only" role="status"></span>
+    <p id="sim-status" role="status"></p>
+    <div class="workbench" hidden>
+      <div class="sheet sim-patterns">
+        <h2 class="eyebrow">Patterns</h2>
+        <div role="group" aria-label="Patterns">
+          <button type="button" value="waterbomb">Waterbomb<span> base</span><small>Single vertex</small></button>
+          <button type="button" value="miura">Miura-ori<small>Folding grid</small></button>
+          <button type="button" value="hypar">Hypar<small>Saddle shape</small></button>
+        </div>
+        <a class="sim-back" href="{{ '/studio/builder/' | relative_url }}" hidden>Back to the builder</a>
+      </div>
+
+      <div class="sim-stage">
+        <div class="sim-tools">
+          <span id="turn-help">Drag to orbit<span> or use the arrow keys</span></span>
+          <button type="button" data-turn="-45" aria-label="Orbit left 45 degrees">
+            <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 8a6 6 0 1 1 0 4M4 3v5h5"/></svg>
+          </button>
+          <button type="button" data-turn="45" aria-label="Orbit right 45 degrees">
+            <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M16 8a6 6 0 1 0 0 4m0-9v5h-5"/></svg>
+          </button>
+        </div>
+        <canvas tabindex="0" role="img" aria-label="Paper in 3D" aria-describedby="turn-help"></canvas>
+        <div class="sim-caption">
+          <h2></h2>
+          <span class="heat" hidden><span>0%</span>Strain<span>2%+</span></span>
+        </div>
+      </div>
+      <div class="sheet sim-controls">
+        <button type="button" class="btn" id="play" aria-label="Play fold">
+          <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5 3L17 10L5 17Z"/></svg>
+        </button>
+        <label for="fold"><span>0%</span> Fold</label>
+        <input id="fold" type="range" min="0" max="100" value="0">
+        <button type="button" class="btn ghost" id="reset">Reset</button>
+      </div>
+      <section class="sheet sim-settings" aria-labelledby="view-title">
+        <h2 class="eyebrow" id="view-title">View</h2>
+        <div role="group" aria-labelledby="view-title">
+          <button type="button" value="paper" aria-pressed="true">Paper</button>
+          <button type="button" value="strain" aria-pressed="false">Strain</button>
+          <button type="button" value="mv" aria-pressed="false" aria-label="Mountain and valley">M / V</button>
+        </div>
+        <dl>
+          <div><dt>Average fold angle</dt><dd id="angle"></dd></div>
+          <div><dt>Worst strain</dt><dd id="strain"></dd></div>
+          <div><dt>Creases</dt><dd id="creases"></dd></div>
+          <div><dt>Triangles</dt><dd id="triangles"></dd></div>
+        </dl>
+        <h3 class="eyebrow">Reading the model</h3>
+        <p>The slider sets a target. At 50%, each crease aims for a right angle. The average shows how far the creases actually fold.</p>
+        <p>Strain shows the largest change in edge length on each triangle. Warmer colors mean more strain.</p>
+        <p>M / V marks mountain and valley folds with the same lines as the flat pattern.</p>
+      </section>
+      <section class="sheet sim-map" aria-labelledby="map-title">
+        <h2 class="eyebrow" id="map-title">Crease pattern</h2>
+        <svg role="img" aria-label="Flat crease pattern"></svg>
+        <div class="sim-key">
+          <span><svg width="30" height="8" aria-hidden="true"><path class="M" d="M0 4H30"/></svg>Mountain</span>
+          <span><svg width="30" height="8" aria-hidden="true"><path class="V" d="M0 4H30"/></svg>Valley</span>
+        </div>
+      </section>
+    </div>
+  </div>
+</section>
+<script type="module" src="{{ '/assets/js/studio/simulator.js' | relative_url }}"></script>
