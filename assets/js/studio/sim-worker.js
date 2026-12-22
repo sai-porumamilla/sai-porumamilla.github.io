@@ -4,7 +4,7 @@
 import { createSim, fromOps, patterns } from './solver.js';
 
 const FRAME_MS = 33;
-let sim = null, id = null, timer = 0, paused = false, last = 0;
+let sim = null, id = null, timer = 0, paused = false, last = 0, due = 0;
 
 function frame() {
   postMessage({ type: 'frame', id, positions: sim.positions.slice(), strain: sim.faceStrain(), stats: sim.stats() });
@@ -15,11 +15,12 @@ function tick() {
   last = now;
   const moving = sim.advance(ms);
   frame();
-  if (moving) timer = setTimeout(tick, Math.max(0, FRAME_MS - (performance.now() - now)));
+  due = Math.max(due + FRAME_MS, performance.now()); // on a fixed beat, unless it fell behind
+  if (moving) timer = setTimeout(tick, due - performance.now());
 }
 function run() {
   if (!sim || paused || timer) return;
-  last = performance.now() - FRAME_MS;
+  last = due = performance.now() - FRAME_MS;
   timer = setTimeout(tick, 0);
 }
 function stop() { clearTimeout(timer); timer = 0; }
