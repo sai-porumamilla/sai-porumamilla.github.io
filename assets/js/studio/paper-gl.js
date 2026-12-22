@@ -79,7 +79,7 @@ function project(positions, yaw, pitch, width, height) {
   return points.map(p => p.map((v, i) => (v - center[i]) * scale));
 }
 
-function faceColor([a, b, c], mode, strain) {
+function faceColor([a, b, c], mode, strain, whiteUp) {
   const u = b.map((v, i) => v - a[i]), v = c.map((n, i) => n - a[i]);
   const x = u[1] * v[2] - u[2] * v[1], y = u[2] * v[0] - u[0] * v[2], z = u[0] * v[1] - u[1] * v[0];
   const light = Math.abs(-.55 * x + .62 * y - .56 * z) / (Math.hypot(x, y, z) || 1);
@@ -91,7 +91,7 @@ function faceColor([a, b, c], mode, strain) {
     return stops[i].map((n, j) => (n + (stops[i + 1][j] - n) * (t - i)) * (.91 + .09 * light));
   }
   if (mode === 'mv') return cream.map(n => n * (.86 + .14 * light));
-  return (z >= 0 ? [255, 99, 60] : cream).map(n => n * (.63 + .4 * light));
+  return ((z >= 0) !== whiteUp ? [255, 99, 60] : cream).map(n => n * (.63 + .4 * light));
 }
 
 export function createPaper(canvas, redraw) {
@@ -102,7 +102,7 @@ export function createPaper(canvas, redraw) {
   canvas.addEventListener('webglcontextrestored', () => { setup(gl); redraw(); });
   new ResizeObserver(redraw).observe(canvas);
 
-  return function draw({ f, edges }, { positions, strain }, mode, yaw, pitch) {
+  return function draw({ f, edges, whiteUp = false }, { positions, strain }, mode, yaw, pitch) {
     const w = canvas.clientWidth, h = canvas.clientHeight;
     if (!w || !h || gl.isContextLost()) return;
     const width = Math.round(w * devicePixelRatio), height = Math.round(h * devicePixelRatio);
@@ -119,7 +119,7 @@ export function createPaper(canvas, redraw) {
     }
     f.forEach((face, i) => {
       const triangle = face.map(j => points[j]);
-      const color = faceColor(triangle, mode, strain[i]);
+      const color = faceColor(triangle, mode, strain[i], whiteUp);
       for (const p of triangle) add(p, color);
     });
 

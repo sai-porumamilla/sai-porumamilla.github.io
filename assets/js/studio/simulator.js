@@ -177,7 +177,8 @@ function workbench() {
     if (data.id !== id) return;
     if (data.type === 'error') return failed(data.message);
     if (data.type === 'loaded') {
-      mesh = { ...data, edges: paperEdges(data) };
+      // Builder sheets start white side up, the patterns colored side up.
+      mesh = { ...data, edges: paperEdges(data), whiteUp: data.start === 1 };
       diagram(mesh, name);
       setFold(data.start * 100, false);
       $('.sim-caption h2').textContent = name;

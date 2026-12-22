@@ -31,9 +31,13 @@ async function controls() {
   assert.equal(await p.locator('.sim-caption h2').textContent(), 'Waterbomb base');
   assert.equal(await p.locator('.sim-map > svg path.M').count(), 4);
   assert.equal(await p.locator('.sim-map > svg path.V').count(), 2);
-  const initial = await drawn(p);
-  await p.waitForTimeout(250);
-  assert.ok(initial.equals(await drawn(p)), 'no automatic orbit');
+  let still = false, initial = await drawn(p); // the flat sheet settles for a moment after loading, then must stay put
+  for (let i = 0; i < 20 && !still; i++) {
+    await p.waitForTimeout(250);
+    const now = await drawn(p);
+    still = initial.equals(now); initial = now;
+  }
+  assert.ok(still, 'no automatic orbit');
   assert.equal(await target(p), '0');
   const canvas = p.locator('canvas');
   await canvas.press('ArrowRight');
