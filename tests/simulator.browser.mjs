@@ -139,6 +139,11 @@ async function touch() {
   assert.ok(!before.equals(await drawn(p)), 'horizontal touch drag turns the paper');
   await swipe(0, -130);
   await p.waitForFunction(() => scrollY > 20);
+  const chart = p.locator('#strain-plot > svg');
+  await chart.scrollIntoViewIfNeeded();
+  const tapAt = await chart.boundingBox();
+  await p.touchscreen.tap(tapAt.x + 44, tapAt.y + 100);
+  assert.match(await p.locator('#strain-plot .reading').textContent(), /^Fold 0%/, 'a tap moves the chart reading');
   await p.close();
 }
 
@@ -185,7 +190,7 @@ async function charts() {
   const p = await open();
   const data = await (await p.request.get(base + '/assets/js/studio/strain-data.json')).json();
   await p.waitForSelector('.plots polyline');
-  assert.equal(await p.locator('.plots svg').count(), 2);
+  assert.equal(await p.locator('.plots section > svg').count(), 2);
   for (const chart of await p.locator('.plots section').all()) {
     assert.equal(await chart.locator('polyline').count(), 3);
     const contrast = await chart.evaluate(box => {
@@ -198,10 +203,12 @@ async function charts() {
       return [...box.querySelectorAll('polyline')].map(line => (paper + .05) / (luminance(getComputedStyle(line).stroke) + .05));
     });
     assert.ok(contrast.every(value => value >= 3), 'line contrast');
-    for (const name of ['Waterbomb', 'Miura-ori', 'Hypar']) assert.ok(await chart.locator('svg').getByText(name).isVisible());
+    for (const name of ['Waterbomb', 'Miura-ori', 'Hypar']) assert.ok(await chart.locator(':scope > svg').getByText(name).isVisible());
+    assert.equal(new Set(await chart.locator('polyline').evaluateAll(lines => lines.map(l => l.getAttribute('stroke-dasharray')))).size, 3, 'distinct dashes');
+    assert.equal(await chart.locator('.reading svg').count(), 3, 'readout repeats each line');
     await chart.locator('input').press('End');
     assert.match(await chart.locator('.reading').textContent(), /Fold 100%/);
-    await chart.locator('svg').hover({ position: { x: 42, y: 100 } });
+    await chart.locator(':scope > svg').hover({ position: { x: 42, y: 100 } });
     assert.match(await chart.locator('.reading').textContent(), /Fold 0%/);
   }
   assert.match(await p.locator('.lab-notes').innerText(), /pass through itself/);

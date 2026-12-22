@@ -123,6 +123,8 @@
 .plots p { font-size: .9375rem; line-height: 1.45; color: var(--muted); }
 .plots svg { width: 100%; height: 256px; margin-top: auto; font: 500 12px var(--sans); }
 .plots input { accent-color: var(--ink); height: 44px; margin: 0 0 0 34px; width: calc(100% - 110px); cursor: pointer; }
+.lab-note { margin: 12px 0 0; font-size: .9375rem; color: var(--muted); }
+.plots .reading svg { width: 28px; height: 10px; margin: 0 6px 0 0; }
 .plots .reading { display: flex; flex-wrap: wrap; gap: 4px 16px; margin: 4px 0 0; font-size: .875rem; font-weight: 700; font-variant-numeric: tabular-nums; }
 .lab-data summary { padding-block: 12px; font-weight: 700; cursor: pointer; }
 .lab-data table { border-collapse: collapse; width: 100%; font-size: .9375rem; font-variant-numeric: tabular-nums; }

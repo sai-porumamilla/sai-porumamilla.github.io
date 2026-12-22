@@ -232,6 +232,20 @@ function workbench(sweeps) {
 
 const series = Object.keys(names);
 const colors = { waterbomb: '#b4321a', miura: '#006d78', hypar: '#6944ab' };
+const dashes = { waterbomb: '', miura: '8 4', hypar: '2 3' };
+
+// Circles, squares and triangles tell the lines apart without color.
+function marker(key, x, y) {
+  const fill = colors[key];
+  if (key === 'waterbomb') return svg('circle', { cx: x, cy: y, r: 3, fill });
+  if (key === 'miura') return svg('rect', { x: x - 2.75, y: y - 2.75, width: 5.5, height: 5.5, fill });
+  return svg('path', { d: `M${x} ${y - 3.8}L${x + 3.6} ${y + 2.4}H${x - 3.6}Z`, fill });
+}
+function swatch(key) {
+  const icon = svg('svg', { width: 28, height: 10, viewBox: '0 0 28 10', 'aria-hidden': 'true' });
+  icon.append(svg('line', { x1: 0, x2: 28, y1: 5, y2: 5, stroke: colors[key], 'stroke-width': 2.5, 'stroke-dasharray': dashes[key] }), marker(key, 14, 5));
+  return icon;
+}
 
 function chart(container, data, field, format, max, unit) {
   const plot = svg('svg', { 'aria-hidden': 'true' });
@@ -257,14 +271,15 @@ function chart(container, data, field, format, max, unit) {
     const values = series.map(key => names[key] + ' ' + format(data[key].sweep[i][field]));
     readout.replaceChildren('Fold ' + fold + '%', ...values.map((text, j) => {
       const span = document.createElement('span');
-      span.textContent = text;
+      span.append(swatch(series[j]), text);
       span.style.color = colors[series[j]];
       return span;
     }));
     range.setAttribute('aria-valuetext', ['Fold ' + fold + '%', ...values].join(', '));
   }
   range.oninput = read;
-  plot.onpointermove = event => {
+  // pointerdown lets a tap move the reading. Nothing cancels the touch, so the page still scrolls.
+  plot.onpointerdown = plot.onpointermove = event => {
     const x = event.clientX - plot.getBoundingClientRect().left;
     range.value = Math.round((x - left) / (right - left) * (steps.length - 1));
     read();
@@ -293,8 +308,8 @@ function chart(container, data, field, format, max, unit) {
     const ends = [];
     for (const key of series) {
       const points = data[key].sweep.map(row => [x(row.fold), y(row[field])]);
-      plot.append(svg('polyline', { points: points.join(' '), fill: 'none', stroke: colors[key], 'stroke-width': 2.5 }));
-      for (const [cx, cy] of points) plot.append(svg('circle', { cx, cy, r: 2.5, fill: colors[key] }));
+      plot.append(svg('polyline', { points: points.join(' '), fill: 'none', stroke: colors[key], 'stroke-width': 2.5, 'stroke-dasharray': dashes[key] }));
+      points.forEach(([cx, cy], i) => { if (i % 2 === 0) plot.append(marker(key, cx, cy)); });
       ends.push({ key, y: points.at(-1)[1] });
     }
     // Separate labels where two patterns finish at nearly the same angle or strain.
