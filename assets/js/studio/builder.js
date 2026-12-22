@@ -1,6 +1,6 @@
 // The builder page: draws the paper, turns drags, clicks and keys into folds, and keeps the
 // step strip, branches, previews and share link in step with one document (builder-model.js).
-import { pose, creasePattern, FoldError } from './flatfold.js';
+import { pose, creasePattern, FoldError, MAX_STEPS } from './flatfold.js';
 import {
   square, starts, build, encode, decode, normalize, newDoc, addStep, editStep, lineage,
   tryFold, snapGrab, snapFold, landmarks, caption, toFold,
@@ -18,6 +18,9 @@ const why = {
   'fold line misses the paper': 'That fold line misses the paper.',
   'fold line has no direction': 'Drag a little farther to make a fold.',
   'step no longer fits': 'That edit changes the step itself too much to replay.',
+  'nothing to pick up there': 'Top layer folds the flap you pick up. Start the drag on a flap on the side that moves.',
+  'too many layers to fold': 'That fold makes more layers than the builder can keep track of. Try Top layer, or fold fewer layers at once.',
+  'too many steps': `A model holds at most ${MAX_STEPS} steps.`,
 };
 
 // A start's step list as a fresh document. A blank start's branch is just "Branch 1".

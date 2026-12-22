@@ -1,8 +1,8 @@
 // Checks for the fold engine and the builder model. Run: node tests/flatfold.test.mjs
 // 1-10 are the regression checks from the engine's adversarial review; 11 on cover the builder.
 import assert from 'node:assert/strict';
-import { paper, fold, flip, pose, ops, replay, replayFit, creasePattern, FoldError } from '../assets/js/studio/flatfold.js';
-import { square as diamond, starts, build, encode, decode, normalize, newDoc, addStep, editStep, lineage, snapFold, snapGrab, caption, toFold, tryFold } from '../assets/js/studio/builder-model.js';
+import { paper, fold, flip, pose, ops, replay, replayFit, creasePattern, FoldError, MAX_STEPS } from '../assets/js/studio/flatfold.js';
+import { square as diamond, starts, build, encode, decode, normalize, newDoc, addStep, editStep, lineage, snapFold, snapGrab, landmarks, caption, toFold, tryFold } from '../assets/js/studio/builder-model.js';
 
 const cup = () => build(starts.cup.ops);
 function forkDiamond() { // after step 1, take a different path
@@ -27,8 +27,8 @@ const creaseKey = st => JSON.stringify(creasePattern(st).map(c => [c.t, ...c.a, 
 
 // Kawasaki + Maekawa at every interior vertex of the planar crease graph
 function flatFoldable(st) {
-  const segs = creasePattern(st).filter(c => c.t !== 'U'), byV = new Map();
-  const k = p => p.map(x => x.toFixed(5)).join(',');
+  const segs = creasePattern(st).filter(c => c.t !== 'U'), byV = new Map(), at = [];
+  const k = p => { const v = at.find(q => Math.hypot(q[0] - p[0], q[1] - p[1]) < 1e-6) || (at.push(p), p); return v.map(x => x.toFixed(5)).join(','); };
   for (const c of segs) for (const [a, b] of [[c.a, c.b], [c.b, c.a]]) {
     if (Math.abs(a[0]) + Math.abs(a[1]) > 1 - 1e-6) continue; // on the diamond's boundary
     (byV.get(k(a)) || byV.set(k(a), []).get(k(a))).push({ ang: Math.atan2(b[1] - a[1], b[0] - a[0]), t: c.t });
@@ -54,14 +54,14 @@ assert.deepEqual(cup().steps.map(s => s.sig.moving), [1, 2, 2, 1, 0, 1]);
 // 2. "Top layer" moves the flap with what is hinged to it, never tears (GPT #1, Gemini #3b)
 { const st = paper(diamond, { up: false });
   fold(st, { p: [0, 0], d: [1, 0], side: -1 });
-  fold(st, { p: [0, 0], d: [0, 1], side: -1, layers: 'top' });
+  fold(st, { p: [0, 0], d: [0, 1], side: -1, layers: 'top', grab: [1, 0] });
   assert.equal(st.steps[1].sig.moving, 2); flatFoldable(st); }
 // cup step 4 picks the front flap, not the topmost corner flap (Gemini #3a)
 { const st = cup(); assert.equal(st.steps[3].sig.moving, 1); assert.equal(st.steps[3].sig.creases, 1); }
 
 // 3. nothing passes through other layers (Muse F3, Gemini #3c)
 { const st = cup(); const s = paper(diamond, { up: false }); for (const o of ops(st).slice(0, 3)) fold(s, o);
-  throwsFold(() => fold(s, { p: [0, H], d: [1, 0], side: 1, kind: 'M', layers: 'top' }), 'in the way'); }
+  throwsFold(() => fold(s, { p: [0, H], d: [1, 0], side: 1, kind: 'M', layers: 'top', grab: [0, 1] }), 'in the way'); }
 
 // 4. folds where nothing stays put are refused, so no contradictory creases (GPT #3, Muse F2)
 { const st = paper(diamond, { up: false }); fold(st, { p: [0, 0], d: [1, 0], side: -1 });
@@ -69,7 +69,7 @@ assert.deepEqual(cup().steps.map(s => s.sig.moving), [1, 2, 2, 1, 0, 1]);
   throwsFold(() => fold(st, { p: [0, 0], d: [1, 0], side: 1 }), 'nothing stays put'); }
 // folding the top flap back along its crease unfolds it to 'U', one segment, no duplicates
 { const st = paper(diamond, { up: false }); fold(st, { p: [0, 0], d: [1, 0], side: -1 });
-  fold(st, { p: [0, 0], d: [1, 0], side: 1, layers: 'top' });
+  fold(st, { p: [0, 0], d: [1, 0], side: 1, layers: 'top', grab: [0, 1] });
   assert.deepEqual(st.creases.map(c => c.t), ['U']); assert.equal(st.polys.length, 2); }
 
 // 5. degenerate drags are refused, never recorded (GPT #6, Muse F4, Gemini #3d)
@@ -143,11 +143,11 @@ for (const list of [starts.cup.ops, starts.kite.ops, starts.blintz.ops, ops(fork
 assert.equal(build(fifteen).steps.length, 15);
 const link = encode(fifteen);
 assert.ok(link.length <= 240, `15-step link is ${link.length} characters`);
-assert.equal(decode(encode(starts.cup.ops))[1].text, starts.cup.ops[1].text); // recipe captions survive a link
+assert.equal(caption(build(decode(encode(starts.cup.ops))).steps[1]), starts.cup.ops[1].text); // recipe captions survive a link
 assert.deepEqual(decode('AQ'), [{ flip: true, text: 'Turn the model over' }]);
 for (const bad of ['!!', 'A', 'AA', '_'.repeat(5000), 'EA', 'Ag']) assert.throws(() => decode(bad));
 assert.deepEqual(decode(''), []);
-{ const o = normalize({ p: [0.3, 0.1], d: r(31), side: -1, kind: 'M', layers: 'top' });
+{ const o = normalize({ p: [0.3, 0.1], d: r(31), side: -1, kind: 'M', layers: 'top', grab: [0.4, 0.3] });
   assert.equal(encode([o]), encode([normalize(o)])); } // normal form is a fixed point
 
 // 13. branches: folding at an earlier step forks and keeps the old branch; editing replays or forks
@@ -208,8 +208,8 @@ const handFold = (steps, tol = 0.06) => {
 }
 
 // 15. captions come from the fold when a step has no text
-{ const st = build([{ p: [0, 0], d: [1, 0], side: -1 }, { p: [0.5, 0.5], d: [1, 1], side: -1, kind: 'M', layers: 'top' }, { flip: true }]);
-  assert.equal(caption(st.steps[0]), 'Valley-fold the bottom corner to the top corner');
+{ const st = build([{ p: [0, 0], d: [1, 0], side: -1 }, { p: [0.5, 0.5], d: [1, 1], side: -1, kind: 'M', layers: 'top', grab: [1, 0] }, { flip: true }]);
+  assert.equal(caption(st.steps[0]), starts.cup.ops[0].text); // the cup starts the same way
   assert.equal(caption(st.steps[1]), 'Mountain-fold the bottom right corner to the top corner (top layer only)');
   assert.equal(caption(st.steps[2]), 'Turn the model over');
   assert.equal(caption(cup().steps[1]), starts.cup.ops[1].text); }
@@ -225,5 +225,83 @@ const handFold = (steps, tol = 0.06) => {
   const ends = new Set(f.edges_vertices.flatMap((e, i) => (f.edges_assignment[i] === 'B' ? e : [])));
   assert.equal(count('B'), ends.size); // the border is one closed loop
   assert.ok(count('B') > 4); }
+
+
+// ---------- Second review round ----------
+// 17. a crease that is unfolded and folded again takes the new fold's assignment (GPT r2 #1)
+{ const [a, b] = starts.kite.ops.map(normalize), s = build([a, b, a]);
+  assert.deepEqual(s.creases.map(c => c.t), ['V']);
+  assert.deepEqual(toFold(s, 't').edges_assignment.filter(x => x !== 'B'), ['V']);
+  const m = build([a, b, normalize({ ...a, kind: 'M' })]);
+  assert.deepEqual(m.creases.map(c => c.t), ['M']); }
+
+// 18. seeded fuzz of random drags: Maekawa and Kawasaki hold at every interior vertex after
+// every fold, and each sequence replays exactly from its share link
+{ let seed = 97; const rand = () => (seed = 48271 * seed % 2147483647) / 2147483647, pick = a => a[Math.floor(rand() * a.length)];
+  let folds = 0;
+  for (let i = 0; i < 400; i++) {
+    let s = build([]); const list = [];
+    for (let j = 0; j < 8; j++) {
+      const marks = landmarks(s), snap = snapFold(s, pick(marks), pick(marks), 0.05);
+      if (!snap) continue;
+      const op = normalize({ ...snap.op, kind: pick(['M', 'V']), layers: pick(['all', 'top']) });
+      try { s = tryFold(s, op); } catch (e) { if (!(e instanceof FoldError)) throw e; continue; }
+      list.push(op); folds++;
+      flatFoldable(s);
+      const vs = toFold(s, 't').vertices_coords; // the FOLD export joins crease ends into one vertex
+      vs.forEach((v, a) => vs.forEach((w, b) => assert.ok(a === b || Math.hypot(v[0] - w[0], v[1] - w[1]) > 1e-6, `FOLD vertices ${a} and ${b} coincide`)));
+    }
+    assert.equal(key(build(decode(encode(list)))), key(s), `sequence ${i} replays from its link`);
+  }
+  assert.ok(folds > 1500, `the fuzz folds: ${folds}`); }
+
+// 19. "Top layer" moves the flap under the grabbed point, with what is hinged to it, or refuses (GPT r2 #2)
+{ let moved = 0;
+  for (const first of [[-0.5, 0], [0, 0], [0.5, 0], [0.75, 0]]) {
+    const f = normalize(snapFold(build([]), [-1, 0], first, 0.06).op), s = build([f]);
+    for (const target of landmarks(s)) {
+      const snap = snapFold(s, [1, 0], target, 0.06); if (!snap) continue;
+      let z; try { z = build([f, normalize({ ...snap.op, layers: 'top' })]); } catch (e) { if (e instanceof FoldError) continue; throw e; }
+      assert.ok(z.steps.at(-1).moving.some(q => q.pts.some(v => Math.hypot(v[0] - 1, v[1]) < 1e-7)), `grabbed [1,0], landed ${target}`);
+      moved++;
+    }
+  }
+  assert.ok(moved > 0);
+  // a top-layer fold needs the point it picks up, and a point off every moving flap is refused
+  throwsFold(() => fold(paper(diamond), { p: [0, 0], d: [0, 1], side: 1, layers: 'top' }), 'pick up');
+  throwsFold(() => fold(paper(diamond), { p: [0, 0], d: [0, 1], side: 1, layers: 'top', grab: [0.5, 0] }), 'pick up'); }
+
+// 20. a pathological share link stops at a clear refusal in bounded time (GPT r2 #3)
+{ const ops15 = Array.from({ length: 15 }, (_, i) => ({ p: [i % 2 ? 0 : i < 2 ? 0 : 2 ** -(i / 2), i % 2 && i > 1 ? 2 ** -Math.floor(i / 2) : 0],
+    d: i % 2 ? [1, 0] : [0, 1], side: i < 2 ? (i % 2 ? -1 : 1) : (i % 2 ? 1 : -1) }));
+  const t0 = performance.now(); let s = build([]), err = null;
+  for (const o of decode(encode(ops15))) { try { s = tryFold(s, o); } catch (e) { if (!(e instanceof FoldError)) throw e; err = e; break; } }
+  creasePattern(s); toFold(s, 't');
+  const ms = performance.now() - t0;
+  assert.ok(err && /too many layers/.test(err.message), err?.message);
+  assert.ok(ms < 1000, `pathological link took ${ms.toFixed(0)} ms`); }
+
+// 21. recipe captions only where the steps before match the recipe too (GPT r2 #4)
+{ const fromBlank = op => caption(build([normalize(op)]).steps[0]);
+  assert.equal(fromBlank(starts.blintz.ops[3]), 'Valley-fold the top corner to the bottom corner (top layer only)');
+  assert.equal(fromBlank(starts.blintz.ops[7]), 'Valley-fold the left corner to the center');
+  for (const k of ['kite', 'blintz', 'cup']) assert.deepEqual(build(decode(encode(starts[k].ops))).steps.map(caption), starts[k].ops.map(o => o.text));
+  const kite = starts.kite.ops.map(normalize); // a recipe step after a freeform one is freeform too
+  assert.notEqual(caption(build([...kite.slice(0, 2), kite[3]]).steps[2]), starts.kite.ops[3].text); }
+
+// 22. the share-link codec: one step limit on both sides, and no undefined bytes (GPT r2 #5)
+{ const flips = n => Array(n).fill({ flip: true });
+  assert.equal(decode(encode(flips(MAX_STEPS))).length, MAX_STEPS);
+  assert.throws(() => encode(flips(MAX_STEPS + 1)), /steps/);
+  assert.throws(() => decode(encode(flips(MAX_STEPS)) + 'AQ'));
+  let s = build([]); for (let i = 0; i < MAX_STEPS; i++) s = tryFold(s, { flip: true });
+  throwsFold(() => tryFold(s, { flip: true }), 'steps');
+  const b64 = bytes => btoa(String.fromCharCode(...bytes)).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+  const ok = b64([16, 0, 0, 0, 0, 0, 0, 0, 0, 0]);
+  assert.equal(decode(ok).length, 1);
+  for (const bytes of [[16, 255, 0, 0, 0, 0, 0, 0, 0, 0], [16, 16, 0, 0, 0, 0, 0, 0, 0, 0], [32], [3], [17, 0], [48, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+    [0, 64, 20, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]]) // the last angle is 5 rad, past π
+    assert.throws(() => decode(b64(bytes)), `bytes ${bytes}`);
+  assert.throws(() => decode('EP8AAAAAAAAAAA')); }
 
 console.log(`all checks pass (15-step share link: ${link.length} characters)`);

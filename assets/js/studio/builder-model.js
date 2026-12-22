@@ -1,11 +1,11 @@
 // The builder without the DOM: saved step lists, the document of branches, the share-link
 // codec, snapping a drag to a fold, step captions and FOLD export. tests/flatfold.test.mjs
 // imports it too.
-import { flip, fold, replay, replayFit, creasePattern, FoldError } from './flatfold.js';
+import { flip, fold, replay, replayFit, creasePattern, FoldError, MAX_STEPS } from './flatfold.js';
 
 export const square = [[0, -1], [1, 0], [0, 1], [-1, 0]]; // the sheet, drawn as a diamond
 const UP = false; // white side up, so colour shows as flaps fold
-export const build = ops => replay(square, UP, ops);
+export const build = ops => replay(square, UP, label(ops));
 
 const r = deg => [Math.cos(deg * Math.PI / 180), Math.sin(deg * Math.PI / 180)];
 const H = 2 - Math.SQRT2; // the cup's flap edge height
@@ -17,15 +17,15 @@ export const starts = {
   blank: { name: 'Blank square', ops: [] },
   kite: { name: 'Kite base', ops: [
     { p: [0, 0], d: [0, 1], side: 1, text: 'Fold the left corner to the right corner' },
-    { p: [0, 0], d: [0, 1], side: -1, layers: 'top', text: 'Unfold it. The crease marks the diagonal' },
+    { p: [0, 0], d: [0, 1], side: -1, layers: 'top', grab: [1, 0], text: 'Unfold it. The crease marks the diagonal' },
     { p: [0, -1], d: r(112.5), side: 1, text: 'Fold the lower left edge to the diagonal' },
     { p: [0, -1], d: r(67.5), side: -1, text: 'Fold the lower right edge to the diagonal' },
   ] },
   blintz: { name: 'Blintz base', ops: [
     { p: [0, 0], d: [0, 1], side: 1, text: 'Fold the left corner to the right corner' },
-    { p: [0, 0], d: [0, 1], side: -1, layers: 'top', text: 'Unfold it' },
+    { p: [0, 0], d: [0, 1], side: -1, layers: 'top', grab: [1, 0], text: 'Unfold it. The crease marks the diagonal' },
     { p: [0, 0], d: [1, 0], side: -1, text: 'Fold the bottom corner to the top corner' },
-    { p: [0, 0], d: [1, 0], side: 1, layers: 'top', text: 'Unfold it. The creases cross at the center' },
+    { p: [0, 0], d: [1, 0], side: 1, layers: 'top', grab: [0, 1], text: 'Unfold it. The creases cross at the center' },
     { p: [0, -0.5], d: [1, 0], side: -1, text: 'Fold the bottom corner to the center' },
     { p: [0.5, 0], d: [0, 1], side: -1, text: 'Fold the right corner to the center' },
     { p: [0, 0.5], d: [1, 0], side: 1, text: 'Fold the top corner to the center' },
@@ -35,7 +35,7 @@ export const starts = {
     { p: [0, 0], d: [1, 0], side: -1, text: 'Valley-fold the bottom corner up to the top' },
     { p: [A, 0], d: r(67.5), side: -1, text: 'Fold the right corner to the left edge, top edge level' },
     { p: [-A, 0], d: r(112.5), side: 1, text: 'Fold the left corner across to match' },
-    { p: [0, H], d: [1, 0], side: 1, layers: 'top', text: 'Fold the front flap down (top layer only)' },
+    { p: [0, H], d: [1, 0], side: 1, layers: 'top', grab: [0, 1], text: 'Fold the front flap down (top layer only)' },
     { flip: true, text: 'Turn the model over' },
     { p: [0, H], d: [1, 0], side: 1, text: 'Fold the last flap down. Open the pocket: it’s a cup' },
   ] },
@@ -44,7 +44,10 @@ export const starts = {
 // ---------- Fold lines in normal form ----------
 // A fold line as its angle t in [0, π) and signed distance c from the origin. Angles on the
 // 11.25° grid are stored as k = t / 11.25°, so the usual origami folds cost one byte.
+// A decoded op keeps its t and c, so encode(decode(x)) gives x back bit for bit: atan2 of a
+// cos/sin pair can come back an ulp off.
 function canon(o) {
+  if (o.t !== undefined) return { t: o.t, k: o.k ?? -1, c: o.c, side: o.side };
   let t = Math.atan2(o.d[1], o.d[0]) % Math.PI;
   if (t < 0) t += Math.PI;
   let k = Math.round(t * 16 / Math.PI);
@@ -52,53 +55,68 @@ function canon(o) {
   const d = [Math.cos(t), Math.sin(t)], turn = Math.sign(d[0] * o.d[0] + d[1] * o.d[1]);
   return { t, k, c: d[0] * o.p[1] - d[1] * o.p[0], side: (o.side ?? 1) * turn };
 }
+const fix = x => (Math.abs(x) < 5e-6 ? 0 : x).toFixed(5); // no '-0.00000'
 export const opKey = o => {
   if (o.flip) return 'F';
   const { t, c, side } = canon(o);
-  return `${o.kind === 'M' ? 'M' : 'V'}${o.layers === 'top' ? 't' : 'a'}${side}:${t.toFixed(7)}:${c.toFixed(7)}`;
+  return `${o.kind === 'M' ? 'M' : 'V'}${o.layers === 'top' ? `t${o.grab.map(fix)}` : 'a'}${side}:${t.toFixed(7)}:${c.toFixed(7)}`;
 };
-const recipeText = new Map(Object.values(starts).flatMap(s => s.ops.map(o => [opKey(o), o.text])));
-
 // ---------- Share links ----------
 // One flag byte per step (1 turn over, 2 mountain, 4 top layer, 8 other side, 16 grid angle),
-// then the angle (one byte on the grid, else a float64) and the offset (float64), base64url.
+// then the angle (one byte on the grid, else a float64), the offset (float64) and, for a top
+// layer fold, the point picked up (two float32s), base64url. At most MAX_STEPS steps.
+const MAX_LINK = Math.ceil(MAX_STEPS * 25 / 3) * 4; // 25 bytes is the longest step
 export function encode(ops) {
+  if (ops.length > MAX_STEPS) throw new Error(`a link holds at most ${MAX_STEPS} steps`);
   const bytes = [], view = new DataView(new ArrayBuffer(8));
   const num = x => { view.setFloat64(0, x); for (let i = 0; i < 8; i++) bytes.push(view.getUint8(i)); };
+  const f32 = x => { view.setFloat32(0, x); for (let i = 0; i < 4; i++) bytes.push(view.getUint8(i)); };
   for (const o of ops) {
     if (o.flip) { bytes.push(1); continue; }
-    const { t, k, c, side } = canon(o);
-    bytes.push((o.kind === 'M' ? 2 : 0) | (o.layers === 'top' ? 4 : 0) | (side < 0 ? 8 : 0) | (k >= 0 ? 16 : 0));
+    const { t, k, c, side } = canon(o), top = o.layers === 'top';
+    bytes.push((o.kind === 'M' ? 2 : 0) | (top ? 4 : 0) | (side < 0 ? 8 : 0) | (k >= 0 ? 16 : 0));
     if (k >= 0) bytes.push(k); else num(t);
     num(c);
+    if (top) o.grab.forEach(f32);
   }
   return btoa(String.fromCharCode(...bytes)).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
 }
 // Throws on anything malformed: the hash is visitor input.
 export function decode(s) {
-  if (s.length > 4000 || /[^\w-]/.test(s)) throw new Error('not a step list');
+  if (s.length > MAX_LINK || /[^\w-]/.test(s)) throw new Error('not a step list');
   const b = Uint8Array.from(atob(s.replace(/-/g, '+').replace(/_/g, '/')), ch => ch.charCodeAt(0));
   const view = new DataView(b.buffer), ops = [];
   let i = 0;
-  const byte = () => { if (i >= b.length) throw new Error('step list ends early'); return b[i++]; };
-  const num = () => {
-    if (i + 8 > b.length) throw new Error('step list ends early');
-    const x = view.getFloat64(i); i += 8;
-    if (!Number.isFinite(x) || Math.abs(x) > 1e3) throw new Error('bad number');
-    return x;
-  };
+  const take = n => { if (i + n > b.length) throw new Error('step list ends early'); i += n; return i - n; };
+  const num = (x, lo = -1e3, hi = 1e3) => { if (!(x >= lo && x <= hi)) throw new Error('bad number'); return x; };
   while (i < b.length) {
-    const f = byte();
-    if (f & 1) { ops.push({ flip: true, text: 'Turn the model over' }); continue; }
-    const t = f & 16 ? (byte() % 16) * Math.PI / 16 : num(), c = num(), d = [Math.cos(t), Math.sin(t)];
-    const o = { p: [-d[1] * c, d[0] * c], d, side: f & 8 ? -1 : 1, kind: f & 2 ? 'M' : 'V', layers: f & 4 ? 'top' : 'all' };
-    const text = recipeText.get(opKey(o));
-    ops.push(text ? { ...o, text } : o);
+    if (ops.length === MAX_STEPS) throw new Error('too many steps');
+    const f = b[take(1)];
+    if (f === 1) { ops.push({ flip: true, text: 'Turn the model over' }); continue; }
+    if (f & ~30) throw new Error('bad step'); // only the fold flags 2, 4, 8 and 16
+    const k = f & 16 ? num(b[take(1)], 0, 15) : -1;
+    const t = k >= 0 ? k * Math.PI / 16 : num(view.getFloat64(take(8)), 0, Math.PI - 1e-12);
+    const c = num(view.getFloat64(take(8))), d = [Math.cos(t), Math.sin(t)];
+    const o = { p: [-d[1] * c, d[0] * c], d, t, k, c, side: f & 8 ? -1 : 1, kind: f & 2 ? 'M' : 'V', layers: f & 4 ? 'top' : 'all' };
+    if (f & 4) o.grab = [num(view.getFloat32(take(4))), num(view.getFloat32(take(4)))];
+    ops.push(o);
   }
   return ops;
 }
 // The form a share link gives back, so a link replays exactly what was folded.
 export const normalize = o => decode(encode([o]))[0];
+
+// Recipe captions, keyed by every step up to and including theirs: a recipe's caption only
+// shows after the recipe's own earlier steps. Any other step gets one made from the fold.
+const prefixes = list => { let k = ''; return list.map(o => (k += ' ' + opKey(o))); };
+const recipeText = new Map(Object.values(starts).flatMap(s => {
+  const keys = prefixes(s.ops.map(o => (o.flip ? o : normalize(o))));
+  return s.ops.map((o, i) => [keys[i], o.text]);
+}));
+function label(ops) {
+  const keys = prefixes(ops);
+  return ops.map(({ text, ...o }, i) => (recipeText.has(keys[i]) ? { ...o, text: recipeText.get(keys[i]) } : o));
+}
 
 // ---------- Branches ----------
 // doc = { branches: [{ name, ops }], cur, at }: every branch is a whole step list from the
@@ -219,7 +237,7 @@ export function snapFold(st, grab, to, tol, { snap = true } = {}) {
   if (len < 1e-6) return null;
   const d = [-v[1] / len, v[0] / len], p = [(grab[0] + best.land[0]) / 2, (grab[1] + best.land[1]) / 2];
   const angle = ((Math.atan2(d[1], d[0]) * 180 / Math.PI) % 180 + 180) % 180;
-  return { op: { p, d, side: 1 }, land: best.land, label: best.label, angle };
+  return { op: { p, d, side: 1, grab: [...grab] }, land: best.land, label: best.label, angle };
 }
 
 // ---------- Captions ----------
@@ -250,8 +268,10 @@ export function caption(step) {
 // The crease pattern as a FOLD 1.2 file (github.com/edemaine/fold), on the unit square, with
 // mountains and valleys as seen from the white side. Folded-and-unfolded creases are "F".
 export function toFold(st, title) {
-  const vertices = [], index = new Map(), edges = [], assignment = [];
-  const vid = v => { const k = key(v); if (!index.has(k)) { index.set(k, vertices.length); vertices.push(v); } return index.get(k); };
+  const vertices = [], edges = [], assignment = [];
+  // by distance, not a rounded key: 0.8203125 can round either way. ponytail: linear scan,
+  // fine under the polygon cap; a grid hash if vertices ever number in the thousands.
+  const vid = v => { const j = vertices.findIndex(w => dist(v, w) < 1e-7); return j >= 0 ? j : vertices.push(v) - 1; };
   const cp = creasePattern(st);
   for (const c of cp) { edges.push([vid(c.a), vid(c.b)]); assignment.push(c.t === 'U' ? 'F' : c.t); }
   square.forEach(vid);

@@ -61,8 +61,13 @@ function sharedEdge(P, Q) { // collinear overlapping edge (orig coords) between 
   return null;
 }
 const onLine = (q, seg, p, d) => seg.every(v => Math.abs(side(p, d, apply(q.M, v))) < 1e-7);
+const contains = (pts, v) => { const s = Math.sign(area(pts)); // on or inside, within 1e-6
+  return edges(pts).every(([a, b]) => s * side(a, sub(b, a), v) / Math.hypot(...sub(b, a)) > -1e-6); };
 
 export class FoldError extends Error {}
+// Limits that keep a fold, and a share link, from freezing the page: polygons double with
+// every fold through all layers.
+export const MAX_STEPS = 100, MAX_POLYS = 256;
 
 export function paper(outline, { up = true } = {}) {
   return { polys: [{ pts: outline.map(v => [...v]), M: [1, 0, 0, 0, 1, 0], layer: 0, up }], creases: [], steps: [], up0: up };
@@ -70,9 +75,10 @@ export function paper(outline, { up = true } = {}) {
 const snap = st => st.polys.map(q => ({ ...q, pts: q.pts.map(v => [...v]) }));
 
 // op: { p, d, side: ±1 (which side of the line moves), kind: 'V' over the top | 'M' behind,
-//       layers: 'all' | 'top', text }
+//       layers: 'all' | 'top', grab: the point picked up (top only), text }
 export function fold(st, op) {
   const { p, kind = 'V', layers = 'all' } = op, sgn = op.side ?? 1;
+  if (st.steps.length >= MAX_STEPS) throw new FoldError('too many steps');
   const n = Math.hypot(op.d[0], op.d[1]);
   if (!(n > EPS)) throw new FoldError('fold line has no direction');
   const d = [op.d[0] / n, op.d[1] / n], R = reflectM(p, d);
@@ -87,8 +93,10 @@ export function fold(st, op) {
   cand.forEach(x => { x.o = orig(x); });
   let sel;
   if (layers === 'all') sel = new Set(cand);
-  else { // the top flap plus every piece hinged to it by an edge off the fold line
-    const seed = cand.reduce((a, b) => (b.layer > a.layer ? b : a));
+  else { // the topmost flap under the picked-up point, plus every piece hinged to it by an edge off the fold line
+    const under = op.grab ? cand.filter(x => contains(x.pts, op.grab)) : [];
+    if (!under.length) throw new FoldError('nothing to pick up there');
+    const seed = under.reduce((a, b) => (b.layer > a.layer ? b : a));
     sel = new Set([seed]); const queue = [seed];
     while (queue.length) { const s = queue.pop();
       for (const c of cand) if (!sel.has(c)) { const e = sharedEdge(s.o, c.o);
@@ -103,6 +111,7 @@ export function fold(st, op) {
   const stay = [...pieces.filter(x => !x.moving && movedParents.has(x.parent)),
     ...st.polys.map((q, i) => ({ ...q, parent: i, moving: false, split: false })).filter(x => !movedParents.has(x.parent))];
   if (!stay.length) throw new FoldError('nothing stays put: use Turn over');
+  if (stay.length + move.length > MAX_POLYS) throw new FoldError('too many layers to fold');
   // creases: a split piece gets a new crease along the line; an unsplit piece hinged to a
   // stationary piece along the line unfolds an existing crease
   const stayO = stay.map(x => ({ x, o: orig(x) }));
@@ -113,8 +122,13 @@ export function fold(st, op) {
     const Mi = inv(q.M), seg = [apply(Mi, on[0]), apply(Mi, on.at(-1))];
     const t = (kind === 'V') === (q.up === st.up0) ? 'V' : 'M';
     if (q.split) { const c = { a: seg[0], b: seg[1], t, step: st.steps.length + 1 }; st.creases.push(c); added.push(c); continue; }
-    if (!stayO.some(s => sharedEdge(q.o, s.o))) continue; // a raw edge lying on the line: no crease
-    for (const c of st.creases) if (sharedEdge([c.a, c.b, c.a], [seg[0], seg[1], seg[0]])) c.t = c.t === t ? t : 'U'; // folded back flat
+    const hinge = stayO.find(s => sharedEdge(q.o, s.o));
+    if (!hinge) continue; // a raw edge lying on the line: no crease
+    // the hinged piece lying on the moving side means the flap was folded onto it: this
+    // opens the crease flat. On the other side the crease was flat: this folds it again.
+    const [cx, cy] = hinge.x.pts.reduce((m, v) => [m[0] + v[0], m[1] + v[1]], [0, 0]);
+    const opens = sgn * side(p, d, [cx / hinge.x.pts.length, cy / hinge.x.pts.length]) > 0;
+    for (const c of st.creases) if (sharedEdge([c.a, c.b, c.a], [seg[0], seg[1], seg[0]])) c.t = opens ? 'U' : t;
   }
   const all = st.polys, lo = Math.min(...all.map(q => q.layer)), hi = Math.max(...all.map(q => q.layer));
   const mlo = Math.min(...move.map(q => q.layer)), mhi = Math.max(...move.map(q => q.layer));
@@ -125,11 +139,12 @@ export function fold(st, op) {
     layer: kind === 'V' ? hi + 1 + (mhi - q.layer) : lo - 1 - (q.layer - mlo),
   }));
   st.polys = [...stay.map(strip), ...moved];
-  st.steps.push({ op: { p: [...p], d, side: sgn, kind, layers, text: op.text || '' }, text: op.text || '',
+  st.steps.push({ op: { p: [...p], d, side: sgn, kind, layers, ...(layers === 'top' && { grab: [...op.grab] }), text: op.text || '' }, text: op.text || '',
     before, stayN: stay.length, moving: move.map(strip), after: snap(st), sig: { moving: move.length, creases: added.length } });
   return st;
 }
 export function flip(st, text = 'Turn the model over') { // turn over, left to right
+  if (st.steps.length >= MAX_STEPS) throw new FoldError('too many steps');
   const F = [-1, 0, 0, 0, 1, 0], hi = Math.max(...st.polys.map(q => q.layer));
   st.polys = st.polys.map(q => ({ ...q, pts: q.pts.map(v => apply(F, v)).reverse(), M: mul(F, q.M), up: !q.up, layer: hi - q.layer }));
   st.steps.push({ op: { flip: true, text }, text, flip: true, after: snap(st), sig: { moving: 0, creases: 0 } });
@@ -145,13 +160,13 @@ export function replayFit(outline, up, list, original) {
   const st = paper(outline, { up });
   for (let i = 0; i < list.length; i++) {
     const o = list[i], was = original.steps[i]?.sig;
-    try { o.flip ? flip(st, o.text) : fold(st, o); } catch (e) { if (e instanceof FoldError) return { st, fitted: i, branch: list.slice(i), reason: e.message }; throw e; }
+    try { o.flip ? flip(st, o.text) : fold(st, o); } catch (e) { if (e instanceof FoldError) return { st, fitted: i, reason: e.message }; throw e; }
     const now = st.steps.at(-1).sig;
     if (i > 0 && was && (now.moving !== was.moving || now.creases !== was.creases)) {
-      return { st: replay(outline, up, list.slice(0, i)), fitted: i, branch: list.slice(i), reason: 'step no longer fits' };
+      return { st: replay(outline, up, list.slice(0, i)), fitted: i, reason: 'step no longer fits' };
     }
   }
-  return { st, fitted: list.length, branch: [], reason: null };
+  return { st, fitted: list.length, reason: null };
 }
 // Crease pattern as a planar graph: creases split wherever another crease ends on them.
 // Labels are as seen from the side that started face up; 'U' = folded and unfolded again.
