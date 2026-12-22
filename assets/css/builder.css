@@ -99,9 +99,16 @@
 
 /* ---------- 3D preview and crease pattern ---------- */
 .b-3d { display: flex; flex-direction: column; padding: 20px; border-radius: 16px; background: var(--ink); }
-.b-3d .eyebrow { color: var(--mint); }
-.b-model { display: block; width: 100%; flex: 1; min-height: 220px; max-height: 360px; }
+.b-3d-head { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+.b-3d .eyebrow { color: var(--mint); margin: 0; }
+.b-orbit { display: flex; gap: 4px; }
+.builder .b-orbit button { width: 44px; height: 44px; padding: 0; border: 1px solid #bdeddd88; border-radius: 50%; background: #ffffff18; color: var(--paper); }
+.b-orbit button:hover { background: #ffffff35; }
+.b-orbit button:focus-visible { outline: 2px solid var(--paper); outline-offset: 2px; }
+.b-orbit svg { width: 22px; fill: none; stroke: currentColor; stroke-width: 2; vertical-align: middle; }
+.b-model { display: block; width: 100%; flex: 1; min-height: 220px; max-height: 360px; margin-top: 8px; }
 .builder .b-model polygon { stroke: #103a3399; stroke-width: .9; }
+.b-shadow { fill: url(#b-shade); }
 .b-cp-body { display: flex; flex-wrap: wrap; gap: 16px; align-items: center; }
 .b-pattern { flex: 1 1 150px; max-width: 240px; aspect-ratio: 1; }
 .b-pattern .b-edge { fill: var(--card); }

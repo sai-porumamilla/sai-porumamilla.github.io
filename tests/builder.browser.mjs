@@ -198,6 +198,36 @@ try {
     await page.close();
   }
 
+  // ---- 3D preview: framed to the paper at rest, flat bases stay flat, orbit turns it ----
+  {
+    const page = await open();
+    await drag(page, [0, -1], [0, 1]);
+    await page.waitForTimeout(1000); // the fold animation is 700 ms
+    const settled = await page.$eval('.b-model', e => e.getAttribute('viewBox'));
+    const fresh = await open({}, page.url());
+    const atLoad = await fresh.$eval('.b-model', e => e.getAttribute('viewBox'));
+    check('after the fold animation the 3D view refits to the paper at rest', settled === atLoad, [settled, atLoad]);
+    await fresh.close(); await page.close();
+    const blintz = await open({}, URL_ + '#start=blintz');
+    const box = () => blintz.$eval('.b-model', svg => { // the drawn paper's extent, in viewBox units
+      const b = [...svg.querySelectorAll('polygon')].map(p => p.getBBox());
+      const x0 = Math.min(...b.map(r => r.x)), x1 = Math.max(...b.map(r => r.x + r.width));
+      const y0 = Math.min(...b.map(r => r.y)), y1 = Math.max(...b.map(r => r.y + r.height));
+      return { w: x1 - x0, h: y1 - y0 };
+    });
+    const zspan = await blintz.evaluate(async () => {
+      const m = await import('/assets/js/studio/builder-model.js'), f = await import('/assets/js/studio/flatfold.js');
+      const z = [...f.heights(m.build(m.starts.blintz.ops).polys).values()];
+      return Math.max(...z) - Math.min(...z);
+    });
+    const b = await box();
+    check('the blintz lies flat in 3D: layers ranked, a thin z-span', zspan < 0.05 && b.h / b.w < 0.75, { zspan, ratio: +(b.h / b.w).toFixed(3) });
+    const before = await blintz.$eval('.b-model', e => e.innerHTML);
+    await blintz.click('[data-turn="45"]');
+    check('the orbit buttons turn the 3D view', (await blintz.$eval('.b-model', e => e.innerHTML)) !== before);
+    await blintz.close();
+  }
+
   // ---- Structure, no-JS, widths, contrast ----
   {
     const page = await open({}, URL_ + '#start=cup');

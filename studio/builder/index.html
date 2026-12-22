@@ -62,7 +62,17 @@ css: builder
       </div>
 
       <section class="b-3d" aria-labelledby="b-3d-title">
-        <h2 class="eyebrow" id="b-3d-title">3D preview</h2>
+        <div class="b-3d-head">
+          <h2 class="eyebrow" id="b-3d-title">3D preview</h2>
+          <div class="b-orbit">
+            <button type="button" data-turn="-45" aria-label="Orbit left 45 degrees">
+              <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 8a6 6 0 1 1 0 4M4 3v5h5"/></svg>
+            </button>
+            <button type="button" data-turn="45" aria-label="Orbit right 45 degrees">
+              <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M16 8a6 6 0 1 0 0 4m0-9v5h-5"/></svg>
+            </button>
+          </div>
+        </div>
         <svg class="b-model" viewBox="-160 -135 320 270" role="img" aria-label="The paper in 3D"></svg>
       </section>
 

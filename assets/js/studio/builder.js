@@ -1,6 +1,6 @@
 // The builder page: draws the paper, turns drags, clicks and keys into folds, and keeps the
 // step strip, branches, previews and share link in step with one document (builder-model.js).
-import { pose, creasePattern, FoldError, MAX_STEPS } from './flatfold.js';
+import { pose, heights, creasePattern, FoldError, MAX_STEPS } from './flatfold.js';
 import {
   square, starts, build, encode, decode, normalize, newDoc, addStep, editStep, lineage,
   tryFold, snapGrab, snapFold, landmarks, caption, toFold,
@@ -29,7 +29,7 @@ let doc = fresh('blank'), past = [], future = [];
 let kind = 'V', layers = 'all', editing = null; // editing: the 0-based step being refolded
 let full, st; // the whole branch, and the paper as shown
 let drag = null; // { grab, to, mode: 'drag' | 'click', moved, from, snap, op, result, error }
-let cursor = null, mark = -1, anim = 0, view;
+let cursor = null, mark = -1, anim = 0, view, yaw = -28;
 
 const branch = () => doc.branches[doc.cur];
 const el = (name, attrs = {}, kids = []) => {
@@ -81,7 +81,7 @@ function renderPaper() {
 }
 
 // Perspective view of faces with heights (z), lit from above; screen y points down.
-function project(faces, { yaw = -28, elev = 40, D = 7 } = {}) {
+function project(faces, { elev = 40, D = 7 } = {}) {
   const cy = Math.cos(yaw * Math.PI / 180), sy = Math.sin(yaw * Math.PI / 180);
   const ce = Math.cos(elev * Math.PI / 180), se = Math.sin(elev * Math.PI / 180);
   const L = [-0.3, -0.7, 0.65], ln = Math.hypot(...L);
@@ -93,14 +93,16 @@ function project(faces, { yaw = -28, elev = 40, D = 7 } = {}) {
     });
     const [p0, p1, p2] = f.pts, u = [0, 1, 2].map(i => p1[i] - p0[i]), v = [0, 1, 2].map(i => p2[i] - p0[i]);
     const n = [u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0]];
-    const light = 0.55 + 0.45 * Math.abs(n[0] * L[0] + n[1] * L[1] + n[2] * L[2]) / (Math.hypot(...n) || 1) / ln;
+    // a sheet lying flat gets full light, so the cream side reads as paper; tilted flaps darken
+    const light = Math.min(1, 0.6 + 0.62 * Math.abs(n[0] * L[0] + n[1] * L[1] + n[2] * L[2]) / (Math.hypot(...n) || 1) / ln);
     const ref = f.ref || f.pts;
     const same = Math.sign(area(P)) === Math.sign(area(ref.map(q => [q[0], -q[1]]))); // mirrored: we see the other side
     return { pts: P, depth: P.reduce((s, q) => s + q[2], 0) / P.length, layer: f.layer, up: same ? f.up : !f.up, moving: f.moving, light };
   }).sort((p, q) => (!p.moving && !q.moving ? p.layer - q.layer : q.depth - p.depth));
 }
 const shade = (hex, k) => '#' + [1, 3, 5].map(i => Math.round(parseInt(hex.slice(i, i + 2), 16) * k).toString(16).padStart(2, '0')).join('');
-const flatFaces = s => s.polys.map(q => ({ pts: q.pts.map(v => [v[0], v[1], q.layer * 0.012]), up: q.up, layer: q.layer, moving: false }));
+const flatFaces = s => { const z = heights(s.polys);
+  return s.polys.map(q => ({ pts: q.pts.map(v => [v[0], v[1], z.get(q.layer)]), up: q.up, layer: q.layer, moving: false })); };
 // A square viewBox around points, padded, no smaller than `least` paper units across.
 function fit(points, pad, least) {
   const xs = points.map(v => v[0]), ys = points.map(v => v[1]);
@@ -109,21 +111,33 @@ function fit(points, pad, least) {
   return { box: `${cx * U - s / 2} ${cy * U - s / 2} ${s} ${s}`, cx, cy, half: s / U / 2 };
 }
 const projected = faces => project(faces).flatMap(f => f.pts);
+const svgPts = pts => pts.map(v => `${+(v[0] * U).toFixed(2)},${+(v[1] * U).toFixed(2)}`).join(' ');
+const shadowDefs = el('defs', {}, [el('radialGradient', { id: 'b-shade' }, [['0', '.7'], ['.5', '.35'], ['1', '0']]
+  .map(([offset, a]) => el('stop', { offset, 'stop-color': '#04100d', 'stop-opacity': a })))]);
 function render3d(faces) {
-  model.replaceChildren(...project(faces).map(f => el('polygon', {
-    points: f.pts.map(v => `${+(v[0] * U).toFixed(2)},${+(v[1] * U).toFixed(2)}`).join(' '), fill: shade(f.up ? FRONT : BACK, f.light),
-  })));
+  // a soft contact shadow: the paper's outline dropped to the table, as a blurred ellipse
+  const ground = projected(faces.map(f => ({ ...f, pts: f.pts.map(([x, y]) => [x, y, -0.02]) })));
+  const xs = ground.map(v => v[0]), ys = ground.map(v => v[1]);
+  const shadow = el('ellipse', { class: 'b-shadow', cx: (Math.min(...xs) + Math.max(...xs)) / 2 * U, cy: ((Math.min(...ys) + Math.max(...ys)) / 2 + 0.04) * U,
+    rx: (Math.max(...xs) - Math.min(...xs)) * 0.56 * U, ry: (Math.max(...ys) - Math.min(...ys)) * 0.56 * U });
+  model.replaceChildren(shadowDefs, shadow, ...project(faces).map(f => el('polygon', { points: svgPts(f.pts), fill: shade(f.up ? FRONT : BACK, f.light) })));
 }
-// The newest fold swings into place; with reduced motion it just appears folded.
-function play(step) {
+// The paper at rest, framed to fit.
+function settle() {
   cancelAnimationFrame(anim);
-  if (!step || step.flip || reduced.matches) { render3d(flatFaces(st)); return; }
-  model.setAttribute('viewBox', fit([0, 0.25, 0.5, 0.75].flatMap(f => projected(pose(step, f))).concat(projected(flatFaces(st))), 1.25, 1.2).box);
+  model.setAttribute('viewBox', fit(projected(flatFaces(st)), 1.35, 1.2).box);
+  render3d(flatFaces(st));
+}
+// The newest fold swings into place, framed to hold every frame, then settles; with reduced
+// motion it just appears folded.
+function play(step) {
+  if (!step || step.flip || reduced.matches) { settle(); return; }
+  cancelAnimationFrame(anim);
+  model.setAttribute('viewBox', fit([0, 0.25, 0.5, 0.75].flatMap(f => projected(pose(step, f))).concat(projected(flatFaces(st))), 1.35, 1.2).box);
   const t0 = performance.now();
   const frame = now => {
     const f = Math.min(1, (now - t0) / 700);
-    render3d(f < 1 ? pose(step, 1 - (1 - f) ** 3) : flatFaces(st));
-    if (f < 1) anim = requestAnimationFrame(frame);
+    if (f < 1) { render3d(pose(step, 1 - (1 - f) ** 3)); anim = requestAnimationFrame(frame); } else settle();
   };
   anim = requestAnimationFrame(frame);
 }
@@ -196,9 +210,7 @@ function render() {
   view = { ...f, cy: -f.cy };
   canvas.setAttribute('viewBox', f.box);
   renderPaper(); renderPattern(); renderSteps(); renderBranches();
-  cancelAnimationFrame(anim);
-  model.setAttribute('viewBox', fit(projected(flatFaces(st)), 1.25, 1.2).box);
-  render3d(flatFaces(st));
+  settle();
   for (const x of root.querySelectorAll('[data-kind]')) x.setAttribute('aria-pressed', x.dataset.kind === kind);
   for (const x of root.querySelectorAll('[data-layers]')) x.setAttribute('aria-pressed', x.dataset.layers === layers);
   $('[data-act="undo"]').disabled = !past.length;
@@ -360,8 +372,9 @@ const actions = {
 root.addEventListener('click', e => {
   const b = e.target.closest('button');
   if (!b) return;
-  const { act, kind: k, layers: l, start, at, branch: j, view } = b.dataset;
+  const { act, kind: k, layers: l, start, at, branch: j, view, turn } = b.dataset;
   if (act) actions[act]();
+  else if (turn) { yaw = (yaw + +turn + 540) % 360 - 180; settle(); }
   else if (k || l) { kind = k || kind; layers = l || layers; render(); }
   else if (start) { editing = null; push(fresh(start)); say(`${starts[start].name} loaded.`); }
   else if (at !== undefined) { editing = null; doc = { ...doc, at: +at }; render(); }

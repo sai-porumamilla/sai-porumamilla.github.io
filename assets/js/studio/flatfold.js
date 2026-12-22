@@ -184,18 +184,29 @@ export function creasePattern(st) {
   return out;
 }
 
-// 3D pose of a fold step at fraction f (0..1): moving pieces rotate about the fold line and
-// end at their final layer heights.
+// Drawing heights: the layers in use ranked 0, 1, 2…, one thin step apart, so gaps in the
+// layer numbers (a blintz uses 0 to 28) don't stack the paper into a tower.
+export const LAYER_Z = 0.004;
+export function heights(polys) {
+  const used = [...new Set(polys.map(q => q.layer))].sort((a, b) => a - b);
+  return new Map(used.map((l, i) => [l, i * LAYER_Z]));
+}
+
+// 3D pose of a fold step at fraction f (0..1): moving pieces rotate about the fold line, and
+// every piece moves from its height before the fold to its height after.
 export function pose(step, f) {
-  const z = l => l * 0.012, { p, d, kind } = step.op;
-  const faces = step.after.slice(0, step.stayN).map(q => ({ pts: q.pts.map(v => [v[0], v[1], z(q.layer)]), ref: q.pts, up: q.up, layer: q.layer, moving: false }));
+  const zb = heights(step.before), za = heights(step.after), { p, d, kind } = step.op;
+  const faces = step.after.slice(0, step.stayN).map(q => {
+    const z = zb.get(q.layer) * (1 - f) + za.get(q.layer) * f;
+    return { pts: q.pts.map(v => [v[0], v[1], z]), ref: q.pts, up: q.up, layer: q.layer, moving: false };
+  });
   const th = f * Math.PI * (kind === 'V' ? 1 : -1), nx = [-d[1], d[0]];
   step.moving.forEach((q, i) => {
-    const zEnd = z(step.after[step.stayN + i].layer);
-    faces.push({ up: q.up, moving: true, ref: q.pts, layer: step.after[step.stayN + i].layer, pts: q.pts.map(v => {
+    const layer = step.after[step.stayN + i].layer, z = zb.get(q.layer) * (1 - f) + za.get(layer) * f;
+    faces.push({ up: q.up, moving: true, ref: q.pts, layer, pts: q.pts.map(v => {
       const r = dot(sub(v, p), nx), along = dot(sub(v, p), d);
       const rr = r * Math.cos(th), zz = Math.abs(r) * Math.sin(Math.abs(th)) * Math.sign(th);
-      return [p[0] + d[0] * along + nx[0] * rr, p[1] + d[1] * along + nx[1] * rr, zz + zEnd * f + z(q.layer) * (1 - f)];
+      return [p[0] + d[0] * along + nx[0] * rr, p[1] + d[1] * along + nx[1] * rr, zz + z];
     }) });
   });
   return faces;

@@ -1,7 +1,7 @@
 // Checks for the fold engine and the builder model. Run: node tests/flatfold.test.mjs
 // 1-10 are the regression checks from the engine's adversarial review; 11 on cover the builder.
 import assert from 'node:assert/strict';
-import { paper, fold, flip, pose, ops, replay, replayFit, creasePattern, FoldError, MAX_STEPS } from '../assets/js/studio/flatfold.js';
+import { paper, fold, flip, pose, heights, LAYER_Z, ops, replay, replayFit, creasePattern, FoldError, MAX_STEPS } from '../assets/js/studio/flatfold.js';
 import { square as diamond, starts, build, encode, decode, normalize, newDoc, addStep, editStep, lineage, snapFold, snapGrab, landmarks, caption, toFold, tryFold } from '../assets/js/studio/builder-model.js';
 
 const cup = () => build(starts.cup.ops);
@@ -102,10 +102,14 @@ for (const make of [cup, forkDiamond, forkHalf]) { const cp = creasePattern(make
     assert.ok(res.fitted < list.length, `${ang}° should branch`); flatFoldable(res.st); }
   const same = replayFit(diamond, false, ops(st), st); assert.equal(same.fitted, 6); }
 
-// 10. animation ends at the stored layer heights (GPT #5)
-for (const s of cup().steps.filter(s => !s.flip)) {
-  const end = pose(s, 1).filter(f => f.moving).map(f => f.pts[0][2]);
-  assert.deepEqual(end.map(z => +z.toFixed(9)), s.after.slice(s.stayN).map(q => +(q.layer * 0.012).toFixed(9))); }
+// 10. animation starts and ends at the drawn layer heights (GPT #5)
+for (const s of [...cup().steps, ...build(starts.blintz.ops).steps].filter(s => !s.flip)) {
+  const at = f => pose(s, f).map(q => +q.pts[0][2].toFixed(9)), za = heights(s.after), zb = heights(s.before);
+  assert.deepEqual(at(1), s.after.map(q => +za.get(q.layer).toFixed(9)));
+  assert.deepEqual(at(0), [...s.after.slice(0, s.stayN), ...s.moving].map(q => +zb.get(q.layer).toFixed(9))); }
+// the blintz's 12 pieces sit on 12 ranked heights, not on layer numbers up to 28 (Gemini r2 #7)
+{ const z = [...heights(build(starts.blintz.ops).polys).values()];
+  assert.equal(Math.max(...z) - Math.min(...z), 11 * LAYER_Z); }
 
 // 11. kite and blintz bases are straight folds that Maekawa and Kawasaki accept
 { const kite = build(starts.kite.ops), blintz = build(starts.blintz.ops);
