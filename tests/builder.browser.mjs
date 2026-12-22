@@ -78,6 +78,17 @@ async function foldCup(page, touch, shotAt) {
 }
 
 try {
+  // ---- Screenshots: a blank start and the blintz in 3D, at 1440 and 390 ----
+  if (shots) for (const [w, h, opts] of [[1440, 900, {}], [390, 844, { hasTouch: true, isMobile: true, deviceScaleFactor: 2 }]]) {
+    const page = await open({ viewport: { width: w, height: h }, ...opts });
+    await page.screenshot({ path: `${shots}/blank-${w}.png` });
+    await page.goto(URL_ + '#start=blintz'); await page.waitForTimeout(300);
+    if (w < 720) { await page.tap('[data-view="3d"]'); await page.waitForTimeout(600); }
+    else await page.$eval('.b-3d', e => e.scrollIntoView({ block: 'center', behavior: 'instant' }));
+    await page.screenshot({ path: `${shots}/blintz-3d-${w}.png` });
+    await page.close();
+  }
+
   // ---- Fold the cup by hand: desktop mouse and phone touch ----
   for (const [name, opts, touch] of [['desktop', {}, false], ['phone', { viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true, deviceScaleFactor: 2 }, true]]) {
     const page = await open(opts);
@@ -127,9 +138,9 @@ try {
     await press(page, '[data-act="edit"]', mobile);
     await page.waitForTimeout(700); // smooth scroll
     const s = await page.evaluate(() => { const c = document.querySelector('.b-canvas').getBoundingClientRect(), x = document.querySelector('.b-cancel-edit');
-      return { cancel: !!x.offsetParent && x.textContent, canvasInView: c.top < innerHeight && c.bottom > 0 }; });
+      return { cancel: !!x?.offsetParent && x.textContent, canvasInView: c.top < innerHeight && c.bottom > 0 }; });
     check(`${width}: Edit this step shows Cancel edit beside it and scrolls the paper into view`, s.cancel === 'Cancel edit' && s.canvasInView, s);
-    await press(page, '.b-cancel-edit', mobile);
+    if (s.cancel) await press(page, '.b-cancel-edit', mobile);
     check(`${width}:   and Cancel edit ends the edit`, await page.evaluate(() => document.querySelector('.b-editing').hidden && !!document.querySelector('[data-act="edit"]').offsetParent));
     await page.close();
   }
@@ -203,6 +214,7 @@ try {
     await page.waitForSelector('.builder:not([hidden])');
     check('Studio\'s "Fold it yourself" opens a blank square', (await state(page)).steps === 0);
     check('the nav keeps one Studio item', (await page.$$eval('.site-nav a', as => as.filter(a => /studio/i.test(a.textContent)).length)) === 1);
+    check('the nav marks Studio current on /studio/builder/', (await page.$$eval('.site-nav a[aria-current="page"]', as => as.map(a => a.textContent))).join() === 'Studio');
     await page.close();
   }
 
@@ -285,13 +297,14 @@ try {
     });
     const zspan = await blintz.evaluate(async () => {
       const m = await import('/assets/js/studio/builder-model.js'), f = await import('/assets/js/studio/flatfold.js');
+      if (!f.heights) return Infinity; // an engine without ranked heights
       const z = [...f.heights(m.build(m.starts.blintz.ops).polys).values()];
       return Math.max(...z) - Math.min(...z);
     });
     const b = await box();
     check('the blintz lies flat in 3D: layers ranked, a thin z-span', zspan < 0.05 && b.h / b.w < 0.75, { zspan, ratio: +(b.h / b.w).toFixed(3) });
     const before = await blintz.$eval('.b-model', e => e.innerHTML);
-    await blintz.click('[data-turn="45"]');
+    if (await blintz.$('[data-turn="45"]')) await blintz.click('[data-turn="45"]');
     check('the orbit buttons turn the 3D view', (await blintz.$eval('.b-model', e => e.innerHTML)) !== before);
     await blintz.close();
   }
@@ -305,7 +318,7 @@ try {
     check('390: every visible builder button is at least 44px tall', !small.length, small);
     const weights = await page.evaluate(() => [...document.querySelectorAll('.b-list button')].map(b => `${b.getAttribute('aria-current') ? '*' : ''}${getComputedStyle(b).fontWeight}`));
     check('  list buttons are regular weight, the current ones bold', weights.every(w => w === '500' || w === '*700') && weights.includes('*700'), weights);
-    check('  the step caption isn\'t repeated under the strip, which lists every caption', await page.$eval('.b-step-cap', e => getComputedStyle(e).display) === 'none');
+    check('  the step caption isn\'t repeated under the strip, which lists every caption', await page.evaluate(() => { const e = document.querySelector('.b-step-cap'); return !!e && getComputedStyle(e).display === 'none'; }));
     await page.close();
   }
 
