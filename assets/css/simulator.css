@@ -1,3 +1,4 @@
+:root { --hot: #ff4620; } /* the strain scale's hottest color, also read by paper-gl.js */
 .simulator { padding-block: clamp(24px, 3vw, 40px) 36px; }
 .simulator .wrap, .strain-lab .wrap { --content: 1296px; }
 .sim-head { display: grid; align-items: end; column-gap: 32px; margin-bottom: 24px; }
@@ -38,11 +39,11 @@
 .sim-settings h3 { margin: 20px 0 0; padding-top: 16px; border-top: 1px solid var(--rule); }
 .sim-settings p { margin: 12px 0 0; font-size: .875rem; line-height: 1.45; color: var(--muted); }
 
-.sim-stage { background: var(--ink); color: var(--paper); border-radius: 16px; position: relative;
+.sim-stage { background: var(--ink); color: var(--paper); border-radius: 16px; position: relative; overflow: clip;
   display: grid; grid-template-rows: auto 1fr auto; min-height: clamp(390px, 54vh, 560px); padding: 14px 20px; }
-.sim-stage::before { content: ""; position: absolute; inset: 60% 12% 12%;
-  background: radial-gradient(ellipse, #00181599, transparent 70%); }
+.sim-shadow { position: absolute; background: radial-gradient(closest-side, #001815aa, transparent); pointer-events: none; }
 .sim-stage :focus-visible { outline-color: var(--mint); }
+.sim-stage canvas:focus-visible { outline-offset: -2px; }
 .sim-tools, .sim-caption { display: flex; align-items: center; gap: 6px; position: relative; }
 .sim-tools { font: 500 12px/1.5 var(--mono); text-transform: uppercase; color: var(--mint); }
 #turn-help { margin-right: auto; }
@@ -54,8 +55,21 @@
 .sim-stage canvas:active { cursor: grabbing; }
 .sim-caption { flex-wrap: wrap; justify-content: space-between; min-height: 44px; }
 .sim-caption h2 { margin: 0; font-size: clamp(1.375rem, 2.25vw, 2rem); }
-.heat { display: flex; justify-content: space-between; gap: 10px; color: var(--paper); font: 500 12px/1.5 var(--mono);
-  background: linear-gradient(90deg, var(--mint), var(--yellow), #ff4620) no-repeat top / 100% 6px; padding-top: 10px; }
+.sim-caption > :not(h2) { margin: 0; font: 500 12px/1.5 var(--mono); }
+.settling { color: var(--mint); text-transform: uppercase; margin-right: auto !important; }
+.settling::before { content: ""; display: inline-block; width: 7px; height: 7px; margin-right: 6px; border-radius: 50%;
+  background: currentColor; animation: settling 1s ease-in-out infinite alternate; }
+@keyframes settling { to { opacity: .25; } }
+@media (prefers-reduced-motion: reduce) { .settling::before { animation: none; } }
+.heat { min-width: 14rem; }
+.heat p { display: flex; justify-content: space-between; gap: 10px; padding-top: 10px; margin: 0;
+  background: linear-gradient(90deg, var(--mint), var(--yellow), var(--hot)) no-repeat top / 100% 6px; }
+.heat small { display: block; color: var(--mint); font-size: 11px; }
+.mv-key { display: flex; gap: 4px 14px; flex-wrap: wrap; padding: 4px 10px; border-radius: 8px; background: var(--paper); color: var(--ink); }
+.mv-key span { display: flex; gap: 6px; align-items: center; }
+.mv-key path { stroke-width: 2; fill: none; }
+.mv-key .M, .sim-map .M { stroke: var(--award-ink); stroke-dasharray: 9 3 2 4; }
+.mv-key .V, .sim-map .V { stroke: #006677; stroke-dasharray: 6 4; }
 
 .simulator .sim-controls { display: flex; align-items: center; gap: 12px; padding: 14px; }
 #play { width: 46px; padding: 0; flex: none; justify-content: center; }
@@ -65,21 +79,19 @@
 #fold { height: 44px; accent-color: var(--award-ink); cursor: pointer; flex: 1; min-width: 44px; margin: 0; }
 .sim-map > svg { display: block; width: 100%; height: 170px; margin: 14px auto; overflow: visible; }
 .sim-map path { stroke: var(--ink); stroke-width: 2; vector-effect: non-scaling-stroke; fill: none; }
-.sim-map .M { stroke: var(--award-ink); stroke-dasharray: 9 3 2 4; }
-.sim-map .V { stroke: #006677; stroke-dasharray: 6 4; }
 .sim-key, .sim-key span { display: flex; gap: 4px 8px; align-items: center; flex-wrap: wrap; }
 .sim-key { justify-content: space-between; color: var(--muted); font: 500 12px/1.5 var(--mono); }
 
 @media (max-width: 1099px) {
-  .workbench { grid-template-columns: minmax(0, 1fr) 244px; grid-template-rows: auto auto 1fr auto;
-    grid-template-areas: "patterns patterns" "stage settings" "stage map" "controls map"; }
+  .workbench { grid-template-columns: minmax(0, 1fr) 244px; grid-template-rows: auto 1fr auto auto;
+    grid-template-areas: "patterns patterns" "stage settings" "controls settings" "map settings"; }
   .simulator .sim-patterns { padding: 0; background: none; border: 0; }
   .sim-patterns :is(h2, small) { display: none; }
   .sim-patterns [role="group"] { display: flex; flex-wrap: wrap; gap: 6px; }
   .sim-patterns button { border-radius: 99px; padding: 8px 16px; background: var(--card); }
-  .sim-settings :is(h3, p) { display: none; }
   .sim-controls { align-self: start; }
   .sim-map > svg { height: 120px; }
+  .sim-key { justify-content: center; column-gap: 20px; }
 }
 @media (max-width: 799px) {
   .simulator { padding-top: 16px; }
@@ -87,13 +99,11 @@
   .simulator .sim-head .lede, #turn-help span, .sim-patterns button span { display: none; }
   .workbench { display: flex; flex-direction: column; gap: 12px; }
   .workbench .sheet { align-self: stretch; }
-  .sim-settings :is(h3, p) { display: block; }
   .sim-patterns button { padding: 8px 12px; }
   .sim-stage { min-height: 0; grid-template-rows: auto clamp(200px, 34vh, 360px) auto; padding: 12px 16px; }
   .simulator .sim-controls { gap: 8px; padding: 10px; }
   #reset { padding-inline: 12px; }
   .sim-map > svg { height: 200px; }
-  .sim-key { justify-content: center; column-gap: 20px; }
 }
 @media (max-width: 374px) {
   .sim-head .eyebrow { white-space: normal; }

@@ -25,6 +25,7 @@ css: simulator
       </div>
 
       <div class="sim-stage">
+        <div class="sim-shadow" hidden></div>
         <div class="sim-tools">
           <span id="turn-help">Drag to orbit<span> or use the arrow keys</span></span>
           <button type="button" data-turn="-45" aria-label="Orbit left 45 degrees">
@@ -36,8 +37,16 @@ css: simulator
         </div>
         <canvas tabindex="0" role="img" aria-label="Paper in 3D" aria-describedby="turn-help"></canvas>
         <div class="sim-caption">
-          <h2></h2>
-          <span class="heat" hidden><span>0%</span>Strain<span>2%+</span></span>
+          <h2>Waterbomb base</h2>
+          <p class="settling" hidden>Paper catching up</p>
+          <div class="heat" hidden>
+            <p></p>
+            <small>Strain scale for this model. Each pattern has its own.</small>
+          </div>
+          <div class="mv-key" hidden>
+            <span><svg width="30" height="8" aria-hidden="true"><path class="M" d="M0 4H30"/></svg>Mountain</span>
+            <span><svg width="30" height="8" aria-hidden="true"><path class="V" d="M0 4H30"/></svg>Valley</span>
+          </div>
         </div>
       </div>
       <div class="sheet sim-controls">
@@ -63,6 +72,7 @@ css: simulator
         </dl>
         <h3 class="eyebrow">Reading the model</h3>
         <p>The slider sets a target. At 50%, each crease aims for a right angle. The average shows how far the creases actually fold.</p>
+        <p>The Waterbomb base and Miura-ori stop at 99%. At 100% their layers share one plane, with none on top.</p>
         <p>Strain shows the largest change in edge length on each triangle. Warmer colors mean more strain.</p>
         <p>M / V marks mountain and valley folds with the same lines as the flat pattern.</p>
       </section>

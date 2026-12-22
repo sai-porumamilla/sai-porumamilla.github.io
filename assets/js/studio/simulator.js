@@ -4,6 +4,17 @@ import { createPaper, paperEdges } from './paper-gl.js';
 const $ = selector => document.querySelector(selector);
 const names = { waterbomb: 'Waterbomb base', miura: 'Miura-ori', hypar: 'Hypar' };
 const percent = value => (value * 100).toFixed(2) + '%';
+const share = value => +(value * 100).toPrecision(3) + '%';
+// At 100% these fold flat, every layer in one plane, and the model can't say which is on top.
+const flatFolds = new Set(['waterbomb', 'miura']);
+const BUILDER_TOP = .001; // builder models measured 0.02% to 0.4% while they move
+
+// Each model's strain colors run from 0 to a round number just above its worst recorded strain.
+function strainTop(sweep) {
+  if (!sweep) return BUILDER_TOP;
+  const peak = Math.max(...sweep.map(row => row.maxStrain)), step = 10 ** Math.floor(Math.log10(peak));
+  return [1, 2, 2.5, 5, 10].find(m => m * step >= peak) * step;
+}
 const degrees = value => value.toFixed(1) + '°';
 
 function svg(tag, attrs) {
@@ -26,18 +37,24 @@ function diagram({ v, f, edges }, name) {
   $('#triangles').textContent = f.length;
 }
 
-function workbench() {
+function workbench(sweeps) {
   const root = $('.workbench'), canvas = $('.sim-stage canvas'), status = $('#sim-status');
   const patterns = root.querySelectorAll('.sim-patterns button');
-  const slider = $('#fold'), play = $('#play'), back = $('.sim-back');
-  let id = 0, mesh, frame, name, draw, worker;
+  const slider = $('#fold'), play = $('#play'), back = $('.sim-back'), shadow = $('.sim-shadow');
+  let id = 0, mesh, frame, name, shown, draw, worker;
   let yaw = 35, pitch = 28, mode = 'paper', pending = 0;
 
   function redraw() {
     if (pending) return;
     pending = requestAnimationFrame(() => {
       pending = 0;
-      if (frame) draw(mesh, frame, mode, yaw, pitch);
+      if (!frame) return;
+      const floor = draw(mesh, frame, mode, yaw, pitch);
+      shadow.hidden = !floor;
+      if (floor) Object.assign(shadow.style, {
+        left: canvas.offsetLeft + floor.x - floor.rx + 'px', top: canvas.offsetTop + floor.y - floor.ry + 'px',
+        width: 2 * floor.rx + 'px', height: 2 * floor.ry + 'px', opacity: floor.alpha
+      });
     });
   }
   try {
@@ -59,7 +76,6 @@ function workbench() {
     return;
   }
   worker.onerror = unavailable;
-  window.addEventListener('resize', redraw);
   canvas.addEventListener('webglcontextlost', () => {
     stop();
     status.textContent = 'The 3D view lost its WebGL connection. Waiting for it to return.';
@@ -78,18 +94,22 @@ function workbench() {
     play.setAttribute('aria-label', 'Play fold');
     play.querySelector('path').setAttribute('d', 'M5 3L17 10L5 17Z');
   }
+  // With reduced motion, Play moves the target in quarters a second apart.
+  const calm = matchMedia('(prefers-reduced-motion: reduce)');
   function tick(now) {
-    const value = slider.valueAsNumber + direction;
-    if (now - last >= 45) {
+    if (now - last >= (calm.matches ? 1000 : 45)) {
       last = now;
+      const max = Number(slider.max), step = calm.matches ? 25 : 1;
+      const value = Math.max(0, Math.min(max, slider.valueAsNumber + direction * step));
       setFold(value);
-      if (value === 0 || value === 100) return stop();
+      if (value === 0 || value === max) return stop();
     }
     animation = requestAnimationFrame(tick);
   }
   play.onclick = () => {
     if (animation) return stop();
-    direction = slider.valueAsNumber === 100 ? -1 : 1;
+    last = 0;
+    direction = slider.value === slider.max ? -1 : 1;
     play.setAttribute('aria-label', 'Pause fold');
     play.querySelector('path').setAttribute('d', 'M4 3H8V17H4ZM12 3H16V17H12Z');
     animation = requestAnimationFrame(tick);
@@ -138,6 +158,7 @@ function workbench() {
     mode = button.value;
     for (const other of views) other.setAttribute('aria-pressed', other === button);
     $('.heat').hidden = mode !== 'strain';
+    $('.mv-key').hidden = mode !== 'mv';
     redraw();
   };
 
@@ -151,18 +172,20 @@ function workbench() {
     frame = null;
     status.textContent = '';
     back.hidden = !!pattern;
+    back.hash = '';
     name = names[pattern] || 'Builder model';
+    shown = pattern;
     for (const button of patterns) button.setAttribute('aria-pressed', button.value === pattern);
     const message = { type: 'load', id };
     if (pattern) message.pattern = pattern;
     else {
-      back.hash = 's=' + query.get('s');
       try {
         message.ops = decode(query.get('s'));
         if (!message.ops.length) throw new Error();
       } catch {
         return failed('This builder link has no readable steps. Choose another pattern.');
       }
+      back.hash = 's=' + query.get('s');
     }
     worker.postMessage(message);
     if (document.hidden) worker.postMessage({ type: 'pause' });
@@ -175,12 +198,19 @@ function workbench() {
   }
   worker.onmessage = ({ data }) => {
     if (data.id !== id) return;
-    if (data.type === 'error') return failed(data.message);
+    if (data.type === 'error') {
+      if (mesh?.id !== id) return failed(data.message);
+      stop();
+      return status.textContent = data.message; // the model so far stays on screen
+    }
     if (data.type === 'loaded') {
       // Builder sheets start white side up, the patterns colored side up.
-      mesh = { ...data, edges: paperEdges(data), whiteUp: data.start === 1 };
+      mesh = { ...data, edges: paperEdges(data), whiteUp: data.start === 1, top: strainTop(sweeps?.[shown]?.sweep) };
       diagram(mesh, name);
-      setFold(data.start * 100, false);
+      slider.max = flatFolds.has(shown) ? 99 : 100;
+      setFold(data.start * 100); // also undoes a target sent while this model loaded
+      $('.heat p').replaceChildren(...[0, mesh.top / 2, mesh.top].map((n, i) =>
+        Object.assign(document.createElement('span'), { textContent: share(n) + (i === 2 ? '+' : '') })));
       $('.sim-caption h2').textContent = name;
       canvas.setAttribute('aria-label', name + ' in 3D');
       root.classList.remove('sim-failed');
@@ -188,6 +218,7 @@ function workbench() {
       $('#sim-announcement').textContent = name + ' loaded.';
     } else if (data.type === 'frame') {
       frame = data;
+      $('.settling').hidden = data.stats.settled;
       $('#angle').textContent = degrees(data.stats.meanFoldDeg);
       $('#strain').textContent = percent(data.stats.maxStrain);
       redraw();
@@ -198,7 +229,6 @@ function workbench() {
   load();
 }
 
-workbench();
 
 const series = Object.keys(names);
 const colors = { waterbomb: '#b4321a', miura: '#006d78', hypar: '#6944ab' };
@@ -281,19 +311,13 @@ function chart(container, data, field, format, max, unit) {
   new ResizeObserver(draw).observe(plot);
 }
 
-async function lab() {
+function lab(data) {
   const root = $('.lab-data');
-  let data;
-  try {
-    const response = await fetch(new URL('./strain-data.json', import.meta.url));
-    if (!response.ok) throw new Error();
-    data = await response.json();
-  } catch {
-    root.hidden = false;
+  root.hidden = false;
+  if (!data) {
     root.textContent = 'The strain data could not load. Reload the page to try again.';
     return;
   }
-  root.hidden = false;
   const peak = Math.max(...series.flatMap(key => data[key].sweep.map(row => row.maxStrain)));
   chart($('#fold-plot'), data, 'meanFoldDeg', degrees, 180, '°');
   chart($('#strain-plot'), data, 'maxStrain', percent, Math.max(.02, Math.ceil(peak * 100) / 100), '%');
@@ -309,4 +333,7 @@ async function lab() {
   });
 }
 
-lab();
+// The workbench waits for the sweep too: it sets each pattern's strain scale.
+fetch(new URL('./strain-data.json', import.meta.url))
+  .then(response => (response.ok ? response.json() : null)).catch(() => null)
+  .then(data => { workbench(data); lab(data); });

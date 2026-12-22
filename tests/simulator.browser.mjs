@@ -23,6 +23,32 @@ const ready = page => page.waitForFunction(() => document.querySelector('#angle'
 const drawn = page => page.locator('canvas').screenshot();
 const target = page => page.locator('#fold').inputValue();
 const twoFrames = page => page.evaluate(() => new Promise(done => requestAnimationFrame(() => requestAnimationFrame(() => done()))));
+const settled = async page => {
+  await page.waitForTimeout(200);
+  await page.waitForSelector('.settling', { state: 'hidden', timeout: 15000 });
+  await twoFrames(page);
+};
+// The canvas's paper pixels: their bounding box, and how many are warm (yellow to red).
+async function paper(page) {
+  await page.evaluate(() => document.activeElement.blur()); // keep the focus ring out of the picture
+  const png = (await drawn(page)).toString('base64');
+  return page.evaluate(async png => {
+    const bitmap = await createImageBitmap(await (await fetch('data:image/png;base64,' + png)).blob());
+    const context = new OffscreenCanvas(bitmap.width, bitmap.height).getContext('2d');
+    context.drawImage(bitmap, 0, 0);
+    const { data, width, height } = context.getImageData(0, 0, bitmap.width, bitmap.height);
+    const box = [width, height, -1, -1];
+    let warm = 0;
+    for (let i = 0; i < data.length; i += 4) {
+      if (Math.abs(data[i] - 16) + Math.abs(data[i + 1] - 58) + Math.abs(data[i + 2] - 51) < 90) continue; // the stage's ink
+      const x = i / 4 % width, y = Math.floor(i / 4 / width);
+      if (Math.min(x, y, width - 1 - x, height - 1 - y) < 2) continue; // a fractional element edge can catch a neighbour
+      box[0] = Math.min(box[0], x); box[1] = Math.min(box[1], y); box[2] = Math.max(box[2], x); box[3] = Math.max(box[3], y);
+      if (data[i] > 200 && data[i + 2] < 185) warm++;
+    }
+    return { box, width, height, warm };
+  }, png);
+}
 
 async function controls() {
   const p = await open({ reducedMotion: 'reduce' });
@@ -59,25 +85,39 @@ async function controls() {
     new MutationObserver(() => angles.push(parseFloat(angle.textContent))).observe(angle, { childList: true });
   });
   await p.getByRole('slider', { name: 'Fold', exact: true }).fill('65');
+  await p.waitForSelector('.settling', { state: 'visible' });
   await p.waitForFunction(() => parseFloat(document.querySelector('#angle').textContent) > 10);
   await p.waitForFunction(() => angles.some(a => a > 80));
   assert.ok(await p.evaluate(() => angles.some(a => a > 0 && a < 80)), 'paper eases to the target');
+  await settled(p);
   assert.match(await p.locator('#strain').textContent(), /%$/);
   assert.equal(await p.locator('.sim-settings [aria-live]').count(), 0);
   await p.locator('#reset').click();
   assert.equal(await target(p), '0');
+  await p.evaluate(() => {
+    window.steps = [];
+    const fold = document.querySelector('#fold');
+    new MutationObserver(() => steps.push(fold.valueAsNumber)).observe(fold, { attributeFilter: ['aria-valuetext'] });
+  });
   await p.getByRole('button', { name: 'Play fold' }).click();
   await p.waitForFunction(() => document.querySelector('#fold').valueAsNumber > 1);
+  await p.waitForTimeout(1200);
   await p.getByRole('button', { name: 'Pause fold' }).click();
   const paused = await target(p);
   await p.waitForTimeout(250);
   assert.equal(await target(p), paused);
+  assert.deepEqual(await p.evaluate(() => steps), [25, 50], 'reduced motion plays in quarter steps');
   await p.locator('[value="hypar"]').click();
   await p.waitForSelector('.sim-caption h2:text("Hypar")');
   assert.equal(new URL(p.url()).hash, '#p=hypar');
   assert.equal(await target(p), '0');
   await p.locator('#fold').press('End');
+  assert.equal(await target(p), '100');
   await p.waitForFunction(() => parseFloat(document.querySelector('#strain').textContent) > .1);
+  await p.locator('[value="miura"]').click();
+  await p.waitForSelector('.sim-caption h2:text("Miura-ori")');
+  await p.locator('#fold').press('End');
+  assert.equal(await target(p), '99', 'flat folds stop short of one plane');
   await p.close();
 }
 
@@ -260,7 +300,108 @@ async function fallback(options, message) {
   await p.close();
 }
 
+// A crease on a layer 0.0005 behind another must not show through it, from any side.
+async function depth() {
+  const p = await open();
+  const result = await p.evaluate(async () => {
+    const { createPaper, paperEdges } = await import('/assets/js/studio/paper-gl.js');
+    const canvas = document.createElement('canvas');
+    canvas.style.cssText = 'position:fixed;inset:0;width:240px;height:240px';
+    document.body.append(canvas);
+    const draw = createPaper(canvas, () => {});
+    const gl = canvas.getContext('webgl2');
+    const v = [[-1, -1], [1, -1], [1, 1], [-1, 1], [-1, -1], [0, -1], [1, -1], [1, 1], [0, 1], [-1, 1]];
+    const f = [[0, 1, 2], [0, 2, 3], [4, 5, 8], [4, 8, 9], [5, 6, 7], [5, 7, 8]];
+    const frame = { positions: new Float32Array(v.flatMap(([x, y], i) => [x, y, i < 4 ? .0005 : 0])), strain: new Float32Array(6) };
+    function image(c, pitch, yaw) {
+      const mesh = { v, f, c };
+      draw({ ...mesh, edges: paperEdges(mesh) }, frame, 'paper', yaw, pitch);
+      const pixels = new Uint8Array(4 * canvas.width * canvas.height);
+      gl.readPixels(0, 0, canvas.width, canvas.height, gl.RGBA, gl.UNSIGNED_BYTE, pixels);
+      return pixels;
+    }
+    const changed = (pitch, yaw) => {
+      const plain = image({}, pitch, yaw), creased = image({ '5-8': 'M' }, pitch, yaw);
+      return plain.filter((n, i) => Math.abs(n - creased[i]) > 8).length;
+    };
+    return { bits: gl.getParameter(gl.DEPTH_BITS), above: changed(90, 0), tilted: changed(28, 35), below: changed(-90, 0), under: changed(-28, 35) };
+  });
+  assert.ok(result.bits >= 24, 'depth buffer bits');
+  assert.equal(result.above, 0, 'buried crease seen from above');
+  assert.equal(result.tilted, 0, 'buried crease seen at an angle');
+  assert.ok(result.below > 50 && result.under > 50, 'the crease shows on the side it is on');
+  await p.close();
+}
+
+// Each model gets a strain scale when it loads, and it holds while the paper folds.
+async function strainScale() {
+  const p = await open();
+  await ready(p);
+  await p.locator('[value="strain"]').click();
+  const legend = async () => (await p.locator('.heat p').innerText()).match(/[\d.]+(?=%)/g).map(Number);
+  const flat = await legend();
+  assert.equal(flat.length, 3);
+  assert.ok(flat[0] === 0 && flat[1] * 2 === flat[2] && flat[2] < .1, 'waterbomb scale ' + flat);
+  await p.locator('#fold').fill('50');
+  await settled(p);
+  assert.deepEqual(await legend(), flat, 'scale holds while folding');
+  assert.ok((await paper(p)).warm > 200, 'waterbomb strain shows color');
+  await p.locator('[value="miura"]').click();
+  await p.waitForSelector('.sim-caption h2:text("Miura-ori")');
+  assert.notDeepEqual(await legend(), flat, 'miura has its own scale');
+  assert.match(await p.locator('.heat').innerText(), /own/);
+  await p.close();
+}
+
+// One scale per model: the flat sheet keeps its width when tilted, and nothing clips.
+async function size() {
+  const p = await open({ location: url + '#p=miura' });
+  await ready(p);
+  const canvas = p.locator('canvas');
+  const side = (await paper(p)).box;
+  for (let i = 0; i < 5; i++) await canvas.press('ArrowUp');
+  const top = (await paper(p)).box;
+  assert.ok(Math.abs((side[2] - side[0]) - (top[2] - top[0])) <= 2, 'same width from the side and from above ' + side + ' ' + top);
+  assert.ok(await p.locator('.sim-shadow').isVisible());
+  for (let i = 0; i < 10; i++) await canvas.press('ArrowDown');
+  await p.locator('.sim-shadow').waitFor({ state: 'hidden' }); // none from below
+  await p.locator('#fold').fill('50');
+  await settled(p);
+  for (const turn of [0, 1, 2, 3]) {
+    for (const key of ['ArrowUp', 'ArrowDown']) {
+      for (let i = 0; i < 6; i++) await canvas.press(key);
+      const { box, width, height } = await paper(p);
+      assert.ok(box[0] > 3 && box[1] > 3 && box[2] < width - 4 && box[3] < height - 4, 'no clipping ' + box);
+    }
+    await p.getByRole('button', { name: /Orbit right/ }).click();
+  }
+  await p.close();
+}
+
+// A target sent while a new pattern loads must not leave the slider and the paper apart.
+async function race() {
+  const p = await open({ init: () => {
+    window.targets = [];
+    const post = Worker.prototype.postMessage;
+    Worker.prototype.postMessage = function (message, ...rest) {
+      if (message.type === 'target') targets.push(message.value);
+      return post.call(this, message, ...rest);
+    };
+    window.Worker = class extends Worker { // replies arrive late, as on a slow machine
+      set onmessage(handler) { super.onmessage = event => setTimeout(() => handler(event), window.lag || 0); }
+    };
+  } });
+  await ready(p);
+  await p.evaluate(() => { window.lag = 600; });
+  await p.locator('[value="miura"]').click();
+  await p.locator('#fold').fill('80');
+  await p.waitForSelector('.sim-caption h2:text("Miura-ori")');
+  assert.equal(await p.evaluate(() => targets.at(-1) * 100), Number(await target(p)));
+  await p.close();
+}
+
 const checks = {
+  depth, strainScale, size, race,
   controls, touch, links, charts, lifecycle,
   noJS: () => fallback({ javaScriptEnabled: false }, /Turn on JavaScript/),
   noGL: () => fallback({ init: () => { HTMLCanvasElement.prototype.getContext = () => null; } }, /needs WebGL2/),
