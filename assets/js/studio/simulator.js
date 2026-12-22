@@ -197,3 +197,114 @@ function workbench() {
 }
 
 workbench();
+
+const series = Object.keys(names);
+const colors = { waterbomb: '#b4321a', miura: '#006d78', hypar: '#6944ab' };
+
+function chart(container, data, field, format, max, unit) {
+  const plot = svg('svg', { 'aria-hidden': 'true' });
+  const readout = document.createElement('p');
+  readout.className = 'reading';
+  const range = document.createElement('input');
+  const steps = data.waterbomb.sweep;
+  range.type = 'range';
+  range.min = 0;
+  range.max = steps.length - 1;
+  range.value = Math.floor(steps.length / 2);
+  range.setAttribute('aria-label', container.querySelector('h3').textContent + ' by fold target');
+  container.append(plot, range, readout);
+
+  const left = 42, top = 14, bottom = 204;
+  let right, cursor;
+  function read() {
+    const i = range.valueAsNumber;
+    const fold = steps[i].fold;
+    const x = left + (right - left) * fold / 100;
+    cursor.setAttribute('x1', x);
+    cursor.setAttribute('x2', x);
+    const values = series.map(key => names[key] + ' ' + format(data[key].sweep[i][field]));
+    readout.replaceChildren('Fold ' + fold + '%', ...values.map((text, j) => {
+      const span = document.createElement('span');
+      span.textContent = text;
+      span.style.color = colors[series[j]];
+      return span;
+    }));
+    range.setAttribute('aria-valuetext', ['Fold ' + fold + '%', ...values].join(', '));
+  }
+  range.oninput = read;
+  plot.onpointermove = event => {
+    const x = event.clientX - plot.getBoundingClientRect().left;
+    range.value = Math.round((x - left) / (right - left) * (steps.length - 1));
+    read();
+  };
+
+  function draw() {
+    right = plot.clientWidth - 84;
+    const x = fold => left + (right - left) * fold / 100;
+    const y = value => bottom - (bottom - top) * value / max;
+    plot.replaceChildren();
+    function label(x, y, text, anchor = 'end', fill = 'currentColor') {
+      const node = svg('text', { x, y, 'text-anchor': anchor, fill });
+      node.textContent = text;
+      plot.append(node);
+    }
+    for (let i = 0; i <= 4; i++) {
+      const tick = i * max / 4;
+      plot.append(svg('line', { x1: left, x2: right, y1: y(tick), y2: y(tick), stroke: '#c3d3c9' }));
+      label(left - 6, y(tick) + 4, +(unit === '%' ? tick * 100 : tick).toFixed(2) + unit);
+      if (right - left > 165 || i % 2 === 0) label(x(25 * i), bottom + 21, 25 * i + '%', 'middle');
+    }
+    label((left + right) / 2, bottom + 42, 'Fold target', 'middle');
+    cursor = svg('line', { y1: top, y2: bottom, stroke: '#405f55', 'stroke-dasharray': '3 3' });
+    plot.append(cursor);
+
+    const ends = [];
+    for (const key of series) {
+      const points = data[key].sweep.map(row => [x(row.fold), y(row[field])]);
+      plot.append(svg('polyline', { points: points.join(' '), fill: 'none', stroke: colors[key], 'stroke-width': 2.5 }));
+      for (const [cx, cy] of points) plot.append(svg('circle', { cx, cy, r: 2.5, fill: colors[key] }));
+      ends.push({ key, y: points.at(-1)[1] });
+    }
+    // Separate labels where two patterns finish at nearly the same angle or strain.
+    ends.sort((a, b) => a.y - b.y);
+    let next = top;
+    ends.forEach(({ key, y }, i) => {
+      const row = Math.min(bottom - (ends.length - 1 - i) * 18, Math.max(next, y));
+      plot.append(svg('line', { x1: right, y1: y, x2: right + 10, y2: row, stroke: colors[key] }));
+      label(right + 13, row + 4, names[key].split(' ')[0], 'start', colors[key]);
+      next = row + 18;
+    });
+    read();
+  }
+  new ResizeObserver(draw).observe(plot);
+}
+
+async function lab() {
+  const root = $('.lab-data');
+  let data;
+  try {
+    const response = await fetch(new URL('./strain-data.json', import.meta.url));
+    if (!response.ok) throw new Error();
+    data = await response.json();
+  } catch {
+    root.hidden = false;
+    root.textContent = 'The strain data could not load. Reload the page to try again.';
+    return;
+  }
+  root.hidden = false;
+  const peak = Math.max(...series.flatMap(key => data[key].sweep.map(row => row.maxStrain)));
+  chart($('#fold-plot'), data, 'meanFoldDeg', degrees, 180, '°');
+  chart($('#strain-plot'), data, 'maxStrain', percent, Math.max(.02, Math.ceil(peak * 100) / 100), '%');
+  const body = root.querySelector('tbody');
+  data.waterbomb.sweep.forEach(({ fold }, i) => {
+    for (const key of series) {
+      const row = body.insertRow();
+      const { meanFoldDeg, maxStrain } = data[key].sweep[i];
+      for (const value of [fold + '%', names[key], degrees(meanFoldDeg), percent(maxStrain)]) {
+        row.insertCell().textContent = value;
+      }
+    }
+  });
+}
+
+lab();

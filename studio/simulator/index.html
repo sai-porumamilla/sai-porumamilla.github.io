@@ -78,4 +78,45 @@ css: simulator
     </div>
   </div>
 </section>
+
+<section class="band paper strain-lab" aria-labelledby="lab-title">
+  <div class="wrap">
+    <header class="sim-head">
+      <p class="eyebrow">Studio  /  Simulator  /  02 Strain lab</p>
+      <h2 id="lab-title">How well it folds</h2>
+      <p class="lede">Strain measures how much an edge stretches or shrinks. If an edge starts at 100 mm and stretches to 101 mm, that’s 1% strain.</p>
+    </header>
+    <div class="lab-data" hidden>
+      <div class="plots">
+        <section class="sheet" id="fold-plot">
+          <h3>Average fold angle</h3>
+          <p>How far the creases fold, in degrees.</p>
+        </section>
+        <section class="sheet" id="strain-plot">
+          <h3>Worst strain</h3>
+          <p>The largest change in any edge, as a percentage of its original length.</p>
+        </section>
+      </div>
+      <details>
+        <summary>View the data table</summary>
+        <table>
+          <caption class="sr-only">Average fold angle and worst strain at each fold target</caption>
+          <thead><tr><th scope="col">Fold</th><th scope="col">Pattern</th><th scope="col">Angle</th><th scope="col">Strain</th></tr></thead>
+          <tbody></tbody>
+        </table>
+      </details>
+    </div>
+    <div class="lab-notes">
+      <div>
+        <h3>Why the Hypar stalls</h3>
+        <p>The Waterbomb base and Miura-ori can fold along their creases while the panels stay flat. The Hypar can’t close without bending its flat panels. Push the slider higher and the strain rises while the fold angle barely changes.</p>
+      </div>
+      <div>
+        <h3>What the model leaves out</h3>
+        <p>The numbers come from a simplified simulation. They aren’t measurements of real paper. The model skips collision checks, so the paper can pass through itself.</p>
+        <p>Bar-and-hinge model after Liu and Paulino, with Amanda Ghassaei’s <a href="https://origamisimulator.org/">Origami Simulator</a> as the reference.</p>
+      </div>
+    </div>
+  </div>
+</section>
 <script type="module" src="{{ '/assets/js/studio/simulator.js' | relative_url }}"></script>
