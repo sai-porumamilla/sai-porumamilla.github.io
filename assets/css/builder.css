@@ -1,0 +1,152 @@
+/* Studio builder: fold by hand. Layout follows Figma frames M1 (desktop) and M5 (mobile). */
+.builder-hero { padding-block: clamp(24px, 3vw, 40px) 0; }
+.builder-hero .wrap, .builder-band .wrap { --content: 1296px; }
+.builder-hero .wrap { display: grid; column-gap: 2rem; align-items: end; }
+.builder-hero .eyebrow { color: var(--award-ink); }
+.builder-hero h1 { font-size: clamp(2.75rem, 2rem + 3.6vw, 4.5rem); margin: 0; }
+.builder-hero .lede { max-width: 40rem; margin: .75rem 0 0; font-size: clamp(1rem, .9rem + .4vw, 1.1875rem); }
+@media (min-width: 950px) {
+  .builder-hero .wrap { grid-template-columns: auto minmax(0, 1fr); }
+  .builder-hero .eyebrow { grid-column: 1 / -1; }
+  .builder-hero .lede { justify-self: end; margin: 0 0 .5rem; }
+}
+.builder-band { padding-block: 24px var(--band-pad); }
+.builder-nojs { margin: 0; }
+
+/* ---------- Layout ---------- */
+.builder { display: grid; gap: 16px; grid-template-columns: minmax(0, 1fr);
+  grid-template-areas: "views" "paper" "d3" "cp" "steps" "start"; }
+.builder[hidden] { display: none; }
+.builder > * { min-width: 0; }
+.b-views { grid-area: views; } .b-start { grid-area: start; } .b-paper { grid-area: paper; }
+.b-3d { grid-area: d3; } .b-cp { grid-area: cp; } .b-steps { grid-area: steps; }
+@media (max-width: 719px) {
+  .builder[data-view="flat"] :is(.b-3d, .b-cp),
+  .builder[data-view="3d"] :is(.b-paper, .b-cp),
+  .builder[data-view="pattern"] :is(.b-paper, .b-3d) { display: none; }
+}
+@media (min-width: 720px) {
+  .builder .b-views { display: none; }
+  .builder { grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-areas: "paper paper" "d3 cp" "steps steps" "start start"; }
+}
+@media (min-width: 1100px) {
+  .builder { grid-template-columns: 236px minmax(0, 1fr) 300px; grid-template-rows: auto 1fr auto;
+    grid-template-areas: "start paper d3" "start paper cp" "steps steps steps"; }
+}
+.builder .sheet { padding: 20px; border-radius: 16px; }
+.builder .eyebrow { color: var(--award-ink); font-size: 12px; font-family: var(--mono); margin: 0 0 12px; }
+.builder button:not(.btn) { font: 700 14px/18px var(--sans); color: var(--ink); cursor: pointer; }
+.builder [hidden] { display: none !important; }
+
+/* Pill buttons: the view switch and the fold tools */
+.b-views, .b-seg { display: flex; flex-wrap: wrap; gap: 6px; }
+.b-views { padding: 4px; background: var(--card); border: 1px solid var(--rule); border-radius: 999px; }
+.b-views button { flex: 1; min-height: 44px; border: 0; border-radius: 999px; background: none; }
+.b-seg button { min-height: 40px; padding: 0 14px; border: 1px solid var(--rule); border-radius: 999px; background: var(--card); }
+.b-seg button:hover:enabled { border-color: var(--ink); }
+.builder :is(.b-views, .b-seg) [aria-pressed="true"] { background: var(--ink); border-color: var(--ink); color: var(--paper); }
+.b-seg button:disabled { color: #5d756c; background: var(--paper); cursor: default; }
+
+/* ---------- Start from and branches ---------- */
+.b-start h3.eyebrow, .b-start h2:not(:first-child) { margin-top: 20px; padding-top: 16px; border-top: 1px solid var(--rule); }
+.b-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; }
+.b-list button { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; width: 100%;
+  min-height: 40px; padding: 8px 12px; border: 0; border-radius: 8px; background: none; text-align: left; font-weight: 500; }
+.b-list button:hover { background: var(--mint-soft); }
+.b-list span { font: 500 11px/16px var(--mono); color: var(--muted); white-space: nowrap; }
+.b-branches button { flex-direction: column; align-items: flex-start; gap: 0; }
+.b-branches span { white-space: normal; }
+.b-branches [aria-current="true"] { background: var(--mint); box-shadow: inset 3px 0 0 var(--vermilion); font-weight: 700; }
+.b-note { margin: 16px 0 0; font-size: .8125rem; line-height: 1.45; color: var(--muted); }
+@media (min-width: 720px) and (max-width: 1099px) {
+  .b-start { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); column-gap: 24px; align-content: start; }
+  .b-start > * { grid-column: 1; }
+  .b-start > h3, .b-start > h3 + ul { grid-column: 2; }
+  .b-start > h3 { grid-row: 1; margin-top: 0; padding-top: 0; border: 0; }
+  .b-start > h3 + ul { grid-row: 2; }
+  .b-start > h2:nth-of-type(2), .b-branches, .b-note { grid-column: 3; }
+  .b-start > h2:nth-of-type(2) { grid-row: 1; margin-top: 0; padding-top: 0; border: 0; }
+  .b-branches { grid-row: 2; } .b-note { grid-row: 3; }
+}
+
+/* ---------- The paper ---------- */
+.b-paper { display: flex; flex-direction: column; gap: 12px; }
+.b-tools { display: flex; flex-wrap: wrap; gap: 8px 16px; }
+.b-editing { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 0;
+  padding: 6px 6px 6px 14px; border-radius: 999px; background: var(--mint); font-weight: 700; font-size: .875rem; }
+.b-editing button { min-height: 36px; padding: 0 14px; border: 0; border-radius: 999px; background: var(--card); }
+.b-canvas { display: block; width: 100%; aspect-ratio: 1; max-height: min(72vh, 620px); margin-inline: auto; touch-action: none; cursor: crosshair;
+  border-radius: 12px; background: radial-gradient(circle, #c3d3c9 1px, transparent 1.5px) 0 0 / 24px 24px; }
+.b-canvas:focus-visible { outline: 3px solid var(--ink); outline-offset: 2px; }
+.b-canvas:focus:not(:focus-visible) { outline: none; }
+.builder svg polygon { stroke: var(--ink); stroke-width: 1.5; stroke-linejoin: round; vector-effect: non-scaling-stroke; }
+.front { fill: var(--vermilion); }
+.back { fill: #f4ecd6; }
+.ghost { fill: rgb(255 99 60 / .16); stroke: var(--award-ink) !important; stroke-dasharray: 4 4; }
+.b-line { stroke-width: 2.5; vector-effect: non-scaling-stroke; }
+.b-line.V { stroke: #008c7e; stroke-dasharray: 9 6; }
+.b-line.M { stroke: var(--award-ink); stroke-dasharray: 12 4 2 4; }
+.b-line.refused { stroke: #6b7f77; stroke-dasharray: 3 5; }
+.b-line.old { stroke: #6b7f77; stroke-dasharray: 2 6; }
+.b-handle { fill: var(--card); stroke: var(--ink); stroke-width: 1.5; vector-effect: non-scaling-stroke; pointer-events: none; }
+.b-grab { fill: var(--vermilion); stroke: var(--card); stroke-width: 2; vector-effect: non-scaling-stroke; }
+.b-land { fill: none; stroke: var(--ink); stroke-width: 2.5; vector-effect: non-scaling-stroke; }
+.b-cursor { fill: none; stroke: var(--ink); stroke-width: 2; stroke-dasharray: 3 3; vector-effect: non-scaling-stroke; }
+.b-hint { margin: 0; min-height: 2.6em; font: 500 12px/1.5 var(--mono); color: var(--muted); }
+.b-status { margin: 0; font-size: .9375rem; line-height: 1.4; }
+.b-status:not(:empty) { padding: 10px 14px; border-radius: 8px; background: var(--mint-soft); }
+.b-status.refused { background: #fff1e8; box-shadow: inset 3px 0 0 var(--award-ink); }
+
+/* ---------- 3D preview and crease pattern ---------- */
+.b-3d { display: flex; flex-direction: column; padding: 20px; border-radius: 16px; background: var(--ink); }
+.b-3d .eyebrow { color: var(--mint); }
+.b-model { display: block; width: 100%; flex: 1; min-height: 220px; max-height: 360px; }
+.builder .b-model polygon { stroke: #103a3399; stroke-width: .9; }
+.b-cp-body { display: flex; flex-wrap: wrap; gap: 16px; align-items: center; }
+.b-pattern { flex: 1 1 150px; max-width: 240px; aspect-ratio: 1; }
+.b-pattern .b-edge { fill: var(--card); }
+.b-pattern line, .b-legend path { fill: none; vector-effect: non-scaling-stroke; }
+.mountain { stroke: var(--award-ink); stroke-width: 1.5; stroke-dasharray: 6 2 1 2; }
+.valley { stroke: #008c7e; stroke-width: 1.5; stroke-dasharray: 5 3; }
+.precrease { stroke: #7f8f88; stroke-width: 1; }
+.b-pattern .newest { stroke-width: 3.5; }
+.b-legend { list-style: none; margin: 0 0 10px; padding: 0; display: grid; gap: 4px; font: 500 12px/1.5 var(--mono); color: var(--muted); }
+.b-legend li { display: flex; align-items: center; gap: 8px; }
+.b-legend path { stroke-width: 2; }
+.b-count { margin: 0; font-size: .8125rem; line-height: 1.45; color: var(--muted); max-width: 22ch; }
+
+/* ---------- Steps and share ---------- */
+.b-steps { display: grid; gap: 4px 24px; grid-template-columns: minmax(0, 1fr); }
+.b-strip { position: relative; list-style: none; margin: 0; padding: 4px; display: flex; gap: 8px; overflow-x: auto; }
+.b-strip button { position: relative; display: block; width: 88px; height: 64px; padding: 0; border: 1px solid var(--rule); border-radius: 10px; background: var(--card); }
+.b-strip button:hover { border-color: var(--ink); }
+.b-strip [aria-current="step"] { background: var(--mint); border: 2px solid #008c7e; }
+.b-strip svg { position: absolute; inset: 14px 10px 6px 26px; width: calc(100% - 36px); height: calc(100% - 20px); }
+.b-n { position: absolute; top: 4px; left: 7px; font: 500 10px/14px var(--mono); }
+.b-t { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.b-caption { min-width: 0; }
+.b-step { margin: 12px 0 2px; font-weight: 700; font-size: 1.0625rem; line-height: 1.35; }
+.b-step-note { margin: 0; font-size: .875rem; color: var(--muted); }
+.b-step-actions, .b-share { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0 0; }
+.b-step-actions .btn, .b-share .btn { min-height: 42px; font-size: 14px; }
+.b-share { align-self: end; }
+@media (min-width: 900px) {
+  .b-steps { grid-template-columns: minmax(0, 1fr) auto; }
+  .b-steps > h2, .b-strip { grid-column: 1 / -1; }
+}
+
+/* Phones (M5b): the steps read as a list with their captions */
+@media (max-width: 719px) {
+  .builder .sheet { padding: 16px; }
+  .b-tools { gap: 8px; }
+  .b-seg button { padding: 0 12px; }
+  .b-strip { flex-direction: column; overflow: visible; padding: 0; gap: 0; }
+  .b-strip li + li { border-top: 1px solid var(--rule); }
+  .b-strip button { display: grid; grid-template-columns: 40px 64px minmax(0, 1fr); align-items: center; gap: 10px;
+    width: 100%; height: auto; min-height: 64px; padding: 8px 10px; border: 0; text-align: left; font-weight: 500; }
+  .b-strip [aria-current="step"] { border: 1px solid #008c7e; font-weight: 700; }
+  .b-strip svg, .b-n, .b-t { position: static; inset: auto; width: auto; height: auto; overflow: visible; clip: auto; white-space: normal; }
+  .b-strip svg { width: 56px; height: 48px; }
+  .b-n { color: var(--award-ink); font-size: 12px; }
+  .b-3d, .b-model { min-height: 300px; }
+}

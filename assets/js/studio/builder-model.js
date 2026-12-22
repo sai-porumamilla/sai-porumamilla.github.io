@@ -164,6 +164,9 @@ function references(st) {
     l => { const { t, c } = canon(l); return t.toFixed(5) + ':' + c.toFixed(5); });
   return { corners, mids, segs, lines };
 }
+// The points a keyboard cursor can jump between, in reading order.
+export const landmarks = st => { const { corners, mids } = references(st);
+  return [...corners, ...mids].sort((a, b) => b[1] - a[1] || a[0] - b[0]); };
 const inside = (q, v) => q.pts.every((a, i) => cross(sub(q.pts[(i + 1) % q.pts.length], a), sub(v, a)) >= -1e-9);
 
 // The point a drag picks up: the nearest corner within tol, else the spot itself if it is on the paper.
