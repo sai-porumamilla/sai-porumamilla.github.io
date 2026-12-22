@@ -25,6 +25,7 @@ fold_tree: true
 
     <div class="fold-workspace">
       <div class="sheet fold-panel">
+        <noscript><p class="fold-nojs">Turn on JavaScript to select a fold and rotate the model.</p></noscript>
         <fieldset disabled aria-labelledby="branch-label">
           <p class="eyebrow" id="branch-label">Choose a branch</p>
           <ul class="branches">
@@ -84,6 +85,9 @@ fold_tree: true
           </div>
         </div>
         <svg class="fold-model" viewBox="-280 -230 560 460" role="img" aria-label="Folded paper crane">
+          <filter id="fold-blur"><feGaussianBlur stdDeviation="14"/></filter>
+          <ellipse class="fold-shadow" cx="0" cy="99" rx="160" ry="66" filter="url(#fold-blur)"/>
+          <g class="fold-faces">
           <!-- The crane at yaw 35°, as tree.js draws it, for browsers without JavaScript. -->
           <polygon fill="#f65e39" points="-32,22 40,42 101,-119"/>
           <polygon fill="#cb4829" points="-28,71 -32,40 -170,-120"/>
@@ -106,6 +110,7 @@ fold_tree: true
           <polygon fill="#ab371d" points="173,-57 181,-43 217,-14"/>
           <polygon fill="#db502f" points="181,-43 175,-39 217,-14"/>
           <polygon fill="#d34c2c" points="173,-57 175,-39 217,-14"/>
+          </g>
         </svg>
         <div class="fold-info">
           <div>
@@ -124,7 +129,6 @@ fold_tree: true
         </div>
       </div>
     </div>
-    <noscript><p>Turn on JavaScript to select a fold and rotate the model.</p></noscript>
     <ul class="fold-legend" aria-label="Crease key">
       <li><svg width="40" height="8" aria-hidden="true"><path class="mountain" d="M0 4H40"/></svg>Mountain</li>
       <li><svg width="40" height="8" aria-hidden="true"><path class="valley" d="M0 4H40"/></svg>Valley</li>

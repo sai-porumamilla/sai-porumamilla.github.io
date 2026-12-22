@@ -4,6 +4,7 @@ const tree = document.querySelector('.fold-tree');
 const branches = tree.querySelector('fieldset');
 const buttons = [...branches.querySelectorAll('button')];
 const viewport = tree.querySelector('.fold-model');
+const faceGroup = viewport.querySelector('.fold-faces');
 const yawLabel = tree.querySelector('.fold-yaw');
 const crane = branches.querySelector('[value="crane"]');
 const compact = matchMedia('(max-width: 539px)');
@@ -63,7 +64,7 @@ function project({ points, faces }) {
     return { depth, polygon };
   });
   polygons.sort((a, b) => a.depth - b.depth);
-  viewport.replaceChildren(...polygons.map(face => face.polygon));
+  faceGroup.replaceChildren(...polygons.map(face => face.polygon));
   yawLabel.textContent = yaw + '°';
   tree.style.setProperty('--yaw', yaw + 'deg');
 }

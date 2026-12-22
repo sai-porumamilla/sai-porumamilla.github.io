@@ -15,21 +15,23 @@
 .fold-head { align-items: end; margin-bottom: 2rem; }
 .fold-head h2 { font-size: clamp(2.5rem, 5vw, 4.25rem); line-height: 1.1; margin: 0; }
 .fold-head .lede { margin: 0; max-width: 58ch; font-size: clamp(1rem, 1.6vw, 1.3125rem); }
-.fold-head .eyebrow, .fold-panel fieldset > .eyebrow { color: var(--award-ink); }
-.fold-panel, .fold-view { border-radius: 24px; }
-.fold-panel { padding: 26px; background: #fffdec; }
+.fold-head .eyebrow { color: var(--award-ink); }
+.fold-panel fieldset > .eyebrow, .fold-nojs { color: var(--muted); }
+.fold-nojs { margin: 0 0 20px; font-size: .9375rem; }
+.fold-panel, .fold-view { border-radius: 16px; }
+.fold-panel { padding: 26px; }
 .fold-panel fieldset { border: 0; min-width: 0; padding: 0; margin: 0; }
 .fold-panel fieldset > .eyebrow { margin-bottom: 24px; }
 .branches, .branches ul { list-style: none; margin: 0; padding: 0; }
 .branches button {
-  border: 0; border-radius: 99px; color: var(--ink); background: var(--paper); padding: 10px 14px;
+  border: 1px solid var(--rule); border-radius: 99px; color: var(--ink); background: var(--paper); padding: 9px 13px;
   cursor: pointer; font: 700 .875rem/18px var(--sans); text-align: left; white-space: nowrap;
 }
 .branches button:disabled { opacity: 1; cursor: default; }
-.branches button:enabled:hover { box-shadow: inset 0 0 0 1px var(--ink); }
-.branches > li > button { background: #f3e6c6; }
+.branches button:enabled:hover { border-color: var(--ink); }
+.branches > li > button { background: var(--card); }
 .branches .on-path > button { background: var(--mint); text-decoration: underline; text-underline-offset: 3px; }
-.branches .on-path > [aria-current="true"] { background: var(--ink); color: var(--paper); text-decoration: none; }
+.branches .on-path > [aria-current="true"] { background: var(--ink); border-color: var(--ink); color: var(--paper); text-decoration: none; }
 .fold-columns, .fold-notes { color: var(--muted); }
 .fold-columns { display: grid; grid-template-columns: 1fr 136px 128px; font-size: 11px; margin: 20px 0 12px; border-top: 1px solid var(--rule); padding-top: 14px; }
 .fold-notes h3 { color: var(--ink); margin-bottom: 0; font-size: 1.75rem; }
@@ -37,6 +39,7 @@
 
 /* The flexible segment after each parent meets the elbow before its children. */
 @media (min-width: 540px) {
+  .fold-panel fieldset, .fold-columns { max-width: 418px; }
   .branches { --gap: 18px; --mid: 19px; --line: 1px solid #9aaea2; }
   .branches li { display: flex; align-items: flex-start; }
   .branches li + li { margin-top: var(--gap); }
@@ -56,16 +59,11 @@
   position: relative; isolation: isolate; overflow: hidden; background: var(--ink); color: var(--mint);
   display: flex; flex-direction: column; justify-content: space-between; padding: 18px 28px 28px;
 }
-.fold-view::before, .fold-view::after { content: ""; position: absolute; z-index: -2; top: 68%; left: 50%; }
 .fold-view::before {
-  width: 760px; height: 760px;
+  content: ""; position: absolute; z-index: -1; top: 68%; left: 50%; width: 760px; height: 760px;
   background-image: linear-gradient(#bdeddd35 1.5px, transparent 1.5px), linear-gradient(90deg, #bdeddd35 1.5px, transparent 1.5px);
   background-size: 10% 10%;
-  transform: translate(-50%, -50%) perspective(1050px) rotateX(64deg) rotateZ(35deg);
-}
-.fold-view::after {
-  width: 34%; height: 12%; background: #031f1acf; border-radius: 50%; filter: blur(10px);
-  transform: translate(-50%, -50%) rotate(12deg);
+  transform: translate(-50%, -50%) perspective(1050px) rotateX(64deg) rotateZ(var(--yaw, 35deg));
 }
 .fold-info > div:last-child { flex: none; }
 .fold-tools, .fold-info { display: flex; justify-content: space-between; gap: 12px; align-items: center; }
@@ -79,17 +77,15 @@
 .fold-orbit svg { width: 22px; fill: none; stroke: currentColor; stroke-width: 2; vertical-align: middle; }
 .fold-orbit button:hover { background: #ffffff35; }
 .fold-orbit button:focus-visible { outline-color: var(--paper); }
-.fold-model {
-  position: absolute; left: 50%; top: 48%; width: min(88%, 560px); height: 71%;
-  transform: translate(-50%, -50%); stroke: #103a3399; stroke-width: .9; stroke-linejoin: round; z-index: -1;
-}
+.fold-model { flex: 1 1 0; min-height: 0; width: 100%; margin: 8px 0; stroke: #103a3399; stroke-width: .9; stroke-linejoin: round; }
+.fold-shadow { fill: #031f1a; opacity: .8; stroke: none; }
 .fold-info { align-items: end; }
 .fold-info .eyebrow { margin-bottom: 5px; font-size: 11px; }
 .fold-lineage { font-weight: 700; line-height: 1.32; color: var(--card); margin: 0; }
 .fold-kind { margin: 6px 0 0; font-size: .9375rem; }
-.fold-pattern { display: block; width: clamp(80px, 8vw, 112px); background: #fffdec; }
+.fold-pattern { display: block; width: clamp(80px, 8vw, 112px); background: var(--card); border: 1px solid var(--rule); }
 .fold-tree :is(.fold-pattern, .fold-legend) path { vector-effect: non-scaling-stroke; fill: none; }
-.mountain { stroke: var(--vermilion); stroke-width: 2; stroke-dasharray: 6 2 1 2; }
+.mountain { stroke: var(--award-ink); stroke-width: 2; stroke-dasharray: 6 2 1 2; }
 .valley { stroke: #008c7e; stroke-width: 2; stroke-dasharray: 5 3; }
 .precrease { stroke: #7f8f88; }
 .fold-legend {
@@ -102,30 +98,33 @@
   .fold-tree .wrap { --gutter: 5vw; }
 }
 @media (max-width: 1199px) {
-  .fold-tools .eyebrow span:first-child { display: none; }
-}
-@media (max-width: 999px) {
   .fold-head, .fold-workspace { grid-template-columns: minmax(0, 1fr); gap: 20px; }
   .fold-head { gap: 6px; margin-bottom: 24px; }
-  .fold-view { grid-row: 1; min-height: 450px; }
-  .fold-model { width: 100%; }
+  .fold-view { grid-row: 1; min-height: clamp(440px, 52vw, 560px); }
+}
+@media (min-width: 760px) and (max-width: 1199px) {
+  .fold-panel { display: grid; grid-template-columns: 418px minmax(0, 1fr); column-gap: clamp(24px, 4vw, 48px); }
+  .fold-panel > * { grid-column: 1; }
+  .fold-panel > .fold-notes { grid-column: 2; grid-row: 1 / span 3; }
+}
+@media (max-width: 999px) {
+  .fold-tools .eyebrow span:first-child { display: none; }
 }
 @media (max-width: 539px) {
-  .fold-head .lede span, .fold-head .eyebrow span { display: none; }
+  .fold-head .lede span { display: none; }
   .fold-panel { background: none; border: none; padding: 0; }
   .fold-panel fieldset > .eyebrow { margin-bottom: .5rem; }
-  .fold-columns, .fold-kind, .fold-info .eyebrow { display: none; }
-  .branches button { width: 100%; border-radius: 10px; background: #fffdec; font-weight: 500; }
-  .branches > li > button { background: #fffdec; }
+  .fold-columns, .fold-kind { display: none; }
+  .branches button { width: 100%; border-radius: 10px; background: var(--card); font-weight: 500; }
   fieldset:enabled .branches > li > button::after { content: "▸" / ""; float: right; }
   fieldset:enabled .branches > li.on-path > button::after { content: "▾" / ""; }
   .branches li li button { padding-left: 28px; }
   .branches li li li button { padding-left: 42px; }
   .branches li + li, .branches ul { margin-top: 4px; }
   fieldset:enabled .branches > li:not(.on-path) > ul { display: none; }
-  .branches .on-path > button { font-weight: 700; box-shadow: inset 4px 0 var(--vermilion); }
+  .branches .on-path > button { font-weight: 700; text-decoration: none; border-left: 4px solid var(--vermilion); }
   .fold-notes { margin-top: 16px; }
-  .fold-view { min-height: 320px; padding: 12px 16px 16px; border-radius: 20px; }
+  .fold-view { min-height: 440px; padding: 12px 16px 16px; }
   .fold-view::before { width: 440px; height: 440px; }
   .fold-view .eyebrow { white-space: normal; font-size: 10px; }
   .fold-lineage { font-size: .875rem; }
