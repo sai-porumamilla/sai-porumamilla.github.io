@@ -1,4 +1,4 @@
-import { models, patterns } from './models.js';
+import { models, patterns, sides } from './models.js';
 
 const tree = document.querySelector('.fold-tree');
 const branches = tree.querySelector('fieldset');
@@ -11,9 +11,36 @@ const pitch = 26 * Math.PI / 180;
 let yaw = 35;
 let selected;
 
+const dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
+const unit = v => v.map(n => n / Math.hypot(...v));
+
+// Blend a side's shadow color toward its lit color.
+function shade([lit, dark], amount) {
+  const channel = (hex, i) => parseInt(hex.slice(1 + 2 * i, 3 + 2 * i), 16);
+  return '#' + [0, 1, 2].map(i => Math.round(channel(dark, i) + (channel(lit, i) - channel(dark, i)) * amount)
+    .toString(16).padStart(2, '0')).join('');
+}
+
+// The face's normal by Newell's method, which holds for quads that are not quite flat.
+function normal(vertices) {
+  const n = [0, 0, 0];
+  vertices.forEach((a, i) => {
+    const b = vertices[(i + 1) % vertices.length];
+    n[0] += (a[1] - b[1]) * (a[2] + b[2]);
+    n[1] += (a[2] - b[2]) * (a[0] + b[0]);
+    n[2] += (a[0] - b[0]) * (a[1] + b[1]);
+  });
+  return unit(n);
+}
+
 function project({ points, faces }) {
   const angle = yaw * Math.PI / 180;
   const cos = Math.cos(angle), sin = Math.sin(angle);
+  // The light follows the camera, from above and to the left, so every angle reads the same way.
+  const toward = [sin * Math.cos(pitch), Math.sin(pitch), cos * Math.cos(pitch)];
+  const up = [-sin * Math.sin(pitch), Math.cos(pitch), -cos * Math.sin(pitch)];
+  const right = [cos, 0, -sin];
+  const light = unit([0, 1, 2].map(i => 0.35 * toward[i] + 0.8 * up[i] - 0.6 * right[i]));
   const projected = points.map(([x, height, z]) => {
     const distance = x * sin + z * cos;
     const depth = distance * Math.cos(pitch) + (height - 115) * Math.sin(pitch);
@@ -26,11 +53,12 @@ function project({ points, faces }) {
   });
 
   // Paint the far faces first, using the mean depth of their vertices.
-  const polygons = faces.map(([fill, ...indices]) => {
+  const polygons = faces.map(([side, ...indices]) => {
     const vertices = indices.map(i => projected[i]);
     const depth = vertices.reduce((sum, v) => sum + v.depth, 0) / vertices.length;
     const polygon = document.createElementNS('http://www.w3.org/2000/svg', 'polygon');
-    polygon.setAttribute('fill', fill);
+    const lighting = Math.abs(dot(normal(indices.map(i => points[i])), light));
+    polygon.setAttribute('fill', shade(sides[side], 0.15 + 0.85 * lighting));
     polygon.setAttribute('points', vertices.map(v => Math.round(v.x) + ',' + Math.round(v.y)).join(' '));
     return { depth, polygon };
   });
