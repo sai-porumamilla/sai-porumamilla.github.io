@@ -36,7 +36,12 @@ function tick() {
   timer = 0;
   const now = performance.now(), ms = Math.min(50, now - last); // after a stall, catch up slowly
   last = now;
-  const moving = sim.advance(ms);
+  let moving;
+  try { moving = sim.advance(ms); } catch (e) { // the paper tangled or jammed: stop, and say so
+    sim = null;
+    postMessage({ type: 'error', id, message: e.message || String(e) });
+    return;
+  }
   frame();
   due = Math.max(due + FRAME_MS, performance.now()); // on a fixed beat, unless it fell behind
   if (moving) timer = setTimeout(tick, due - performance.now());

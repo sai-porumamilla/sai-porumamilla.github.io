@@ -239,6 +239,14 @@ if (!isMainThread && workerData.cycle) {
   });
   assert.ok(cycledOk + guarded >= 60, `only ${cycledOk + guarded} cycled models simulate`);
 
+  // 8. a fold the paper can't make stops with a SimError instead of settling wrong: the cup
+  //    with its steps in reverse order jams, the reviewer's model with every step at once tangles
+  { const cup = fromOps(starts.cup.ops), review = fromOps(tangled[0]);
+    for (const [p, why] of [[{ ...cup, stage: Object.fromEntries(Object.entries(cup.stage).map(([e, s]) => [e, cup.stages - 1 - s])) }, /jammed/], [{ ...review, stage: {} }, /tangled/]]) {
+      const sim = createSim(p);
+      assert.throws(() => { for (const t of [0, 1, 0]) { sim.setTarget(t); while (sim.advance(1e9)); } }, e => e instanceof SimError && why.test(e.message) && /^[A-Z].*\.$/.test(e.message));
+    } }
+
   console.log(`all checks pass in ${((performance.now() - t0) / 1000).toFixed(1)} s (${simulated}/${random.length} random models simulate, the rest refuse; ${cycledOk} of ${cycledOk + guarded} models fold, open and fold again cleanly, ${guarded} stopped)`);
   console.log('0 → 90%: ' + timing.join('; '));
 }

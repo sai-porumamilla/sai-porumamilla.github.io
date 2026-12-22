@@ -22,6 +22,8 @@ const SETTLED_SPEED = 1e-4; // sheet widths per unit of sim time
 // crease is further than this from its goal. On 216 seeded random models, 0.5 and 0.35 kept
 // every one clean through fold, open and fold again; 0.7 let one tangle.
 const LAG = 0.5; // radians
+const LANDED = 0.05; // radians: a settled step sits this close to its goal, or the paper jammed
+const MAX_STRAIN = 0.1; // paper stretched further than this has tangled
 const TAU = 2 * Math.PI;
 const key = (a, b) => (a < b ? `${a}-${b}` : `${b}-${a}`);
 
@@ -163,6 +165,7 @@ export function createSim(p) {
     const a = 3 * ba[e], b = 3 * bb[e];
     return Math.abs(Math.hypot(x[b] - x[a], x[b + 1] - x[a + 1], x[b + 2] - x[a + 2]) - bL[e]) / bL[e];
   };
+  const worstStrain = () => { let m = 0; for (let e = 0; e < nb; e++) m = Math.max(m, strainOf(e)); return m; };
   const still = () => { let m = 0; for (let i = 0; i < 3 * n; i++) m = Math.max(m, Math.abs(vel[i])); return m < SETTLED_SPEED; };
 
   const sim = {
@@ -179,7 +182,11 @@ export function createSim(p) {
       for (let t = ms * SIM_PER_MS, s = 1; t > 0; t -= dt, s++) {
         step();
         if (s % 32) continue;
-        if (pct === target && still()) { settled = true; break; }
+        if (worstStrain() > MAX_STRAIN) throw new SimError('The paper tangled up while folding, so this model can’t be simulated.');
+        if (still()) {
+          if (behind > (pct === target ? LANDED : LAG)) throw new SimError('The paper jammed while folding, so this model can’t be simulated.');
+          if (pct === target) { settled = true; break; }
+        }
         if (performance.now() > until) break;
       }
       sim.positions.set(x);
@@ -192,10 +199,9 @@ export function createSim(p) {
       return out;
     },
     stats() {
-      let sum = 0, nc = 0, worst = 0;
+      let sum = 0, nc = 0;
       for (let e = 0; e < nh; e++) if (crease[e]) { sum += Math.abs(last[e]); nc++; }
-      for (let e = 0; e < nb; e++) worst = Math.max(worst, strainOf(e));
-      return { target, fold: pct, meanFoldDeg: nc ? sum / nc * 180 / Math.PI : 0, maxStrain: worst, settled, steps, dt };
+      return { target, fold: pct, meanFoldDeg: nc ? sum / nc * 180 / Math.PI : 0, maxStrain: worstStrain(), settled, steps, dt };
     },
   };
   sim.positions.set(x);
