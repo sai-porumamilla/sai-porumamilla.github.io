@@ -2,14 +2,15 @@
 import assert from 'node:assert/strict';
 import { mkdir } from 'node:fs/promises';
 import { createRequire } from 'node:module';
+// Set CHROME_PATH to use a Chromium executable instead of installed Chrome.
 const require = createRequire(import.meta.url);
-const { chromium } = require(process.env.PLAYWRIGHT_CORE || '/Users/saiporumamilla/.t3/runtime/versions/0.1.17/node_modules/playwright-core');
+const { chromium } = require(process.env.PLAYWRIGHT_CORE || 'playwright-core');
 
 const base = (process.argv[2] || 'http://127.0.0.1:4317').replace(/\/$/, '');
 const url = base + '/studio/simulator/';
 const shots = process.argv[3];
 if (shots) await mkdir(shots, { recursive: true });
-const browser = await chromium.launch({ channel: 'chrome', args: ['--no-proxy-server', '--enable-unsafe-swiftshader'] });
+const browser = await chromium.launch({ executablePath: process.env.CHROME_PATH, channel: 'chrome', args: ['--no-proxy-server', '--enable-unsafe-swiftshader'] });
 const errors = [];
 async function open({ width = 1440, height = 900, location = url, init, ...options } = {}) {
   const page = await browser.newPage({ viewport: { width, height }, ...options });

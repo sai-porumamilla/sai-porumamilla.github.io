@@ -109,6 +109,7 @@ export function createPaper(canvas, redraw) {
   const style = getComputedStyle(canvas);
   const heat = ['--mint', '--yellow', '--hot'].map(name =>
     style.getPropertyValue(name).trim().match(/\w\w/g).map(hex => parseInt(hex, 16)));
+  const subpixels = 2 ** gl.getParameter(gl.SUBPIXEL_BITS);
   const models = new WeakMap();
 
   // Draws one frame and returns the shadow's ellipse in CSS pixels, or null from below.
@@ -140,13 +141,19 @@ export function createPaper(canvas, redraw) {
     }
     const points = all.map(view);
     const data = [];
-    function add([x, y, z], color, distance = 0, dash = 0) {
-      data.push(x * 2 / w, y * 2 / h, z / (r * scale) * .99, ...color, distance, dash);
+    // Rasterization rounds x and y to subpixels. Keep z on the same face plane
+    // after rounding, or a narrow tilted crease can poke through the layer above.
+    const gx = width * subpixels / w, gy = height * subpixels / h;
+    function add([x, y, z], normal, color, distance = 0, dash = 0) {
+      const sx = Math.round(x * gx) / gx, sy = Math.round(y * gy) / gy;
+      if (normal[2]) z -= ((sx - x) * normal[0] + (sy - y) * normal[1]) / normal[2];
+      data.push(sx * 2 / w, sy * 2 / h, z / (r * scale) * .99, ...color, distance, dash);
     }
     mesh.f.forEach((face, i) => {
       const [p, q, s] = face.map(j => points[j]);
-      const color = faceColor(cross(sub(q, p), sub(s, p)), mode, strain[i], mesh.whiteUp, heat, mesh.top);
-      for (const j of face) add(points[j], color);
+      const normal = cross(sub(q, p), sub(s, p));
+      const color = faceColor(normal, mode, strain[i], mesh.whiteUp, heat, mesh.top);
+      for (const j of face) add(points[j], normal, color);
     });
 
     // Strip widths are in CSS pixels on the flat sheet. A tilted face shows its strip foreshortened.
@@ -164,8 +171,9 @@ export function createPaper(canvas, redraw) {
         v[2] -= LIFT * scale;
         return v;
       });
+      const normal = cross(sub(points[j], points[i]), sub(points[k], points[i]));
       const run = Math.hypot(Q[0] - P[0], Q[1] - P[1]);
-      for (const [v, d] of [[P, 0], [Q, run], [Qi, run], [P, 0], [Qi, run], [Pi, 0]]) add(v, color, d, dash);
+      for (const [v, d] of [[P, 0], [Q, run], [Qi, run], [P, 0], [Qi, run], [Pi, 0]]) add(v, normal, color, d, dash);
     }
     gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(data), gl.DYNAMIC_DRAW);
     gl.drawArrays(gl.TRIANGLES, 0, data.length / 8);

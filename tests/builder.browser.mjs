@@ -3,8 +3,9 @@
 //   node tests/builder.browser.mjs http://127.0.0.1:4317 [screenshot dir]
 // PLAYWRIGHT_CORE names the playwright-core package to use (any recent version).
 import { createRequire } from 'node:module';
+// Set CHROME_PATH to use a Chromium executable instead of installed Chrome.
 const require = createRequire(import.meta.url);
-const { chromium } = require(process.env.PLAYWRIGHT_CORE || '/Users/saiporumamilla/.t3/runtime/versions/0.1.17/node_modules/playwright-core');
+const { chromium } = require(process.env.PLAYWRIGHT_CORE || 'playwright-core');
 
 const base = (process.argv[2] || 'http://127.0.0.1:4317').replace(/\/$/, '');
 const shots = process.argv[3];
@@ -14,7 +15,7 @@ const errors = [];
 let fail = 0;
 const check = (label, ok, got = '') => { if (!ok) fail++; console.log(ok ? 'ok  ' : 'FAIL', label, got === '' ? '' : '→ ' + JSON.stringify(got)); };
 
-const browser = await chromium.launch({ channel: 'chrome', args: ['--no-proxy-server'] });
+const browser = await chromium.launch({ executablePath: process.env.CHROME_PATH, channel: 'chrome', args: ['--no-proxy-server'] });
 async function open(opts = {}, url = URL_) {
   const context = await browser.newContext({ viewport: { width: 1440, height: 1000 }, ...opts });
   await context.grantPermissions(['clipboard-read', 'clipboard-write'], { origin: base });
@@ -61,6 +62,8 @@ async function drag(page, a, b, touch) {
   const at = (x, y) => [{ x, y, id: 1, radiusX: 4, radiusY: 4, force: 1 }];
   await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: at(x0, y0) });
   for (let i = 1; i <= 8; i++) await cdp.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: at(x0 + (x1 - x0) * i / 8, y0 + (y1 - y0) * i / 8) });
+  // Release at rest. With a 30 ms hold Chrome suppressed the next tap as a fling stop, at 100 ms it clicked.
+  await page.waitForTimeout(100);
   await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
   await cdp.detach();
 }
