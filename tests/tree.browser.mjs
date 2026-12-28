@@ -285,9 +285,10 @@ async function reducedMotion() {
   await page.click('.branches [value="crane"]');
   await page.waitForTimeout(150);
   assert.deepEqual([...new Set((await recorded(page)).map(frame => frame.at))], [2, 3], 'no frame in between');
+  const before = (await state(page)).yaw;
   await page.click('[data-turn="60"]');
   await page.waitForTimeout(60);
-  assert.equal((await state(page)).yaw, 95);
+  assert.equal((await state(page)).yaw, before + 60, 'the button turns it 60 degrees at once');
   const stage = await center(page.locator('.fold-model'));
   await page.mouse.move(stage.x, stage.y);
   await page.mouse.down();
