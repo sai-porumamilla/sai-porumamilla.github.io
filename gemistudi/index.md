@@ -1,7 +1,7 @@
 ---
 layout: case-study
 title: GemiStudi
-description: A VS Code extension that turns selected Python code into a lesson and a quiz.
+description: A VS Code extension that finds documentation for the Python you highlight and tells you what the code should do.
 project: gemistudi
 notes: compact
 glance:
@@ -9,67 +9,47 @@ glance:
   - { k: Built with, v: "TypeScript, the VS Code extension API and Gemini" }
 ---
 
-We built a Python tutor that starts with the lines you highlight in VS Code.
+We built a Python helper that starts with the lines you highlight in VS Code.
 
 ## The project
 
-You can point to a few lines of Python that confuse you even if you don't know what to look up. GemiStudi sends those lines to Gemini to list documentation links, estimate the output and suggest fixes alongside your code. Maxwell Blevins, Reagan Eschbach, Sai Vivek Kambam and I built it for RevUC 2025.
+You can point to a few lines of Python that confuse you even if you don't know what to look up. GemiStudi sends those lines to Gemini and opens a panel with documentation to read, a review of the code and a place to run it.
+
+Maxwell Blevins, Reagan Eschbach, Sai Vivek Kambam and I built it in a weekend at RevUC 2025.
 
 ## What I built
 
-I registered `GemiStudi.openPythonLearning` and `GemiStudi.learnWithSelection` and added the editor context menu entry when text is selected. I built the initial `PythonLearningProvider` webview panel, replaced the simulated runner with `spawnSync`, wired the `ready`, `updateEditor` and `geminiResponse` messages, and resolved merge conflicts in `package.json` and `src/extension.ts`.
+I built the first version of the panel, the command that sends your highlighted code to it, and the part that runs that code. I also merged our branches when they conflicted.
 
-My teammates built the Gemini integration and prompts. Reagan Eschbach added `@google/generative-ai` and `src/useGemini.ts`. Maxwell Blevins wrote `gemPromptDocu` and `gemPromptExpec`, added the `python3` and `py` fallbacks and the unused `pylint` helper, and swapped the question box for Code Review. Sai Vivek Kambam wrote `src/AI_gemini_guidelines.txt`, which outlines a one-question-at-a-time quiz.
+Reagan connected the extension to Gemini. Maxwell wrote the two prompts it sends and finished the documentation and review sections. Sai Vivek wrote a guide for a one-question-at-a-time quiz.
 
 ## How it works
 
-Highlight Python code, right-click and choose **Learn with Python Environment** (`GemiStudi.learnWithSelection`). `src/extension.ts` calls `gemini-2.0-flash` twice: with `gemPromptDocu` for Stack Overflow, GeeksforGeeks or official doc links, and with `gemPromptExpec` for expected output or suggested changes. It then calls `pythonLearningProvider.open(selectedText, documentation, expectedResult)`.
+Highlight some Python, right-click and choose **Learn with Python Environment**. The extension asks Gemini two things: where to read about the topics in the code, and what the code should print or how to fix it.
 
-In the webview, **Run Code** posts `runCode` to the extension host, which runs the textarea contents with `spawnSync` (`python`, `python3` or `py` with `-c`) and sends `stdout` or `stderr` back to `#output`. **Review Code** displays the stored `expectedResult` from the initial command run.
+The panel shows the links and puts your code in an editor. **Run Code** runs it with the Python on your computer and shows the output or the error. **Review Code** shows what Gemini said about the lines you highlighted.
 
-![GemiStudi's webview panel HTML and CSS rendered outside VS Code with dark theme variables and sample text](images/webview-panel.png){: width="680" height="1210"}
+![The GemiStudi panel. From top to bottom it has Resources and Documentation, Code Review, an editor with a three-line Python loop, Run Code and Review Code buttons, and an output box.](images/webview-panel.png){: .sized width="680" height="1210"}
 
-*The webview HTML and CSS from `src/webview/pythonLearningProvider.ts`, rendered outside VS Code with dark theme variables and sample text.*
+*The panel's own HTML and CSS, rendered outside VS Code with sample text.*
 
-## Two problems I handled
+## Two problems I worked on
 
-### Updating a newly created webview
+### The panel wasn't ready for the code
 
-At first, `open()` only created a panel with static HTML. After adding `learnWithSelection`, it had to handle both an already-open panel and a brand-new one. To make sure the webview's message listeners were set up before sending `updateEditor`, I seeded `<textarea id="editor">` with `this._selectedText` on first render, had the inline script post `ready` on load, and listened for `ready` in the extension host to call `_updateContent()`. Maxwell later kept the HTML seeding and replaced `_updateContent()` with direct `postMessage` calls when a panel already exists, leaving the `ready` listener empty.
+A VS Code panel is a small web page. The first time you open it, its script hasn't loaded yet, so a message sent right away can arrive before anything is listening.
 
-### Running real Python instead of placeholder text
+I handled the two cases separately. For a new panel, I put your highlighted code into the page before it opens, and the page tells the extension when its script is ready. If the panel is already open, the extension sends it a message with the new code.
 
-My first webview commit returned `Simulated output: Hello, Python!` from `_runCode`. In the next commit, I replaced that with `spawnSync('python', ['-c', code], { encoding: 'utf8' })` and sent `stdout` and `stderr` back through `executionResult`.
+### The Run button was pretending
 
-```ts
-let pythonProcess = spawnSync(
-  'python', ['-c', code],
-  { encoding: 'utf8' }
-);
-if (pythonProcess.error) {
-  pythonProcess = spawnSync(
-    'python3', ['-c', code],
-    { encoding: 'utf8' }
-  );
-}
-if (pythonProcess.error) {
-  pythonProcess = spawnSync(
-    'py', ['-c', code],
-    { encoding: 'utf8' }
-  );
-}
-```
+My first version printed "Simulated output: Hello, Python!" whatever you typed. I replaced that with a real Python process and passed its output and errors back to the panel. Maxwell later made it work on computers where Python goes by a different command name.
 
-Maxwell later added the `python3` and `py` fallbacks for machines without `python`.
+## What it doesn't do
 
-## What the prototype does not do
-
-- It does not load `src/AI_gemini_guidelines.txt`. Only `gemPromptDocu` and `gemPromptExpec` are sent, there is no quiz loop or follow-up input in the final webview, and `askGemini` is an empty stub.
-- **Review Code** does not re-run Gemini or `pylint` on edits. It returns the saved `_expected` text. `_reviewCode` and `_getGeminiFeedback` are never called, and `_getGeminiFeedback` returns a placeholder note.
-- `learnWithSelection` instantiates a new `PythonLearningProvider` on each call instead of reusing the top-level instance, so rerunning it opens another panel.
-- `src/useGemini.ts` hardcodes an API key literal instead of reading `process.env.GEMINI_API_KEY`.
-- `spawnSync` runs code directly on the host with no sandbox or timeout, and `initialDocumentation` and `initialCode` are interpolated into HTML without escaping or a Content Security Policy.
-- The panel opens in `vscode.ViewColumn.One` instead of beside the editor, `package.json` still uses `"Practice"`, and the only test is the scaffolded sample assertion.
+- **There's no quiz.** Sai Vivek's guide was written, but we never connected it to the extension.
+- **The review doesn't update.** If you edit the code in the panel, **Review Code** still shows the first answer.
+- **Your code runs without limits.** It has no sandbox or timeout, so an endless loop would hang.
 
 ## Outcome
 

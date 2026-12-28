@@ -157,7 +157,7 @@
   title: GemiStudi
   context: RevUC 2025 · Team of 4
   award: Best Use of Gemini API
-  role_line: I built the VS Code side panel, text selection command and lesson prompt.
+  role_line: I built the VS Code panel, the command that reads highlighted code and the code runner.
   cover: /assets/img/home/card-gemistudi.jpg
   cover_w: 800
   cover_h: 416
@@ -168,9 +168,9 @@
   process_title: What it does
   process:
     - Highlight code and choose "Learn with Python Environment"
-    - A Gemini side panel turns it into a lesson that links real documentation
-    - It quizzes you one question at a time and holds back the answer until you've tried
-  my_part: The side-panel webview, the "learn from highlighted text" command, and the lesson prompt.
+    - Gemini finds documentation for the topics in your code
+    - A panel shows the links, a review of the code and an editor where you can run it
+  my_part: The first version of the panel, the "learn from highlighted text" command, and running the code in Python.
   tags: [VS Code extension, TypeScript, Gemini]
   links:
     - { label: Read the case study, url: /gemistudi/, internal: true }
