@@ -294,7 +294,7 @@ Overall the reactions were positive, and nobody raised concerns about the concep
 
 A switch at the top chooses **Player display**, **Companion app** or **Side by side**. Below the device sits a front-view drawing of the player that highlights where the current interface lives. The **Testing UI** panel holds the project info, an info button that explains the simulation, and controls that stand in for physical actions.
 
-![Side-by-side view, with the testing panel underneath](images/side-by-side.webp){: width="1800" height="2257"}
+![Side-by-side view, with the testing panel underneath](images/side-by-side.webp){: width="1800" height="2408"}
 
 #### Testing UI controls
 
@@ -324,7 +324,7 @@ A switch at the top chooses **Player display**, **Companion app** or **Side by s
 
 Every side of the record and every other album is offered, with the suggested next step highlighted. Choosing one shows the physical step (the disc flipping over, or one disc going back in its sleeve and the next coming in), then "✓ Detected" with the new side and artwork, and then the needle drops and playback starts. The phone shows the same choices at the same time (see *End of a side, on the phone*). Tapping the side chip opens the same choices at any point. In Bluetooth mode, music streams straight through from one side to the next.
 
-The sample records are SZA's *Ctrl* (two discs, Sides A–D) and Steve Lacy's *The Lo-Fis* (one disc, Sides A–B).
+The sample records are two openly licensed albums by Josh Woodward: [*The Wake*](https://freemusicarchive.org/music/Josh_Woodward/The_Wake_1790/) ([CC BY 3.0](https://creativecommons.org/licenses/by/3.0/)), set up as two discs with Sides A–D, and [*Crawford Street*](https://freemusicarchive.org/music/Josh_Woodward/Crawford_Street/) ([CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)), one disc with Sides A–B. Each album's songs were joined into one file, re-encoded and split into sides for this demo. *Crawford Street* leaves out two songs. The screenshots on this page show both covers.
 
 | Side over | Flipping the record | New album detected |
 | --- | --- | --- |
@@ -334,7 +334,7 @@ The sample records are SZA's *Ctrl* (two discs, Sides A–D) and Steve Lacy's *T
 
 ![Idle mode](images/display-idle.webp){: width="1496" height="1076"}
 
-**Synced lyrics.** The line being sung is highlighted and kept centered, Apple Music / Spotify style. Tapping a line jumps the song to it. Lyrics come from [LRCLIB](https://lrclib.net), a free synced-lyrics database.
+**Synced lyrics.** The line being sung is highlighted and kept centered, Apple Music / Spotify style. Tapping a line jumps the song to it. Lyrics come from [LRCLIB](https://lrclib.net), a free synced-lyrics database. Two of the 25 songs have no synced lyrics there, so the page says so instead.
 
 ![Synced lyrics](images/display-lyrics.webp){: width="1496" height="1076"}
 
@@ -374,7 +374,7 @@ A mini player at the top controls the same player as the touchscreen, with previ
 
 **Scrubbing from the phone.** Dragging the song scrubber in the sheet works like the one on the display: it moves the real tonearm. When you press, the needle lifts; as you drag, the arm follows; when you let go, it drops at that point in the song. The phone shows "Moving the needle…" while the player's screen shows the arm swinging to the new groove. In Bluetooth mode the scrubber seeks instantly.
 
-![Scrubbing on the phone moves the player's tonearm](images/phone-scrub-sync.webp){: width="1800" height="845"}
+![Scrubbing on the phone moves the player's tonearm](images/phone-scrub-sync.webp){: width="1800" height="868"}
 
 **End of a side, on the phone.** When the needle reaches the end of a side, the phone shows the same choices as the player's screen. The heading says what to do ("Side A is over. Flip the record to Side B"), every side is listed as Flip, Swap disc or Play again with the next one highlighted, and other albums are offered. Choosing on the phone does exactly what choosing on the player does. Both screens walk through the step (the disc flipping over, or one disc going back in its sleeve and the next coming in), both show "✓ Detected", and the needle drops. "Not now" closes the choices on both screens. The phone then keeps a tappable "Side A is over" notice, and the side chip on the Now Playing sheet opens the same choices at any time.
 
@@ -430,9 +430,9 @@ The library and listening stats come from the same sensing. Because the player r
 - **One picker, two screens.** The end-of-side wording (`sideChange.js`) and the record graphic with its flip and swap animations (`Disc.svelte`) are shared by the display and the phone, so the two screens always say and show the same thing.
 - **Physical inputs as events.** A knob turn or a hand near the tonearm sets a fresh event object in that state. The display watches for it and shows a timed overlay.
 - **Records and sides.** Each album is a single audio file. Its side and song timestamps, entered from the album's track list, are expanded into sides with start and end times and a disc number. Playback, scrubbing and the tonearm all work within the current side. When a side ends, a short sequence handles the change: you place the new side, the player detects it, and the needle drops.
-- **Lyrics.** Fetched at runtime from LRCLIB's free API, matched to each song by title and length, and parsed from LRC format (`[mm:ss.xx] line`). The times are offset by where the song starts in the album file. LRC only times whole lines, so highlighting is line by line. A per-song offset can re-sync lyrics if they drift from the audio.
+- **Lyrics.** Fetched at runtime from LRCLIB's free API, using an ID stored for each song (matched by title and length), and parsed from LRC format (`[mm:ss.xx] line`). The times are offset by where the song starts in the album file. LRC only times whole lines, so highlighting is line by line. A per-song offset can re-sync lyrics if they drift from the audio.
 - **Data.** The four owner profiles, sensor thresholds and tier rule live in `scenarios.js`. Each heatmap is generated from that owner's peak listening hours.
-- **Accent color from the artwork.** Each record stores its cover's dominant color, measured from the artwork: green for *Ctrl*, warm clay for *The Lo-Fis*. Buttons, highlights and the display's glow all take their color from it. The hue follows the artwork, but lightness is fixed separately for light and dark mode (CSS `oklch(from …)`), so button text stays readable (at least 4.5:1 contrast). When a new record goes on, the whole page fades to its color.
+- **Accent color from the artwork.** Each record stores its cover's dominant color, measured from the artwork: rust red for *The Wake*, and for *Crawford Street*, whose photo is black and white, the yellow of its title. Buttons, highlights and the display's glow all take their color from it. The hue follows the artwork, but lightness is fixed separately for light and dark mode (CSS `oklch(from …)`), so button text stays readable (at least 4.5:1 contrast). When a new record goes on, the whole page fades to its color.
 - **Charts.** All hand-built with SVG and CSS, with no chart library: the volume meter, the health arc, the sensor bars, the heatmap and the top-artist bars. The health tiers use a fixed status palette, always paired with a symbol and a label.
 - **Checks and hosting.** A small Node test (`npm test`) covers lyric parsing, the health-tier logic, how sides and discs are built from the track list, and disc size to speed. Every feature was also checked by driving the app in a real browser. A GitHub Actions workflow tests, builds and deploys the app to GitHub Pages on every push.
 
@@ -444,7 +444,7 @@ The library and listening stats come from the same sensing. Because the player r
 - **Real speed effects.** The mode knob changes the display and the platter animation but not the audio. A real 45 RPM setting would audibly speed up a 33⅓ record.
 - **Health over time.** Readings are a snapshot per owner profile. A history view could show the stylus wearing and dust building up week by week, with reminders.
 - **Phone → display sharing.** In Bluetooth mode, the phone could send its own album art and lyrics to the player's screen.
-- **Offline fallback.** Lyrics and album art load from the internet. Caching them would keep the display working without a connection.
+- **Offline fallback.** Lyrics load from LRCLIB over the internet. Caching them would keep the lyrics page working without a connection.
 - **A 7″ single to demo 45 RPM.** Both sample records are 12″ LPs, so the 45 RPM path (a 7″ single detected and played at 45) is only covered by the unit test.
 
 From the interviews:
@@ -473,8 +473,9 @@ In detail, here is what Claude Code did in this project:
   - the phone's previous button, Now Playing sheet, scrubber and remote volume
 - **Data and assets:**
   - the four mock owner profiles
-  - finding the LRCLIB lyrics source and matching all 29 songs
+  - finding the LRCLIB lyrics source and matching the songs to it
   - re-encoding the album audio to fit GitHub's file limits
+  - later, replacing the original sample albums with openly licensed ones and retaking the screenshots
 - **Checking:** a small automated test, and driving each feature in a real browser to catch bugs
 - **Setup:** the project's `CLAUDE.md` guidance file and the GitHub Pages deployment
 - **Docs:** tidying my interview notes into anonymized, lint-clean Markdown, the screenshots on this page, and a first draft of this write-up from my notes and the code
