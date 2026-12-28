@@ -44,6 +44,7 @@ function workbench(sweeps, plotLive) {
   const calm = matchMedia('(prefers-reduced-motion: reduce)');
   const HOME = { yaw: 35, pitch: 28 };
   let id = 0, mesh, frame, name, shown, draw, worker, mode = 'paper', pending = 0, painted = 0;
+  let opening = 0; // the bare page folds the hypar part way, since a flat sheet barely gives when pulled
   // The camera eases from where it is to its aim, at a pace of glide ms. Its look, what it
   // centers on and how wide it sees, follows the paper, and holds still while a hand pulls.
   let yaw = HOME.yaw, pitch = HOME.pitch, aim = { ...HOME }, glide = 110, look, view;
@@ -327,7 +328,8 @@ function workbench(sweeps, plotLive) {
     const query = new URLSearchParams(location.hash.slice(1));
     if (id && location.hash && !query.has('s') && !query.has('p')) return;
     const requested = query.get('p');
-    const pattern = query.has('s') ? null : Object.hasOwn(names, requested) ? requested : 'waterbomb';
+    const pattern = query.has('s') ? null : Object.hasOwn(names, requested) ? requested : 'hypar';
+    opening = !query.has('s') && !requested ? 60 : 0;
     stop();
     letGo();
     id++;
@@ -383,7 +385,7 @@ function workbench(sweeps, plotLive) {
       mesh.top = mesh.rest;
       diagram(mesh, name);
       slider.max = flatFolds.has(shown) ? 99 : 100;
-      setFold(data.start * 100); // also undoes a target sent while this model loaded
+      setFold(opening || data.start * 100); // also undoes a target sent while this model loaded
       peak = 0;
       showScale();
       $('.sim-tip').hidden = shown !== 'hypar';

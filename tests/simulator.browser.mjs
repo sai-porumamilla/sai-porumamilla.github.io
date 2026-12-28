@@ -12,7 +12,7 @@ const shots = process.argv[3];
 if (shots) await mkdir(shots, { recursive: true });
 const browser = await chromium.launch({ executablePath: process.env.CHROME_PATH, channel: 'chrome', args: ['--no-proxy-server', '--enable-unsafe-swiftshader'] });
 const errors = [];
-async function open({ width = 1440, height = 900, location = url, init, ...options } = {}) {
+async function open({ width = 1440, height = 900, location = url + '#p=waterbomb', init, ...options } = {}) {
   const page = await browser.newPage({ viewport: { width, height }, ...options });
   page.setDefaultTimeout(12000);
   page.on('pageerror', error => errors.push(error.message));
@@ -187,6 +187,23 @@ async function layout(width) {
   await p.locator('summary').click();
   assert.ok(await p.evaluate(() => document.querySelector('table').getBoundingClientRect().right <= innerWidth));
   await p.close();
+}
+
+// With no pattern in the link, the page opens on paper that is ready to pull.
+async function opening() {
+  for (const [width, height] of [[1440, 900], [390, 844]]) {
+    const p = await open({ width, height, location: url });
+    await ready(p);
+    assert.equal(await p.locator('.sim-caption h2').textContent(), 'Hypar');
+    assert.equal(await target(p), '60');
+    await p.waitForFunction(() => parseFloat(document.querySelector('#angle').textContent) > 30);
+    const box = await p.locator('#fold').boundingBox();
+    assert.ok(box.y + box.height <= height, width + ' slider on the first screen');
+    await p.locator('[value="miura"]').click();
+    await p.waitForSelector('.sim-caption h2:text("Miura-ori")');
+    assert.equal(await target(p), '0', 'the patterns still start flat');
+    await p.close();
+  }
 }
 
 async function charts() {
@@ -674,7 +691,7 @@ async function race() {
 }
 
 const checks = {
-  depth, strainScale, size, race,
+  opening, depth, strainScale, size, race,
   pull, stuck, late, orbit, noDrag, pop, live, builderPull, finger,
   controls, touch, links, charts, lifecycle,
   noJS: () => fallback({ javaScriptEnabled: false }, /Turn on JavaScript/),
