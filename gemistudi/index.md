@@ -38,7 +38,7 @@ The panel shows the links and puts your code in an editor. **Run Code** runs it 
 
 A VS Code panel is a small web page. The first time you open it, its script hasn't loaded yet, so a message sent right away can arrive before anything is listening.
 
-I handled the two cases separately. For a new panel, I put your highlighted code into the page before it opens, and the page tells the extension when its script is ready. If the panel is already open, the extension sends it a message with the new code.
+I put your highlighted code into the page before it opens, so a new panel never has to wait for it. I also had the page tell the extension when its script was ready, and an open panel got new code as a message. The final version kept the first part. It opens a new panel each time instead of reusing one.
 
 ### The Run button was pretending
 

@@ -23,7 +23,7 @@ Randy peeks in from the right side of LinkedIn, Handshake and Greenhouse. He rea
 
 I worked on Randy himself. I built his animations and typing effect and reworked the menu beside him. My teammates built the parts that read job postings, the server that scores and writes, and most of the other screens.
 
-I wrote the state machine that picks from 22 sprite animations based on Randy's pose, mood and whether he's speaking.
+I wrote the state machine that picks from 19 sprites based on Randy's pose, mood and whether he's speaking. Three more are for his log.
 
 ![Four of Randy's sprites: standing idle, talking with his mouth open, wearing his smug roast face, and peeking in from the edge mid-roast](images/randy-moods.png){: .pixel width="576" height="144"}
 

@@ -27,7 +27,7 @@ The solver adds up the forces, moves each corner a little and repeats. Taking th
 
 ![The simulator with a Miura-ori at 50% fold. A zigzag sheet of orange parallelograms floats over a dark stage, next to its crease pattern and readouts of 89.0° average fold angle, 0.20% worst strain, 49 creases and 60 triangles.](images/miura-half-folded.jpg){: width="1600" height="1002"}
 
-Strain is how much an edge has stretched or shrunk compared with its flat length. The Miura-ori stays at or below 0.20% all the way through. The Hypar can't close without bending its panels, so it stalls at an average of 62.6° with 2.10% strain.
+Strain is how much an edge has stretched or shrunk compared with its flat length. The Miura-ori peaks at about 0.2% when it settles at each point along the fold. The Hypar can't close without bending its panels, so it stalls at an average of 62.6° with 2.10% strain.
 
 ![The Hypar at 100% fold in Strain view. The saddle's panels run from pale green to orange, with the most strained panels in orange, above a scale from 0% to 2.5%.](images/hypar-strain.jpg){: width="1216" height="1122"}
 

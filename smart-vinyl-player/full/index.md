@@ -97,7 +97,7 @@ These come from the three interviews below (P1–P3 = participants 1–3). The *
 | Get feedback when turning a knob; today they can only tell by ear, and one participant's volume switch faces the wall | P1, P2, P3 | The display shows the new volume on an arched meter, or the new mode's name and symbol | Yes |
 | Avoid playing a record at the wrong speed | P3 | The speed knob locks while a record plays. The player senses the disc's size, and won't drop the needle if the knob doesn't match | Yes |
 | Notice problems before they're visible or audible; today they look for a crooked needle or a platter that won't spin, then search Reddit or Google | P1, P2, P3 | Sensors feed one overall health rating plus a card per sensor, with a specific fix for anything Fair or Poor | Yes |
-| Be alerted where they'll see it; P1 wants it on the player, P2 and P3 on their phone | P1, P2, P3 | Send alerts to both. Side-end prompts already appear on both; health alerts are only in the app so far | Partly |
+| Be alerted where they'll see it; P1 wants it on the player, P2 and P3 on their phone | P1, P2, P3 | Send alerts to both. Side-end prompts already appear on both; health readings are only in the app so far, without alerts | Partly |
 | Show off the collection and the records they're proud of | P2, P3 | A collection view with vinyl colors, a record count and a filter for special editions | Yes |
 | See the next song while one is playing | P2 | The app's Now Playing sheet shows what's up next, or that the side is about to end | Yes |
 | See Wrapped-style listening stats for records | P1, P2, P3 | Listening hours, songs spun, a day-by-hour heatmap and top artists, built from automatically detected plays | Yes |
@@ -451,7 +451,7 @@ The library and listening stats come from the same sensing. Because the player r
 
 From the interviews:
 
-- **Health alerts on the player too (P1).** Show a short alert on the display as well as in the app, for people who don't want another app.
+- **Health alerts on the player too (P1).** The app shows health readings but doesn't send alerts yet. Show a short alert on the display too, for people who don't want another app.
 - **Monthly and skip stats (P1, P3).** Most-played records each month, and which songs get skipped.
 - **Share stats with friends (P2).** A shareable stats card, similar to Spotify Wrapped.
 - **Decibel readout (P1).** A small live level meter below the Now Playing controls.

@@ -10,6 +10,14 @@ glance:
   - { k: Built with, v: "Svelte 5 and Vite, with Claude Code writing the code from my spec" }
 ---
 
+<script>
+  // Old deep links (/smart-vinyl-player/#implementation and friends) point into what is now the full write-up.
+  addEventListener('DOMContentLoaded', function () {
+    var id = location.hash.slice(1);
+    if (id && id !== 'top' && !document.getElementById(id)) location.replace('full/' + location.hash);
+  });
+</script>
+
 [Live demo](https://sai-porumamilla.github.io/UI-Project_1/) · [Source code](https://github.com/sai-porumamilla/UI-Project_1) · [Demo video](https://youtu.be/1EIqHLhcfME) · [Full write-up](full/)
 
 On some record players, stopping or skipping a song means moving the needle by hand. If you lift it mid-song, you can scratch the record.
@@ -78,8 +86,8 @@ Volume needed a change to the hardware design. If you turned the volume down fro
 - **No hardware exists.** The sensors, the automatic arm and the knob lock are simulated. I assumed they were feasible and left how to build them out of scope.
 - **The interviews were small.** Three people reacted to my early sketch and concepts. I don't have feedback from them on the finished mock-up.
 - **Changing the speed doesn't change the sound.** The mode knob changes the display and how fast the record spins on screen.
-- **You can't try a 7″ single.** Both sample records are LPs. Only the rule that matches disc size to speed has a unit test.
-- **Health alerts are only in the app.** The phone rates the player from six simulated sensors. P1 wanted alerts on the player, and I haven't added those yet.
+- **You can't try a 7″ single.** Both sample records are LPs. The only check on playing a single is a unit test of the rule that matches disc size to speed.
+- **There are no health alerts.** The phone rates the player from six simulated sensors, but you have to open the app to see it. P1 wanted alerts on the player, and I haven't added those yet.
 - **Some requests aren't built.** P1 asked for monthly top records and skipped songs. P2 wanted to share stats with friends.
 
 ## Music credit
