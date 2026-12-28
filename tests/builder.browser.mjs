@@ -301,6 +301,34 @@ try {
     await page.close();
   }
 
+  // ---- Reduced motion, from the start or switched on part way: replay ends on the last step ----
+  if (mine()) {
+    const page = await open({ reducedMotion: 'reduce' });
+    await page.click('[data-act="flip"]');
+    await page.click('.b-reel');
+    await page.waitForFunction(() => document.querySelector('.b-reel').textContent === 'Play');
+    check('reduced motion: a replay ends on the last step', /after step 1 of 1/.test(await page.getAttribute('.b-canvas', 'aria-label')));
+    await page.click('[data-act="flip"]');
+    check('  and folding on adds a step', (await state(page)).steps === 2);
+    await page.close();
+    const late = await open({}, URL_ + '#start=cup');
+    await late.emulateMedia({ reducedMotion: 'reduce' });
+    await late.locator('.b-film').scrollIntoViewIfNeeded();
+    const r = await late.locator('.b-film').boundingBox();
+    await late.mouse.move(r.x + r.width * 0.41, r.y + r.height / 2); await late.mouse.down();
+    await late.waitForTimeout(100);
+    check('reduced motion switched on: the slider moves in whole steps', /after step 2 of 6/.test(await late.getAttribute('.b-canvas', 'aria-label')), await late.inputValue('.b-film'));
+    await late.mouse.up(); await late.close();
+    const blank = await open();
+    await blank.waitForTimeout(600);
+    await blank.emulateMedia({ reducedMotion: 'reduce' });
+    await blank.waitForTimeout(150);
+    const before = await blank.$eval('.b-canvas', c => c.innerHTML);
+    await blank.waitForTimeout(400);
+    check('  and the first-visit cue holds still', (await blank.$eval('.b-canvas', c => c.innerHTML)) === before);
+    await blank.close();
+  }
+
   // ---- 3D preview: framed to the paper at rest, flat bases stay flat, orbit turns it ----
   if (mine()) {
     const page = await open();

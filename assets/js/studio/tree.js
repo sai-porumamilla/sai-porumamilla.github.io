@@ -5,7 +5,7 @@ import { camera, frame, drawPaper, drawShadow, drawGrid, panel } from './tree-sc
 const tree = document.querySelector('.fold-tree');
 const branches = tree.querySelector('fieldset');
 const buttons = [...branches.querySelectorAll('button')];
-const byName = Object.fromEntries(buttons.map(button => [button.value, button]));
+const byName = Object.assign(Object.create(null), Object.fromEntries(buttons.map(button => [button.value, button]))); // #constructor names no fold
 const stage = tree.querySelector('.fold-model');
 const faceGroup = stage.querySelector('.fold-faces');
 const inset = tree.querySelector('.fold-pattern');
@@ -250,7 +250,7 @@ stage.addEventListener('keydown', event => {
 stage.addEventListener('pointerdown', event => {
   if (event.button || !event.isPrimary) return;
   Object.assign(view, { to: null, yawSpeed: 0, pitchSpeed: 0 });
-  drag = { x: event.clientX, y: event.clientY, time: event.timeStamp, held: event.pointerType !== 'touch' };
+  drag = { id: event.pointerId, x: event.clientX, y: event.clientY, time: event.timeStamp, held: event.pointerType !== 'touch' };
   stage.setPointerCapture(event.pointerId);
   light(null);
 });
@@ -259,6 +259,7 @@ stage.addEventListener('pointermove', event => {
     if (event.pointerType === 'mouse') light(event.target.face === undefined ? null : { stage: shown(), face: event.target.face });
     return;
   }
+  if (event.pointerId !== drag.id) return; // a second finger never takes over
   const dx = event.clientX - drag.x, dy = event.clientY - drag.y;
   if (!drag.held) {
     if (abs(dx) < 5 || abs(dx) < abs(dy)) return;
@@ -274,7 +275,7 @@ stage.addEventListener('pointermove', event => {
   Object.assign(drag, { x: event.clientX, y: event.clientY, time: event.timeStamp });
 });
 function release(event) {
-  if (!drag) return;
+  if (event.pointerId !== drag?.id) return;
   // A pause before letting go, a scroll taking over or reduced motion leaves the paper where it is.
   if (still.matches || event.type !== 'pointerup' || event.timeStamp - drag.time > 80) view.yawSpeed = view.pitchSpeed = 0;
   drag = null;
@@ -282,6 +283,7 @@ function release(event) {
 }
 stage.addEventListener('pointerup', release);
 stage.addEventListener('pointercancel', release);
+stage.addEventListener('lostpointercapture', release);
 stage.addEventListener('pointerleave', () => { if (!drag) light(null); });
 
 // Point at the paper to find that panel on the sheet, or at the sheet to find it on the paper.

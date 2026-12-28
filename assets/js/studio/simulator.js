@@ -359,6 +359,7 @@ function workbench(sweeps, plotLive) {
     letGo();
     root.hidden = false;
     root.classList.add('sim-failed');
+    plotLive(null);
     status.textContent = message;
   }
   let scale;
@@ -524,7 +525,7 @@ function chart(container, data, field, format, max, unit) {
     read();
   }
   new ResizeObserver(draw).observe(plot);
-  return (key, fold, stats) => { now = { key, fold, value: stats[field] }; place(); };
+  return (key, fold, stats) => { now = { key, fold, value: stats?.[field] }; place(); };
 }
 
 function lab(data) {

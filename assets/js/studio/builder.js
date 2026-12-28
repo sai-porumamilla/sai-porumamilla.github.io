@@ -239,7 +239,10 @@ function moveReel(dt) {
     r.t += dt / Math.max(350, Math.min(1000, 16000 / n)); // long models play faster
     if (reduced.matches) r.pos = Math.floor(r.t);
     else r.pos = Math.floor(r.t) + inStep(r.t % 1);
-    if (r.t >= n) Object.assign(r, { pos: n, goal: n, playing: false });
+    if (r.t >= n) {
+      Object.assign(r, { pos: n, goal: n, playing: false });
+      if (doc.at !== n) { doc = { ...doc, at: n }; sync(); } // reduced motion gets here straight from the step before
+    }
   } else if (r.goal !== undefined) r.pos += (r.goal - r.pos) * ease(dt, 90);
   if (r.goal !== undefined && Math.abs(r.goal - r.pos) < 0.003) { rest(); labelFilm(); return false; }
   const busy = r.playing || r.goal !== undefined;
@@ -267,11 +270,13 @@ function labelFilm() {
   film.setAttribute('aria-valuetext', k ? `Step ${k} of ${n}: ${caption(full.steps[k - 1])}` : `Start: the blank square, ${n} steps to go`);
   reel.textContent = reeling?.playing ? 'Pause' : 'Play';
 }
+// Its own query: reading `reduced.matches` every frame makes Chromium skip that object's change event.
+matchMedia(reduced.media).addEventListener('change', () => { if (reeling || air?.end) rest(); labelFilm(); });
 film.addEventListener('input', () => {
   const pos = +film.value;
   if (editing !== null || drag || air) { editing = null; render(); }
   reeling = { pos };
-  if (reduced.matches) { goTo(pos, pos); return; }
+  if (reduced.matches) { goTo(Math.round(pos), Math.round(pos)); return; }
   renderOver(); labelFilm(); wake();
 });
 for (const type of ['change', 'pointerup', 'pointercancel']) film.addEventListener(type, land);

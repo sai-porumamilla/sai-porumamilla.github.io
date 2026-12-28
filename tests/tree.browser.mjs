@@ -265,6 +265,18 @@ async function touch() {
   await page.waitForTimeout(300);
   assert.ok(await page.evaluate(() => scrollY) > top + 60, 'a vertical swipe scrolls the page');
   assert.equal((await state(page)).yaw, turned, 'and does not turn the paper');
+  // A second finger never takes over from the first.
+  await page.evaluate(() => scrollTo({ top: document.querySelector('.fold-view').offsetTop, behavior: 'instant' }));
+  const at = await center(page.locator('.fold-model'));
+  const fingers = (type, ...xs) => cdp.send('Input.dispatchTouchEvent', { type, touchPoints: xs.map((x, id) => ({ x: at.x + x, y: at.y, id })) });
+  await fingers('touchStart', -50); await fingers('touchMove', -35); await fingers('touchMove', -20);
+  await fingers('touchStart', -20, 60);
+  await page.waitForTimeout(100);
+  const one = (await state(page)).yaw;
+  await fingers('touchMove', -20, 85); await fingers('touchMove', -20, 110);
+  await page.waitForTimeout(100);
+  assert.equal((await state(page)).yaw, one, 'a second finger leaves the turn alone');
+  await fingers('touchEnd');
   // The accordion follows the selection, not the slider.
   assert.equal(await page.getAttribute('.branches [value="square"]', 'aria-expanded'), 'true');
   await page.locator('.fold-stops button').first().tap();
@@ -274,6 +286,23 @@ async function touch() {
   await text(page, 'Kite base');
   assert.ok(await page.locator('.branches [value="bird"]').isHidden());
   assert.ok(await page.locator('.branches [value="swan"]').isVisible());
+  await page.close();
+}
+
+async function strayInput() {
+  const page = await open({ reducedMotion: 'reduce', hash: '#constructor' });
+  await text(page, 'Crane'); // names no fold
+  assert.ok(await page.locator('.branches [value="swan"]').isEnabled());
+  const stage = page.locator('.fold-model');
+  await stage.evaluate(node => node.addEventListener('gotpointercapture', event => node.releasePointerCapture(event.pointerId), { once: true }));
+  const { x, y } = await center(stage);
+  await page.mouse.move(x, y); await page.mouse.down(); await page.mouse.move(x + 10, y);
+  await page.mouse.move(5, 5); await page.mouse.up(); await page.mouse.move(x, y);
+  await page.waitForTimeout(80);
+  const { yaw } = await state(page);
+  await page.mouse.move(x + 70, y);
+  await page.waitForTimeout(80);
+  assert.equal((await state(page)).yaw, yaw, 'a drag that lost its pointer ends');
   await page.close();
 }
 
@@ -344,7 +373,7 @@ async function idleAndFallback() {
   await Promise.all([page.close(), plain.close()]);
 }
 
-const checks = [firstView, scrubbing, retargeting, turning, touch, reducedMotion, layout, idleAndFallback];
+const checks = [firstView, scrubbing, retargeting, turning, touch, strayInput, reducedMotion, layout, idleAndFallback];
 // Separate contexts, a few at a time so that animations still get their frames.
 const queue = [...checks], failed = [];
 await Promise.all([1, 2, 3].map(async () => {

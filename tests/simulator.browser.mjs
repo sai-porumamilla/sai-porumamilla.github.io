@@ -266,8 +266,11 @@ async function links() {
   await p.getByRole('link', { name: 'Back to the builder' }).click();
   await p.waitForSelector('.builder');
   assert.equal(new URL(p.url()).hash, hash);
-  await p.goto(url + '#s=!bad');
+  await p.goto(url + '#p=hypar');
+  await p.waitForSelector('.live:not([hidden])');
+  await p.evaluate(() => { location.hash = 's=!bad'; });
   await p.waitForSelector('#sim-status:not(:empty)');
+  assert.equal(await p.locator('.live:not([hidden])').count(), 0, 'a link that fails leaves no marker on the charts');
   await p.locator('[value="miura"]').click();
   await ready(p);
   await p.close();
