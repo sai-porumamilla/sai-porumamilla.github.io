@@ -93,6 +93,10 @@ css: builder
 
       <section class="sheet b-steps" aria-labelledby="b-steps-title">
         <h2 class="eyebrow" id="b-steps-title">Steps</h2>
+        <div class="b-replay" hidden>
+          <button type="button" class="b-reel">Play</button>
+          <input class="b-film" type="range" min="0" max="1" step="any" value="0" aria-label="Replay the steps">
+        </div>
         <ol class="b-strip"></ol>
         <div class="b-caption">
           <p class="b-step"></p>
