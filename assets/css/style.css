@@ -59,6 +59,11 @@ p { margin: 0 0 1em; }
   white-space: pre-wrap; /* keeps the wide "  /  " separators */
   margin: 0 0 .6rem;
 }
+/* The three Studio pages. The links are 44px tall, but the row takes no more room than an eyebrow. */
+.studio-nav { display: flex; gap: 24px; white-space: normal; }
+.studio-nav a { display: flex; align-items: center; min-height: 44px; margin-block: -14px; text-decoration: none; }
+.studio-nav a:hover { text-decoration: underline; }
+.studio-nav [aria-current] { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 5px; }
 .lede { font-size: clamp(1.125rem, 1rem + .5vw, 1.5rem); line-height: 1.33; }
 .muted { color: var(--muted); }
 

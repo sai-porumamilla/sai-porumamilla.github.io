@@ -22,7 +22,7 @@ let hand = false;     // the slider is being moved, so the paper catches up with
 let caught = false;   // and once it has, follows it exactly
 let pressed = false;  // until the first move, which can be a jump along the track
 let showing = false;  // the first showing stops at each base
-const view = { yaw: 35, pitch: 26, yawSpeed: 0, pitchSpeed: 0, to: null };
+const view = { yaw: -25, pitch: 26, yawSpeed: 0, pitchSpeed: 0, to: null };
 let drag, lit, last, frameId = 0;
 
 const label = name => name ? byName[name].textContent : 'Flat sheet';
