@@ -29,7 +29,8 @@ const settled = async page => {
   await page.waitForSelector('.settling', { state: 'hidden', timeout: 15000 });
   await twoFrames(page);
 };
-// The canvas's paper pixels: their bounding box, and how many are warm (yellow to red).
+// The canvas's paper pixels: their bounding box, how many are warm (yellow to red), and how many
+// pixels around them the shadow darkens.
 async function paper(page) {
   await page.evaluate(() => document.activeElement.blur()); // keep the focus ring out of the picture
   const png = (await drawn(page)).toString('base64');
@@ -39,15 +40,16 @@ async function paper(page) {
     context.drawImage(bitmap, 0, 0);
     const { data, width, height } = context.getImageData(0, 0, bitmap.width, bitmap.height);
     const box = [width, height, -1, -1];
-    let warm = 0;
+    let warm = 0, dark = 0;
     for (let i = 0; i < data.length; i += 4) {
+      if (data[i] < 12 && data[i + 1] < 45) dark++;
       if (Math.abs(data[i] - 16) + Math.abs(data[i + 1] - 58) + Math.abs(data[i + 2] - 51) < 90) continue; // the stage's ink
       const x = i / 4 % width, y = Math.floor(i / 4 / width);
       if (Math.min(x, y, width - 1 - x, height - 1 - y) < 2) continue; // a fractional element edge can catch a neighbour
       box[0] = Math.min(box[0], x); box[1] = Math.min(box[1], y); box[2] = Math.max(box[2], x); box[3] = Math.max(box[3], y);
       if (data[i] > 200 && data[i + 2] < 185) warm++;
     }
-    return { box, width, height, warm };
+    return { box, width, height, warm, dark };
   }, png);
 }
 
@@ -129,15 +131,15 @@ async function touch() {
   assert.equal(await canvas.evaluate(c => c.width / c.clientWidth), 2);
   const cdp = await p.context().newCDPSession(p);
   const box = await canvas.boundingBox();
-  async function swipe(dx, dy) {
+  async function swipe(dx, dy) { // from a corner of the stage, off the paper
     const send = (type, touchPoints) => cdp.send('Input.dispatchTouchEvent', { type, touchPoints });
     for (let i = 0; i <= 8; i++) await send(i ? 'touchMove' : 'touchStart',
-      [{ x: box.x + 70 + i * dx / 8, y: box.y + 180 + i * dy / 8 }]);
+      [{ x: box.x + 24 + i * dx / 8, y: box.y + box.height - 14 + i * dy / 8 }]);
     await send('touchEnd', []);
   }
   const before = await drawn(p);
   await swipe(120, 0);
-  assert.ok(!before.equals(await drawn(p)), 'horizontal touch drag turns the paper');
+  assert.ok(!before.equals(await drawn(p)), 'horizontal touch drag off the paper turns it');
   await swipe(0, -130);
   await p.waitForFunction(() => scrollY > 20);
   const chart = p.locator('#strain-plot > svg');
@@ -370,9 +372,10 @@ async function size() {
   for (let i = 0; i < 5; i++) await canvas.press('ArrowUp');
   const top = (await paper(p)).box;
   assert.ok(Math.abs((side[2] - side[0]) - (top[2] - top[0])) <= 2, 'same width from the side and from above ' + side + ' ' + top);
-  assert.ok(await p.locator('.sim-shadow').isVisible());
-  for (let i = 0; i < 10; i++) await canvas.press('ArrowDown');
-  await p.locator('.sim-shadow').waitFor({ state: 'hidden' }); // none from below
+  for (let i = 0; i < 4; i++) await canvas.press('ArrowDown');
+  assert.ok((await paper(p)).dark > 200, 'a shadow under the paper');
+  for (let i = 0; i < 6; i++) await canvas.press('ArrowDown');
+  assert.equal((await paper(p)).dark, 0, 'no shadow from below');
   await p.locator('#fold').fill('50');
   await settled(p);
   for (const turn of [0, 1, 2, 3]) {
@@ -383,6 +386,268 @@ async function size() {
     }
     await p.getByRole('button', { name: /Orbit right/ }).click();
   }
+  await p.close();
+}
+
+// ---------- Pulling the paper ----------
+const sent = () => { // every message to the worker; its replies arrive window.lag ms late
+  window.sent = [];
+  const post = Worker.prototype.postMessage;
+  Worker.prototype.postMessage = function (message, ...rest) { window.sent.push(message); return post.call(this, message, ...rest); };
+  window.Worker = class extends Worker {
+    set onmessage(handler) { super.onmessage = event => (window.lag ? setTimeout(() => handler(event), lag) : handler(event)); }
+  };
+};
+const angle = async page => parseFloat(await page.locator('#angle').textContent());
+const strain = async page => parseFloat(await page.locator('#strain').textContent());
+async function folded(pattern, fold, options) {
+  const p = await open({ location: url + '#p=' + pattern, init: sent, ...options });
+  await ready(p);
+  await p.locator('#fold').fill(String(fold));
+  await settled(p);
+  await p.waitForTimeout(500); // the camera arrives
+  return p;
+}
+const middle = async p => { const b = await p.locator('canvas').boundingBox(); return { x: b.x + b.width / 2, y: b.y + b.height / 2 }; };
+// No hand on the paper: nothing drawn for one, and the last word to the worker was to let go.
+async function free(p, why) {
+  await p.waitForFunction(() => document.querySelector('.sim-hand').hasAttribute('hidden') && !document.querySelector('canvas.pulling'));
+  const last = await p.evaluate(() => sent.findLast(m => ['grab', 'drop'].includes(m.type)).type);
+  assert.equal(last, 'drop', why);
+  const moves = await p.evaluate(() => sent.length), { x, y } = await middle(p);
+  await p.mouse.move(x + 90, y - 60, { steps: 3 });
+  assert.equal(await p.evaluate(n => sent.slice(n).filter(m => m.type === 'move').length, moves), 0, why + ', and the pointer no longer pulls');
+}
+
+async function pull() {
+  const p = await folded('miura', 60), { x, y } = await middle(p), rest = await angle(p), unpulled = await strain(p);
+  const canvas = p.locator('canvas');
+  await p.mouse.move(x, y);
+  assert.equal(await canvas.evaluate(c => getComputedStyle(c).cursor), 'grab');
+  await p.mouse.move(x - 280, y - 120);
+  assert.match(await canvas.evaluate(c => getComputedStyle(c).cursor), /move$/, 'another cursor off the paper');
+  await p.mouse.move(x - 60, y);
+  const before = await drawn(p);
+  await p.mouse.down();
+  await p.mouse.move(x - 190, y - 60, { steps: 8 });
+  await p.waitForFunction(rest => Math.abs(parseFloat(document.querySelector('#angle').textContent) - rest) > 2, rest);
+  assert.ok(await strain(p) > unpulled, 'pulling strains the paper');
+  assert.ok(await p.locator('.settling').isHidden());
+  const [tip, box] = await Promise.all([p.locator('.sim-hand circle').last().evaluate(c => [c.cx.baseVal.value, c.cy.baseVal.value]), canvas.boundingBox()]);
+  assert.ok(Math.hypot(tip[0] + box.x - (x - 190), tip[1] + box.y - (y - 60)) < 2, 'the line ends at the pointer');
+  assert.ok(!before.equals(await drawn(p)), 'the paper follows');
+  await p.waitForFunction(() => { // held still, it rests, and stops drawing
+    const now = document.querySelector('#angle').textContent, same = now === window.seen; window.seen = now; return same;
+  }, null, { polling: 400 });
+  await p.mouse.up();
+  await free(p, 'released');
+  await settled(p);
+  assert.ok(Math.abs(await angle(p) - rest) < .2, 'and comes back');
+  await p.evaluate(() => { window.draws = 0; const draw = WebGL2RenderingContext.prototype.drawArrays; WebGL2RenderingContext.prototype.drawArrays = function (...a) { draws++; return draw.apply(this, a); }; });
+  await p.waitForFunction(() => { const idle = draws === window.drawn; window.drawn = draws; return idle; }, null, { polling: 300 }); // idle again
+  await p.close();
+}
+
+// Everything that can happen to a pull besides letting go of it.
+async function stuck() {
+  const p = await folded('waterbomb', 60), canvas = p.locator('canvas');
+  const hide = hidden => p.evaluate(hidden => {
+    Object.defineProperty(document, 'hidden', { configurable: true, value: hidden });
+    document.dispatchEvent(new Event('visibilitychange'));
+  }, hidden);
+  const interruptions = {
+    'hidden tab': async () => { await hide(true); await hide(false); },
+    'lost capture': () => canvas.evaluate(c => c.dispatchEvent(new PointerEvent('lostpointercapture', { pointerId: sent.pointer }))),
+    slider: () => p.locator('#fold').evaluate(f => { f.value = 55; f.dispatchEvent(new Event('input')); }),
+    play: () => p.locator('#play').evaluate(b => { b.click(); b.click(); }),
+    'context loss': async () => {
+      await canvas.evaluate(c => { window.loss = c.getContext('webgl2').getExtension('WEBGL_lose_context'); loss.loseContext(); });
+      await p.waitForSelector('#sim-status:not(:empty)');
+      await p.evaluate(() => loss.restoreContext());
+      await p.waitForSelector('#sim-status:empty', { state: 'attached' });
+    },
+    pattern: () => p.locator('[value="miura"]').evaluate(b => b.click()),
+    reset: () => p.locator('#reset').evaluate(b => b.click()),
+  };
+  await canvas.evaluate(c => c.addEventListener('pointerdown', e => { sent.pointer = e.pointerId; }));
+  for (const [why, interrupt] of Object.entries(interruptions)) {
+    await twoFrames(p);
+    const { x, y } = await middle(p);
+    await p.mouse.move(x, y + 4);
+    await p.mouse.down();
+    await p.mouse.move(x - 60, y - 60, { steps: 4 });
+    await p.waitForSelector('canvas.pulling');
+    await interrupt();
+    await free(p, why);
+    await p.mouse.up();
+    await p.waitForTimeout(300);
+  }
+  assert.equal(await target(p), '0');
+  await settled(p);
+  assert.ok(await angle(p) < .5, 'flat after the reset');
+  await p.close();
+}
+
+// Frames of the model before, arriving late, must not come back or give the new one a hand.
+async function late() {
+  const p = await folded('hypar', 60), { x, y } = await middle(p);
+  await p.mouse.move(x, y);
+  await p.mouse.down();
+  await p.mouse.move(x, y - 80, { steps: 3 });
+  await p.evaluate(() => { window.lag = 400; location.hash = 'p=waterbomb'; });
+  await p.mouse.move(x, y - 120, { steps: 3 });
+  await p.waitForSelector('.sim-caption h2:text("Waterbomb base")');
+  await free(p, 'new model');
+  await settled(p);
+  assert.equal(await angle(p), 0);
+  await p.close();
+}
+
+async function orbit() {
+  const p = await folded('miura', 60), { x, y } = await middle(p), home = await drawn(p), rest = await angle(p);
+  await p.evaluate(() => {
+    window.coasted = 0;
+    let up = false;
+    document.querySelector('canvas').addEventListener('pointerdown', () => { up = false; });
+    document.querySelector('canvas').addEventListener('pointerup', () => { up = true; });
+    const draw = WebGL2RenderingContext.prototype.drawArrays;
+    WebGL2RenderingContext.prototype.drawArrays = function (...a) { if (up) coasted++; return draw.apply(this, a); };
+  });
+  for (let i = 0; i < 5 && await p.evaluate(() => coasted) < 6; i++) { // on a busy machine the moves can come too far apart to be a flick
+    await p.mouse.move(x - 260, y - 140);
+    await p.mouse.down();
+    await p.mouse.move(x - 120, y - 140, { steps: 7 });
+    await p.mouse.up();
+    await p.waitForTimeout(300);
+  }
+  assert.ok(await p.evaluate(() => coasted) > 5, 'the view coasts after a flick');
+  assert.equal(await p.evaluate(() => sent.filter(m => m.type === 'grab').length), 0, 'off the paper nothing is pulled');
+  assert.equal(await angle(p), rest);
+  await p.mouse.move(x - 260, y - 140);
+  await p.mouse.down();
+  await twoFrames(p);
+  const caught = await drawn(p);
+  await p.waitForTimeout(150);
+  assert.ok(caught.equals(await drawn(p)), 'a press catches it');
+  await p.mouse.up();
+  await p.mouse.dblclick(x - 260, y - 140);
+  await p.waitForTimeout(1500);
+  await p.mouse.move(0, 0);
+  await twoFrames(p);
+  assert.ok(home.equals(await drawn(p)), 'a double click returns home');
+  await p.close();
+}
+
+// Without dragging: Enter or the Pull button takes a point, the arrow keys move it.
+async function noDrag() {
+  const p = await folded('miura', 60), canvas = p.locator('canvas'), rest = await angle(p), button = p.locator('#pull');
+  await canvas.press('Enter');
+  await p.waitForFunction(rest => Math.abs(parseFloat(document.querySelector('#angle').textContent) - rest) > 2, rest);
+  assert.equal(await button.textContent(), 'Let go');
+  assert.match(await p.locator('#hold-help').innerText(), /arrows move it/i);
+  const at = await p.evaluate(() => sent.findLast(m => m.type === 'grab').to);
+  await canvas.press('ArrowLeft');
+  const moved = await p.evaluate(() => sent.at(-1));
+  assert.ok(moved.type === 'move' && Math.hypot(...moved.to.map((n, k) => n - at[k])) > .03, 'an arrow moves the hand');
+  await canvas.press('Escape');
+  await free(p, 'Escape');
+  await settled(p);
+  assert.ok(Math.abs(await angle(p) - rest) < .2);
+  // a tap picks the point, a click on Pull takes it
+  const { x, y } = await middle(p);
+  await p.mouse.click(x - 40, y);
+  await p.waitForSelector('.sim-hand:not([hidden])', { state: 'attached' });
+  const tapped = await p.evaluate(() => sent.findLast(m => m.type === 'grab'));
+  await button.click();
+  const taken = await p.evaluate(() => sent.findLast(m => m.type === 'grab'));
+  assert.deepEqual([taken.face, taken.w], [tapped.face, tapped.w], 'Pull takes the tapped point');
+  await button.click();
+  await free(p, 'Let go');
+  await p.close();
+}
+
+// A low corner pulled up pops the hypar into its other stable shape: folded as far, seen differently.
+async function pop() {
+  const p = await folded('hypar', 70), rest = await angle(p), first = await drawn(p);
+  assert.match(await p.locator('.sim-tip').textContent(), /two stable shapes/);
+  const again = [first];
+  for (let i = 0; i < 2; i++) {
+    await p.locator('#pull').click();
+    await p.waitForTimeout(1000);
+    await p.locator('#pull').click();
+    await settled(p);
+    await p.waitForTimeout(800);
+    assert.ok(Math.abs(await angle(p) - rest) < .3, 'as folded as before');
+    again.push(await drawn(p));
+  }
+  assert.ok(!again[0].equals(again[1]), 'and it stays popped');
+  await p.locator('[value="miura"]').click();
+  await p.waitForSelector('.sim-tip', { state: 'hidden' });
+  await p.close();
+}
+
+// The charts carry the model's own angle and strain, and leave the recorded line while it is pulled.
+async function live() {
+  const p = await folded('miura', 60), stem = () => p.locator('.live line').evaluateAll(lines =>
+    lines.map(l => [l.x1.baseVal.value, Math.abs(l.y1.baseVal.value - l.y2.baseVal.value)]));
+  assert.equal(await p.locator('.live circle').count(), 2);
+  const [[x, off], [, strained]] = await stem();
+  assert.ok(off < 1 && strained < 1, 'on the recorded lines at rest');
+  await p.locator('#pull').click();
+  await p.waitForTimeout(900);
+  const pulled = await stem();
+  assert.ok(pulled.every(([at, gap]) => at === x && gap > 8), 'lifted off both lines ' + pulled);
+  await p.locator('#pull').click();
+  await p.locator('#fold').fill('20');
+  await settled(p);
+  assert.ok((await stem())[0][0] < x, 'moves with the fold');
+  await p.close();
+}
+
+async function builderPull() {
+  const p = await open({ location: base + '/studio/builder/', init: sent });
+  await p.waitForSelector('.builder');
+  await p.locator('[data-start="cup"]').click();
+  await p.getByRole('link', { name: 'Shape in 3D' }).click();
+  await ready(p);
+  assert.ok(await p.locator('.live').first().isHidden(), 'no recorded line for a builder model');
+  for (const fold of [100, 50]) {
+    await p.locator('#fold').fill(String(fold));
+    await settled(p);
+    await p.waitForTimeout(500);
+    const rest = await angle(p), before = (await paper(p)).box, { x, y } = await middle(p);
+    await p.mouse.move(x, y);
+    await p.mouse.down();
+    await p.mouse.move(x + 30, y - 130, { steps: 8 });
+    await p.waitForFunction(rest => Math.abs(parseFloat(document.querySelector('#angle').textContent) - rest) > 1, rest);
+    await p.mouse.up();
+    await settled(p);
+    await p.waitForTimeout(500);
+    assert.ok(Math.abs(await angle(p) - rest) < .2, 'comes back at ' + fold);
+    assert.equal(await p.locator('#sim-status').textContent(), '');
+    await p.mouse.move(0, 0);
+    await twoFrames(p);
+    if (shots) await p.screenshot({ path: shots + '/builder-' + fold + '.png' });
+    assert.ok((await paper(p)).box.every((n, i) => Math.abs(n - before[i]) < 5), 'and lies as it did');
+  }
+  await p.close();
+}
+
+// A finger on the paper pulls it and the page stays put. Off the paper it orbits or scrolls.
+async function finger() {
+  const p = await folded('miura', 60, { width: 390, height: 844, isMobile: true, hasTouch: true });
+  const cdp = await p.context().newCDPSession(p), send = (type, touchPoints) => cdp.send('Input.dispatchTouchEvent', { type, touchPoints });
+  const { x, y } = await middle(p), rest = await angle(p), top = await p.evaluate(() => scrollY);
+  for (let i = 0; i <= 8; i++) await send(i ? 'touchMove' : 'touchStart', [{ x: x - i * 5, y: y - i * 14 }]);
+  await p.waitForFunction(rest => Math.abs(parseFloat(document.querySelector('#angle').textContent) - rest) > 2, rest);
+  assert.equal(await p.evaluate(() => scrollY), top, 'the page holds still under a pull');
+  await send('touchEnd', []);
+  await p.waitForSelector('.sim-hand[hidden]', { state: 'attached' });
+  const box = await p.locator('canvas').boundingBox(), grabs = () => p.evaluate(() => sent.filter(m => m.type === 'grab').length), one = await grabs();
+  for (let i = 0; i <= 8; i++) await send(i ? 'touchMove' : 'touchStart', [{ x: box.x + 40, y: box.y + box.height - 10 - i * 16 }]);
+  await send('touchEnd', []);
+  await p.waitForFunction(top => scrollY > top + 20, top);
+  assert.equal(await grabs(), one, 'a scroll beside the paper pulls nothing');
   await p.close();
 }
 
@@ -410,6 +675,7 @@ async function race() {
 
 const checks = {
   depth, strainScale, size, race,
+  pull, stuck, late, orbit, noDrag, pop, live, builderPull, finger,
   controls, touch, links, charts, lifecycle,
   noJS: () => fallback({ javaScriptEnabled: false }, /Turn on JavaScript/),
   noGL: () => fallback({ init: () => { HTMLCanvasElement.prototype.getContext = () => null; } }, /needs WebGL2/),

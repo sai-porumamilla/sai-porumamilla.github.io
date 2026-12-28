@@ -40,23 +40,32 @@
 .sim-settings p { margin: 12px 0 0; font-size: .875rem; line-height: 1.45; color: var(--muted); }
 
 .sim-stage { background: var(--ink); color: var(--paper); border-radius: 16px; position: relative; overflow: clip;
-  display: grid; grid-template-rows: auto 1fr auto; min-height: clamp(390px, 54vh, 560px); padding: 14px 20px; }
-.sim-shadow { position: absolute; background: radial-gradient(closest-side, #001815aa, transparent); pointer-events: none; }
+  display: grid; grid-template-rows: auto 1fr auto; min-height: clamp(390px, 54vh, 560px); --side: 20px; padding: 14px var(--side); }
 .sim-stage :focus-visible { outline-color: var(--mint); }
 .sim-stage canvas:focus-visible { outline-offset: -2px; }
 .sim-tools, .sim-caption { display: flex; align-items: center; gap: 6px; position: relative; }
 .sim-tools { font: 500 12px/1.5 var(--mono); text-transform: uppercase; color: var(--mint); }
-#turn-help { margin-right: auto; }
+.sim-tools span[id] { margin-right: auto; }
 .sim-tools button { width: 44px; flex: none; border: 1px solid #bdeddd88; border-radius: 50%; background: #ffffff18; color: var(--paper); }
 .sim-tools button:hover { background: #ffffff35; }
 .sim-tools svg { width: 22px; fill: none; stroke: currentColor; stroke-width: 2; vertical-align: middle; }
-.sim-stage canvas { position: relative; display: block; width: 100%; height: 100%; min-height: 0; min-width: 0;
-  contain: size; touch-action: pan-y pinch-zoom; cursor: grab; }
-.sim-stage canvas:active { cursor: grabbing; }
-.sim-caption { flex-wrap: wrap; justify-content: space-between; min-height: 44px; }
+.sim-stage canvas, .sim-hand { grid-area: 2 / 1; position: relative; display: block; width: calc(100% + 2 * var(--side)); height: 100%;
+  min-height: 0; min-width: 0; margin-inline: calc(-1 * var(--side)); contain: size; } /* shadows run to the stage's edge */
+.sim-stage canvas { touch-action: pan-y pinch-zoom; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none;
+  cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='26' height='26' fill='none' stroke-linecap='round' stroke-linejoin='round'%3E%3Cg id='a' stroke='%23103a33' stroke-width='5'%3E%3Cpath d='M20 9.5C24 12 23 17 13 17S2 12 6 9.5M10 13l3.500 4-3.500 4'/%3E%3C/g%3E%3Cpath stroke='%23faf8ef' stroke-width='2' d='M20 9.500C24 12 23 17 13 17S2 12 6 9.500M10 13l3.500 4-3.500 4'/%3E%3C/svg%3E") 13 13, move; }
+.sim-stage canvas.over { cursor: grab; }
+.sim-stage canvas.pulling { cursor: grabbing; }
+.sim-hand { overflow: visible; pointer-events: none; fill: #103a3366; stroke: var(--paper); stroke-width: 1.5;
+  filter: drop-shadow(0 0 1px var(--ink)) drop-shadow(0 0 1px var(--ink)); } /* seen on cream paper too */
+.sim-hand circle:last-child { fill: var(--paper); stroke: none; }
+#pull { min-width: 84px; padding: 0 18px; border: 1px solid #bdeddd88; border-radius: 99px; background: #ffffff18; color: var(--paper); }
+#pull:hover { background: #ffffff35; }
+.sim-caption { flex-wrap: wrap; gap: 6px 14px; min-height: 44px; }
+#pull { order: 1; margin-left: auto; }
+.sim-caption .sim-tip { flex: 1 1 100%; order: 2; color: var(--mint); }
 .sim-caption h2 { margin: 0; font-size: clamp(1.375rem, 2.25vw, 2rem); }
-.sim-caption > :not(h2) { margin: 0; font: 500 12px/1.5 var(--mono); }
-.settling { color: var(--mint); text-transform: uppercase; margin-right: auto !important; }
+.sim-caption > :not(h2, button) { margin: 0; font: 500 12px/1.5 var(--mono); }
+.settling { color: var(--mint); text-transform: uppercase; }
 .settling::before { content: ""; display: inline-block; width: 7px; height: 7px; margin-right: 6px; border-radius: 50%;
   background: currentColor; animation: settling 1s ease-in-out infinite alternate; }
 @keyframes settling { to { opacity: .25; } }
@@ -96,11 +105,13 @@
 @media (max-width: 799px) {
   .simulator { padding-top: 16px; }
   .sim-head { margin-bottom: 16px; }
-  .simulator .sim-head .lede, #turn-help span, .sim-patterns button span { display: none; }
+  .simulator .sim-head .lede, .sim-tools span span, .sim-patterns button span { display: none; }
   .workbench { display: flex; flex-direction: column; gap: 12px; }
   .workbench .sheet { align-self: stretch; }
   .sim-patterns button { padding: 8px 12px; }
-  .sim-stage { min-height: 0; grid-template-rows: auto clamp(200px, 34vh, 360px) auto; padding: 12px 16px; }
+  .sim-stage { min-height: 0; grid-template-rows: auto clamp(200px, 34vh, 360px) auto; --side: 16px; padding-block: 12px; }
+  .sim-caption :is(.heat, .mv-key) { order: 2; }
+  .sim-caption .settling { position: absolute; bottom: 100%; left: 0; }
   .simulator .sim-controls { gap: 8px; padding: 10px; }
   #reset { padding-inline: 12px; }
   .sim-map > svg { height: 200px; }
@@ -123,6 +134,8 @@
 .plots p { font-size: .9375rem; line-height: 1.45; color: var(--muted); }
 .plots svg { width: 100%; height: 256px; margin-top: auto; font: 500 12px var(--sans); }
 .plots input { accent-color: var(--ink); height: 44px; margin: 0 0 0 34px; width: calc(100% - 110px); cursor: pointer; }
+.live circle { fill: var(--card); stroke-width: 3; }
+.live line { stroke-width: 2; }
 .lab-note { margin: 12px 0 0; font-size: .9375rem; color: var(--muted); }
 .plots .reading svg { width: 28px; height: 10px; margin: 0 6px 0 0; }
 .plots .reading { display: flex; flex-wrap: wrap; gap: 4px 16px; margin: 4px 0 0; font-size: .875rem; font-weight: 700; font-variant-numeric: tabular-nums; }
