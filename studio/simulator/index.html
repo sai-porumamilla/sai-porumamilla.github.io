@@ -9,7 +9,7 @@ css: simulator
     <header class="sim-head">
       <p class="eyebrow"><a href="{{ '/studio/' | relative_url }}">Studio</a>  /  Simulator  /  01 Workbench</p>
       <h1 id="sim-title">Fold simulator</h1>
-      <p class="lede">Pick a pattern and slide to fold. Drag the paper to turn it, or switch to Strain to see where it stretches.</p>
+      <p class="lede">Slide to fold. Then grab the paper and pull: it bends, strains and springs back. Drag the space around it to look from another side.</p>
     </header>
     <span id="sim-announcement" class="sr-only" role="status"></span>
     <p id="sim-status" role="status">Turn on JavaScript and use a browser with module workers and WebGL2 to fold the paper in 3D.</p>
@@ -25,9 +25,9 @@ css: simulator
       </div>
 
       <div class="sim-stage">
-        <div class="sim-shadow" hidden></div>
         <div class="sim-tools">
-          <span id="turn-help">Drag to orbit<span> or use the arrow keys</span></span>
+          <span id="turn-help">Drag paper to pull, around it to orbit<span>. Keys: arrows orbit, Enter pulls</span></span>
+          <span id="hold-help" hidden>Holding a point<span>. Arrows move it, Esc lets go</span></span>
           <button type="button" data-turn="-45" aria-label="Orbit left 45 degrees">
             <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 8a6 6 0 1 1 0 4M4 3v5h5"/></svg>
           </button>
@@ -35,10 +35,13 @@ css: simulator
             <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M16 8a6 6 0 1 0 0 4m0-9v5h-5"/></svg>
           </button>
         </div>
-        <canvas tabindex="0" role="img" aria-label="Paper in 3D" aria-describedby="turn-help"></canvas>
+        <canvas tabindex="0" role="application" aria-label="Paper in 3D" aria-describedby="turn-help"></canvas>
+        <svg class="sim-hand" aria-hidden="true" hidden><line/><circle r="6"/><circle r="3"/></svg>
         <div class="sim-caption">
           <h2>Waterbomb base</h2>
           <p class="settling" hidden>Paper catching up</p>
+          <button type="button" id="pull">Pull</button>
+          <p class="sim-tip" hidden>Folded, it has two stable shapes. Pull a low corner up until it pops into the other.</p>
           <div class="heat" hidden>
             <p></p>
             <small>Strain scale for this model. Each pattern has its own.</small>
@@ -106,7 +109,7 @@ css: simulator
           <p>The largest change in any edge, as a percentage of its original length.</p>
         </section>
       </div>
-      <p class="lab-note">Both charts record folding up from flat. A Hypar opened back down from 100% can settle at a different angle and strain.</p>
+      <p class="lab-note">Both charts record folding up from flat. The ring is the model in the workbench now: pull the paper and it leaves the line. A Hypar opened back down from 100% can settle at a different angle and strain.</p>
       <details>
         <summary>View the data table</summary>
         <table>

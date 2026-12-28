@@ -87,8 +87,73 @@ const tangled = [
 ].map(decode);
 const cycled = [...tangled, ...randomModels(CYCLE_SEED, CYCLE_COUNT, CYCLE_STEPS)];
 
-if (!isMainThread && workerData.cycle) {
+// 9. A hand on the paper, each check in its own worker.
+const at = (sim, tri, w) => [0, 1, 2].map(k => tri.reduce((sum, j, q) => sum + w[q] * sim.positions[3 * j + k], 0));
+const middle = sim => [0, 1, 2].map(k => sim.positions.reduce((sum, v, i) => (i % 3 === k ? sum + v : sum), 0) / (sim.positions.length / 3));
+const rested = (p, t) => { const sim = createSim(p); sim.setTarget(t); sim.advance(Infinity); return sim; };
+const pulled = (sim, face, w, to) => { let worst = 0; sim.grab(face, w, to); for (let i = 0; i < 125; i++) { sim.advance(16); worst = Math.max(worst, sim.stats().maxStrain); } return worst; };
+const pulls = {
+  // The held point follows as far as the paper gives, the sheet stays where it is, and once let
+  // go it finds the shape it had.
+  back() {
+    for (const [name, p, t] of [['waterbomb', patterns.waterbomb, 0.6], ['miura', patterns.miura, 0.6], ['cup', fromOps(starts.cup.ops), 1]]) {
+      const sim = rested(p, t), rest = sim.stats(), shape = sim.positions.slice(), home = middle(sim), tip = p.v.reduce((b, q, j) => (q[0] + q[1] > p.v[b][0] + p.v[b][1] ? j : b), 0);
+      const face = p.f.findIndex(f => f.includes(tip)), w = p.f[face].map(j => (j === tip ? 0.8 : 0.1)), from = at(sim, p.f[face], w); // near a corner, not on it
+      const to = [from[0], from[1], from[2] + 0.8], worst = pulled(sim, face, w, to), here = at(sim, p.f[face], w);
+      assert.ok(here[2] - from[2] > 0.1, `${name}: the held point rises ${here[2] - from[2]}`);
+      assert.ok(sim.stats().held && Math.abs(sim.stats().meanFoldDeg - rest.meanFoldDeg) > 1 && worst > 2 * rest.maxStrain && worst < 0.04, `${name} bends under a pull, strain ${worst}`);
+      assert.ok(Math.hypot(...middle(sim).map((v, k) => v - home[k])) < 1e-4, `${name} stays where it is`);
+      sim.drop(); sim.advance(Infinity);
+      const off = Math.max(...p.f.flatMap(f => f.map((a, i) => Math.abs(
+        Math.hypot(...[0, 1, 2].map(k => sim.positions[3 * a + k] - sim.positions[3 * f[(i + 1) % 3] + k])) - Math.hypot(...[0, 1, 2].map(k => shape[3 * a + k] - shape[3 * f[(i + 1) % 3] + k]))))));
+      assert.ok(sim.stats().settled && !sim.stats().held && off < 1e-3 && Math.abs(sim.stats().meanFoldDeg - rest.meanFoldDeg) < 0.1, `${name} comes back: ${sim.stats().meanFoldDeg}°, was ${rest.meanFoldDeg}°`);
+    }
+  },
+  // The folded hypar is bistable: a low corner pulled up pops it into its mirror shape, which
+  // stays. A corner that is already up just comes back.
+  pop() {
+    const p = patterns.hypar, corners = [[1, 1], [-1, 1], [-1, -1], [1, -1]].map(([x, y]) => p.v.findIndex(q => q[0] === x && q[1] === y));
+    for (const t of [0.5, 0.7, 1]) for (const [which, pops] of [[Math.min, true], [Math.max, false]]) {
+      const sim = rested(p, t), zs = () => corners.map(j => sim.positions[3 * j + 2]), was = zs(), rest = sim.stats();
+      const c = corners[was.indexOf(which(...was))], face = p.f.findIndex(f => f.includes(c)), w = p.f[face].map(j => (j === c ? 1 : 0)), from = at(sim, p.f[face], w);
+      pulled(sim, face, w, [from[0], from[1], from[2] + 1.2]); sim.drop(); sim.advance(Infinity);
+      assert.ok(zs().every((z, i) => (Math.sign(z) !== Math.sign(was[i])) === pops), `hypar at ${t}: corners ${was} then ${zs()}`);
+      assert.ok(Math.abs(sim.stats().meanFoldDeg - rest.meanFoldDeg) < 0.2, `hypar at ${t}: same fold either way`);
+    }
+  },
+  // Violent random pulls, with the fold changing under them: the capped force never tangles it.
+  wild(p, folds) {
+    let seed = 11; const r = () => (seed = 48271 * seed % 2147483647) / 2147483647, far = () => [r() * 6 - 3, r() * 6 - 3, r() * 6 - 3];
+    for (const t of folds) {
+      const sim = rested(p, t); let worst = 0;
+      for (let g = 0; g < 4; g++) {
+        const a = r(), b = r() * (1 - a); sim.grab(Math.floor(r() * p.f.length), [a, b, 1 - a - b], far());
+        for (let i = 0; i < 30; i++) { if (i % 3 === 0) sim.move(far()); if (i === 15) sim.setTarget(r()); sim.advance(16); worst = Math.max(worst, sim.stats().maxStrain); }
+        if (g % 2) sim.drop();
+      }
+      sim.setTarget(0); while (sim.advance(1e9));
+      assert.ok(worst < 0.05 && finite(sim.positions), `${p.name} at ${t}: strain reached ${worst}`);
+      assert.ok(sim.stats().settled && flat(p, sim.positions) < 1e-3, `${p.name} opens flat after wild pulls`);
+    }
+  },
+  // A model that tangles in the hand (this one does on its own, see 8) slips out of it, back as it was.
+  slip() {
+    const p = { ...fromOps(tangled[0]), stage: {} }, sim = createSim(p), was = sim.stats().meanFoldDeg;
+    sim.grab(0, [1, 0, 0], at(sim, p.f[0], [1, 0, 0])); sim.setTarget(0);
+    for (let i = 0; i < 2000 && sim.stats().held; i++) sim.advance(16);
+    assert.ok(!sim.stats().held && Math.abs(sim.stats().meanFoldDeg - was) < 0.1 && sim.stats().maxStrain < 0.01, `slips free: ${sim.stats().meanFoldDeg}°, strain ${sim.stats().maxStrain}`);
+  },
+};
+const pullJobs = [['back'], ['pop'], ['slip'], ...Object.values(patterns).map(p => ['wild', p, [0, 0.5, 1]]), ['wild', fromOps(starts.cup.ops), [0.5, 1]], ['wild', fromOps(tangled[3]), [1]]];
+
+if (workerData?.pull || workerData?.cycle) {
   let clock = 0; globalThis.performance = { now: () => clock++ / 1e6 }; // never out of time: the same steps on any machine
+}
+if (!isMainThread && workerData.pull) {
+  const [check, ...args] = workerData.pull;
+  pulls[check](...args);
+  parentPort.postMessage('ok');
+} else if (!isMainThread && workerData.cycle) {
   parentPort.on('message', i => parentPort.postMessage({ i, r: cycle(cycled[i]) }));
 } else if (!isMainThread) { // one random model: simulates within bounds, or refuses with SimError
   let p;
@@ -105,6 +170,10 @@ if (!isMainThread && workerData.cycle) {
     const w = new Worker(new URL(import.meta.url), { workerData: { ops } });
     w.once('message', resolve); w.once('error', reject);
   }));
+  const handRuns = Promise.all(pullJobs.map(pull => new Promise((resolve, reject) => {
+    const w = new Worker(new URL(import.meta.url), { workerData: { pull } });
+    w.once('message', resolve); w.once('error', reject);
+  })));
   const cores = availableParallelism();
   const cycleRuns = new Promise((resolve, reject) => {
     const out = []; let next = 0, done = 0;
@@ -246,6 +315,8 @@ if (!isMainThread && workerData.cycle) {
       const sim = createSim(p);
       assert.throws(() => { for (const t of [0, 1, 0]) { sim.setTarget(t); while (sim.advance(1e9)); } }, e => e instanceof SimError && why.test(e.message) && /^[A-Z].*\.$/.test(e.message));
     } }
+
+  await handRuns; // 9. the pulls above
 
   console.log(`all checks pass in ${((performance.now() - t0) / 1000).toFixed(1)} s (${simulated}/${random.length} random models simulate, the rest refuse; ${cycledOk} of ${cycledOk + guarded} models fold, open and fold again cleanly, ${guarded} stopped)`);
   console.log('0 → 90%: ' + timing.join('; '));
