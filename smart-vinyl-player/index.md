@@ -1,7 +1,7 @@
 ---
 layout: case-study
 project: vinyl
-byline: Sai Porumamilla · User Interface I, Project 1
+byline: User Interface I, Project 1
 title: Smart Vinyl Player
 description: "A record player with a front touchscreen and a companion phone app, so you can pause or skip without touching the needle."
 glance:

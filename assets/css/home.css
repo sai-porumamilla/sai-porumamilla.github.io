@@ -115,6 +115,9 @@
 .rnd-strip .eyebrow { margin-bottom: 13px; }
 .rnd-strip h3 { font: 700 28px/38px var(--sans); margin: 0 0 11px; }
 .rnd-strip p:last-child { font-size: 16px; line-height: 24px; color: #c9dcd4; margin: 0; }
+.rnd-more { margin: 32px 0 0; font: 700 16px/21px var(--sans); }
+.rnd-more a { text-decoration: none; }
+.rnd-more a:hover { text-decoration: underline; }
 @media (max-width: 899px) {
   .rnd-strip { grid-template-columns: minmax(0, 1fr); gap: 28px; }
   .rnd-strip h3 { font-size: 24px; line-height: 32px; }

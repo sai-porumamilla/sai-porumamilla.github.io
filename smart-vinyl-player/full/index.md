@@ -1,7 +1,7 @@
 ---
 layout: case-study
 project: vinyl
-byline: Sai Porumamilla · User Interface I, Project 1
+byline: User Interface I, Project 1
 title: "Smart Vinyl Player: full write-up"
 description: "The complete Smart Vinyl Player write-up: affordance study, interviews, sketches, every screen, implementation notes and future work."
 glance:
@@ -402,13 +402,13 @@ A mini player at the top controls the same player as the touchscreen, with previ
 | --- | --- | --- |
 | ![Collection](../images/phone-collection.webp){: width="816" height="1126"} | ![Insights](../images/phone-insights.webp){: width="816" height="1126"} | ![Heatmap](../images/phone-insights-heatmap.webp){: width="816" height="1126"} |
 
-### Why a companion app (Option 2)
+### Why a companion app
 
 The touchscreen is for the moment of listening: it is big, glanceable and right next to the record. Health and history are different jobs. You check them occasionally, often when you're not near the player, and they need more room than a playback screen should give up. The phone handles those, and also works as a remote.
 
 The two stay connected in both directions. The phone's play/pause, previous/next, song scrubber, volume controls and side/record choices drive the player. The player's current song, playing state, knob settings and detected plays all show up on the phone. The **Side by side** view makes this visible.
 
-### Why the sensor data matters (Option 3)
+### Why the sensor data matters
 
 Most turntable problems are invisible until they audibly damage the sound or the records: a slipping belt, a dirty stylus, a tilted tonearm. The health screen turns them into one rating with specific fixes, so owners can act before it gets that far. The four owner profiles show the range:
 

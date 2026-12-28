@@ -69,25 +69,35 @@
     - { label: Demo video ↗, url: "https://youtu.be/vjof9EEIPKQ" }
     - { label: Code ↗, url: "https://github.com/sai-porumamilla/TripShot_Redesign" }
 
-- id: simulator
+- id: portraits
   code: A3
-  kicker: Featured project
+  kicker: Deep learning
   featured: true
-  title: Fold Simulator
-  context: Origami Studio · December 2026
-  role_line: I directed Claude Code and Codex as they built the fold builder, solver and 3D view.
-  chip: Origami in 3D
-  cover: /assets/img/home/card-simulator-feature.jpg
+  title: Colorizing 1800s Portraits
+  context: Deep Learning · UC · Team of 3
+  role_line: I built the data pipeline, upgraded the models and evaluated colorized portraits.
+  chip: FID 28.1 → 24.7
+  cover: /assets/img/home/card-portraits-feature.jpg
   cover_w: 1116
   cover_h: 772
-  cover_bg: vermilion
-  case_study: /fold-simulator/
-  cover_line: Fold a square of paper in your browser, then open it in 3D and see where it strains.
-  tags: [JavaScript, WebGL2, Web Workers, Simulation]
+  cover_bg: mint-soft
+  case_study: /colorizing-1800s-portraits/
+  cover_line: A GAN that adds color to 19th-century daguerreotypes.
+  image: /assets/img/portraits-before-after.jpg
+  image_alt: Two real daguerreotypes from the Library of Congress, each shown in black and white and colorized by the final model
+  process_title: How we built it
+  process:
+    - Turned modern FFHQ faces into fake 1800s plates by simulating blue-sensitive film and damage
+    - Trained a Pix2Pix-style conditional GAN that predicts color and keeps the photo's own lightness
+    - Compared nine model variants on simulated plates and 243 real daguerreotypes
+  my_part: The data pipeline and evaluation, the real daguerreotype test set, every model upgrade to the final model, and most of the paper.
+  outcome: The best model cut FID from 28.1 (Pix2Pix) to 24.7 with fewer than half the parameters.
+  tags: [PyTorch, Pix2Pix, ResNet-34 U-Net]
+  quick: { label: Paper ↗, url: "https://github.com/sai-porumamilla/Deep_Learning_Project_2026/blob/main/report/Group3_Colorizing_1800s_Portraits.pdf" }
   links:
-    - { label: Read the case study, url: /fold-simulator/, internal: true }
-    - { label: Open the simulator, url: /studio/simulator/ }
-    - { label: Try the builder, url: /studio/builder/ }
+    - { label: Read the case study, url: /colorizing-1800s-portraits/, internal: true }
+    - { label: Read the paper ↗, url: "https://github.com/sai-porumamilla/Deep_Learning_Project_2026/blob/main/report/Group3_Colorizing_1800s_Portraits.pdf" }
+    - { label: Code ↗, url: "https://github.com/sai-porumamilla/Deep_Learning_Project_2026" }
 
 - id: randy
   code: A4
@@ -117,34 +127,25 @@
     - { label: Demo video ↗, url: "https://youtu.be/tauuwo5TG_A" }
     - { label: Code ↗, url: "https://github.com/Rai1975/Randy-The-Otter" }
 
-- id: portraits
+- id: simulator
   code: A5
-  kicker: Deep learning
-  title: Colorizing 1800s Portraits
-  context: Deep Learning · UC · Team of 3
-  role_line: I built the data pipeline, upgraded the models and evaluated colorized portraits.
-  chip: FID 28.1 → 24.7
-  cover: /assets/img/home/card-portraits.jpg
-  cover_w: 800
-  cover_h: 416
-  cover_clean: /assets/img/home/card-portraits-clean.jpg
-  case_study: /colorizing-1800s-portraits/
-  cover_line: A GAN that adds color to 19th-century daguerreotypes.
-  image: /assets/img/portraits-before-after.jpg
-  image_alt: Two real daguerreotypes from the Library of Congress, each shown in black and white and colorized by the final model
-  process_title: How we built it
-  process:
-    - Turned modern FFHQ faces into fake 1800s plates by simulating blue-sensitive film and damage
-    - Trained a Pix2Pix-style conditional GAN that predicts color and keeps the photo's own lightness
-    - Compared nine model variants on simulated plates and 243 real daguerreotypes
-  my_part: The data pipeline and evaluation, the real daguerreotype test set, every model upgrade to the final model, and most of the paper.
-  outcome: The best model cut FID from 28.1 (Pix2Pix) to 24.7 with fewer than half the parameters.
-  tags: [PyTorch, Pix2Pix, ResNet-34 U-Net]
-  quick: { label: Paper ↗, url: "https://github.com/sai-porumamilla/Deep_Learning_Project_2026/blob/main/report/Group3_Colorizing_1800s_Portraits.pdf" }
+  kicker: Origami studio
+  title: Fold Simulator
+  context: Origami Studio · December 2026
+  role_line: I directed Claude Code and Codex as they built the fold builder, solver and 3D view.
+  chip: Origami in 3D
+  cover: /assets/img/home/card-simulator.jpg
+  cover_clean: /assets/img/home/card-simulator-feature.jpg
+  cover_w: 1116
+  cover_h: 772
+  cover_bg: vermilion
+  case_study: /fold-simulator/
+  cover_line: Fold a square of paper in your browser, then open it in 3D and see where it strains.
+  tags: [JavaScript, WebGL2, Web Workers, Simulation]
   links:
-    - { label: Read the case study, url: /colorizing-1800s-portraits/, internal: true }
-    - { label: Read the paper ↗, url: "https://github.com/sai-porumamilla/Deep_Learning_Project_2026/blob/main/report/Group3_Colorizing_1800s_Portraits.pdf" }
-    - { label: Code ↗, url: "https://github.com/sai-porumamilla/Deep_Learning_Project_2026" }
+    - { label: Read the case study, url: /fold-simulator/, internal: true }
+    - { label: Open the simulator, url: /studio/simulator/, internal: true }
+    - { label: Try the builder, url: /studio/builder/, internal: true }
 
 - id: lowvision
   code: B1
