@@ -24,6 +24,11 @@ const SETTLED_SPEED = 1e-4; // sheet widths per unit of sim time
 const LAG = 0.5; // radians
 const LANDED = 0.05; // radians: a settled step sits this close to its goal, or the paper jammed
 const MAX_STRAIN = 0.1; // paper stretched further than this has tangled
+// A hand on the paper is a spring that never pulls harder than this. 30 pops the hypar at
+// any fold from 40% up when it has hold of a corner, and strains no pattern past 5%. The thin
+// pieces of a builder model take less: in about 130 violent random pulls on two of them, 8 never
+// tangled one, and 12 did 16 times.
+const GRAB_K = 60, GRAB_MAX = 30, GRAB_THIN = 8;
 const TAU = 2 * Math.PI;
 const key = (a, b) => (a < b ? `${a}-${b}` : `${b}-${a}`);
 
@@ -121,7 +126,7 @@ export function createSim(p) {
   let maxStiff = 0; for (let i = 0; i < n; i++) maxStiff = Math.max(maxStiff, stiff[i]);
   const dt = 0.5 * 2 / Math.sqrt(2 * maxStiff), damp = 1 - DAMPING * dt, rampStep = RAMP * dt;
 
-  let pct = 0, target = 0, steps = 0, settled = false, behind = 0;
+  let pct = 0, target = 0, steps = 0, settled = false, behind = 0, grab = null, before = null;
   if (p.folded) { // a builder model starts folded: each hinge's full angle is the one it has now
     x.set(p.folded); pct = target = 1;
     for (let e = 0; e < nh; e++) {
@@ -130,6 +135,36 @@ export function createSim(p) {
       let d = raw - full[e]; d -= TAU * Math.round(d / TAU); // near ±π for a crease, 0 for a facet
       full[e] = last[e] = full[e] + d;
     }
+  }
+
+  const strongest = p.folded ? GRAB_THIN : GRAB_MAX;
+  // Pulls the held point toward the hand. Nothing pins the sheet, so the part of the pull that
+  // would only carry or spin it whole is spread back over every corner and taken out: the
+  // middle and the way it faces stay put, and all that is left bends the paper.
+  function pull() {
+    const { tri, w, to } = grab, at = [0, 0, 0], c = [0, 0, 0];
+    for (let d = 0; d < 3; d++) {
+      for (let q = 0; q < 3; q++) at[d] += w[q] * x[3 * tri[q] + d];
+      for (let i = d; i < 3 * n; i += 3) c[d] += x[i] / n;
+    }
+    let f = to.map((t, d) => GRAB_K * (t - at[d]));
+    const size = Math.hypot(...f);
+    if (size > strongest) f = f.map(v => v * strongest / size);
+    let xx = 0, yy = 0, zz = 0, xy = 0, yz = 0, zx = 0;
+    for (let i = 0; i < 3 * n; i += 3) {
+      const a = x[i] - c[0], b = x[i + 1] - c[1], e = x[i + 2] - c[2];
+      xx += b * b + e * e; yy += a * a + e * e; zz += a * a + b * b; xy -= a * b; yz -= b * e; zx -= a * e;
+    }
+    // spin: the angular acceleration the pull would give the sheet, inertia⁻¹ × torque
+    const [r0, r1, r2] = at.map((v, d) => v - c[d]), t = [r1 * f[2] - r2 * f[1], r2 * f[0] - r0 * f[2], r0 * f[1] - r1 * f[0]];
+    const A = yy * zz - yz * yz, B = zx * yz - xy * zz, C = xy * yz - yy * zx, det = xx * A + xy * B + zx * C;
+    const D = xx * zz - zx * zx, E = xy * zx - xx * yz, G = xx * yy - xy * xy;
+    const [p, q, r] = [A * t[0] + B * t[1] + C * t[2], B * t[0] + D * t[1] + E * t[2], C * t[0] + E * t[1] + G * t[2]].map(v => v / det);
+    for (let i = 0; i < 3 * n; i += 3) {
+      const a = x[i] - c[0], b = x[i + 1] - c[1], e = x[i + 2] - c[2];
+      F[i] -= f[0] / n + q * e - r * b; F[i + 1] -= f[1] / n + r * a - p * e; F[i + 2] -= f[2] / n + p * b - q * a;
+    }
+    for (let k = 0; k < 3; k++) for (let d = 0; d < 3; d++) F[3 * tri[k] + d] += w[k] * f[d];
   }
 
   function step() {
@@ -158,6 +193,7 @@ export function createSim(p) {
         F[o] += tq * g[3 * q]; F[o + 1] += tq * g[3 * q + 1]; F[o + 2] += tq * g[3 * q + 2];
       }
     }
+    if (grab) pull();
     for (let i = 0; i < 3 * n; i++) { vel[i] = (vel[i] + F[i] * dt) * damp; x[i] += vel[i] * dt; }
     steps++;
   }
@@ -168,12 +204,25 @@ export function createSim(p) {
   const worstStrain = () => { let m = 0; for (let e = 0; e < nb; e++) m = Math.max(m, strainOf(e)); return m; };
   const still = () => { let m = 0; for (let i = 0; i < 3 * n; i++) m = Math.max(m, Math.abs(vel[i])); return m < SETTLED_SPEED; };
 
+  // A pull that tangled or jammed the paper: it slips out of the hand, back as it was before.
+  function slip() {
+    x.set(before.x); last.set(before.last); pct = before.pct;
+    vel.fill(0); grab = before = null; behind = 0;
+  }
+
   const sim = {
     positions: new Float32Array(3 * n),
     setTarget(t) {
       target = Math.max(0, Math.min(1, Number.isFinite(+t) ? +t : 0));
       if (target !== pct) settled = false;
     },
+    // Holds the point at barycentric weights w on a face and pulls it toward a point in space.
+    grab(face, w, to) {
+      before ||= { x: x.slice(), last: last.slice(), pct };
+      grab = { tri: p.f[face], w, to }; settled = false;
+    },
+    move(to) { if (grab) { grab.to = to; settled = false; } },
+    drop() { if (grab) { grab = null; settled = false; } },
     // Integrates at most ms of wall time and ms * SIM_PER_MS of sim time, so a fold takes
     // FOLD_MS on a machine that keeps up and slows down, rather than jumps, on one that doesn't.
     advance(ms) {
@@ -182,10 +231,14 @@ export function createSim(p) {
       for (let t = ms * SIM_PER_MS, s = 1; t > 0; t -= dt, s++) {
         step();
         if (s % 32) continue;
-        if (worstStrain() > MAX_STRAIN) throw new SimError('The paper tangled up while folding, so this model can’t be simulated.');
+        const tangled = worstStrain() > MAX_STRAIN;
+        if (tangled && before) { slip(); break; }
+        if (tangled) throw new SimError('The paper tangled up while folding, so this model can’t be simulated.');
         if (still()) {
-          if (behind > (pct === target ? LANDED : LAG)) throw new SimError('The paper jammed while folding, so this model can’t be simulated.');
-          if (pct === target) { settled = true; break; }
+          const jammed = !grab && behind > (pct === target ? LANDED : LAG);
+          if (jammed && before) { slip(); break; }
+          if (jammed) throw new SimError('The paper jammed while folding, so this model can’t be simulated.');
+          if (pct === target) { settled = true; if (!grab) before = null; break; }
         }
         if (performance.now() > until) break;
       }
@@ -201,7 +254,7 @@ export function createSim(p) {
     stats() {
       let sum = 0, nc = 0;
       for (let e = 0; e < nh; e++) if (crease[e]) { sum += Math.abs(last[e]); nc++; }
-      return { target, fold: pct, meanFoldDeg: nc ? sum / nc * 180 / Math.PI : 0, maxStrain: worstStrain(), settled, steps, dt };
+      return { target, fold: pct, meanFoldDeg: nc ? sum / nc * 180 / Math.PI : 0, maxStrain: worstStrain(), settled, held: !!grab, steps, dt };
     },
   };
   sim.positions.set(x);
