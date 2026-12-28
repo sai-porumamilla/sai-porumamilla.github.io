@@ -54,7 +54,7 @@ Two Node test files cover the code that doesn't need a browser. Both pass as of 
 - **Folding:** random folds are checked against Maekawa's and Kawasaki's theorems, two rules every flat-folded corner has to obey. Each sequence also has to replay exactly from its share link.
 - **Solver:** the three patterns have to match angles and strains recorded from an earlier prototype. Builder models are opened, closed, opened and closed again, then shaken. In the last run, all 68 models that the solver accepted came back to the right shape.
 
-Separate browser scripts check the controls, rendering, charts and layout. A few of their steps currently fail in the Linux setup I test on.
+Separate browser scripts check the controls, rendering, charts and layout. They pass too. One of them caught a crease showing through the layer above it, which came from rounding in the 3D drawing and is now fixed.
 
 ## What the model leaves out
 
