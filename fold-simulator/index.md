@@ -5,7 +5,7 @@ description: Fold a square of paper by hand in the browser, then open it in 3D a
 project: simulator
 glance:
   - { k: Context, v: "Part of this site's origami Studio · December 2026" }
-  - { k: Built with, v: "JavaScript, a web worker and WebGL2, with no libraries. Claude Code and Codex wrote the code." }
+  - { k: Built with, v: "JavaScript, a web worker and WebGL2, with no libraries. Made with Claude Code and Codex." }
 ---
 
 A crease pattern shows every fold in a model on one flat sheet. It doesn't show how the paper moves between flat and folded, or where it has to bend to get there.
