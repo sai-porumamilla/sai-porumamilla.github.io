@@ -5,16 +5,16 @@
   line: "I benchmarked six token-saving plugins across 23+ tool configurations, and the work earned an approved follow-on project."
   when: Rotation 3 · AI Software Development Intern · May – Aug 2026
   title: Benchmarking AI coding agents and token-saving plugins
-  summary: Compared GitHub Copilot and Claude Code over three escalating CLI checkpoints, then benchmarked token-saving plugins on a FastAPI stress test.
+  summary: "I ran two tests. In the first, GitHub Copilot and Claude Code worked through three command-line checkpoints of rising difficulty. In the second, I benchmarked six token-saving plugins on a five-turn FastAPI task in Docker."
   flow: [5-turn FastAPI stress test, Docker sandbox, Agent + plugin config, "Cache hits, complexity, maintainability"]
   stats:
     - { label: Token-saving plugins, value: "6" }
     - { label: Toolchain configs, value: "23+" }
     - { label: Runs per plugin, value: "10" }
-    - { label: Claude Code cache hit rate, value: "~95%" }
-    - { label: Maintainability vs Copilot (same model), value: "+22%" }
-    - { label: "Peak cyclomatic complexity (lower is better)", value: "Copilot 6 · Sonnet 14" }
-  outcome: Terse instruction hooks performed best, and the work earned an approved follow-on project.
+    - { label: "FastAPI test: Claude Code cache hit rate", value: "~95%" }
+    - { label: "FastAPI test: Claude Code maintainability vs Copilot, same model", value: "+22%" }
+    - { label: "CLI test: peak cyclomatic complexity, lower is better", value: "Copilot 6 · Sonnet 14" }
+  outcome: "The two tests favored different tools. In the CLI test, Claude Sonnet's code peaked at a complexity of 14 and Copilot's at 6, which I traced to prompt caching favoring patches that add code. In the FastAPI test, Claude Code scored 22% higher on maintainability. Terse instruction hooks were the best of the plugins, and the work earned an approved follow-on project."
   tags: [Claude Code, GitHub Copilot, Docker, FastAPI]
 - id: fl
   season: Fall 2025

@@ -1,6 +1,7 @@
 ---
 layout: default
 title: About
+description: Computer science student at the University of Cincinnati, three-time Siemens co-op and intern, and origami artist.
 css: about
 ---
 <section class="band mint about-hero">
@@ -10,9 +11,7 @@ css: about
       <h1>About me</h1>
       <p class="lede">I'm Sai Mukunda Porumamilla, a computer science student at the University of Cincinnati. I build software, fold paper and lead two campus communities along the way.</p>
     </div>
-    <div class="about-photo">
-      {% include photo-frame.html %}
-    </div>
+    {% if site.photo %}<div class="about-photo">{% include photo-frame.html %}</div>{% endif %}
   </div>
 </section>
 
