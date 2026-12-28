@@ -11,7 +11,9 @@ glance:
 
 I built an app that turns a photo of your class schedule into a file you can import into Google or Apple Calendar.
 
-![SnapScheduli logo: an orange-to-purple calendar icon with a green checkmark above the SnapScheduli wordmark](images/logo.jpg){: .sized width="280" height="280"}
+![SnapScheduli upload screen running in the browser. It shows the SnapScheduli calendar logo, a Schedule Start Date field set to 12/28/2026, a Number of Weeks field set to 4 with an End Date preview of 1/25/2027, a dashed Tap to select an image box, and a green Submit button.](images/upload-screen.jpg){: width="1200" height="1309"}
+
+*A fictional schedule was used and the text-reading step was stubbed to capture these screenshots.*
 
 ## The project
 
@@ -19,16 +21,18 @@ If the app reads a class time wrong, that mistake can show up every week. With S
 
 ## What I built
 
-I started SnapScheduli and wrote most of it. I built the React Native client for web and mobile with Expo and brought the different versions of the event editor into one shared `EventBubble` component. [lukebrogee](https://github.com/lukebrogee) wrote the first upload, edit and download pages and connected them to the backend, and [Maya2234](https://github.com/Maya2234) worked on the submit button.
+I started SnapScheduli and wrote most of it. I built the React Native client for web and mobile with Expo and combined the active versions of the event editor into one shared `EventBubble` component. [lukebrogee](https://github.com/lukebrogee) wrote the first upload, edit and download pages and connected them to the backend, and [Maya2234](https://github.com/Maya2234) worked on the submit button.
 
 I also changed how the app stores a schedule. The unit you edit is a single week. That week becomes the template for the rest of the calendar.
 
 ## How it works
 
-1. Upload a photo of your schedule. Google Cloud Vision reads the text.
+1. Pick a start date, choose the number of weeks and upload a photo of your schedule. Google Cloud Vision reads the text.
 2. The Flask backend turns that text into a week of classes. Check the dates and times and edit anything it got wrong.
 3. When you download the calendar, the server repeats the corrected week for the number of weeks you chose and writes an `.ics` file.
 
+![SnapScheduli edit screen showing the first class card from the template week, CS 2010-001 Lecture on 12/28/2026 at North Hall 214, after correcting its time to 10:00 AM through 10:50 AM. The card includes fields for event name, dates, times, an All Day toggle, location, description, URL and a Delete Event button, below an orange Force Refresh All Events debug button.](images/edit-screen.jpg){: width="1200" height="1418"}
+
 ## Outcome
 
-The template week fixed bugs with events spanning dates and with editing dates. If you correct a Monday class time, every Monday copy in the exported calendar gets the same correction.
+Changes inside `EventBubble` fixed late events spilling onto the next day and stopped date edits from snapping back. Using a single template week made sure edits carry through to the export: if you correct a Monday class time, every Monday copy in the `.ics` file gets the same correction.
