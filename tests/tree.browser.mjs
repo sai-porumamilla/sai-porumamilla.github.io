@@ -265,6 +265,13 @@ async function touch() {
   await page.waitForTimeout(300);
   assert.ok(await page.evaluate(() => scrollY) > top + 60, 'a vertical swipe scrolls the page');
   assert.equal((await state(page)).yaw, turned, 'and does not turn the paper');
+  // A tap lights a panel on the paper and on the pattern, and it stays lit.
+  await page.evaluate(() => scrollTo({ top: document.querySelector('.fold-view').offsetTop, behavior: 'instant' }));
+  const spot = await center(page.locator('.fold-model'));
+  await page.touchscreen.tap(spot.x, spot.y);
+  await page.waitForTimeout(150);
+  assert.ok(await page.locator('.facet.lit').count() && await page.getAttribute('.fold-spot', 'd'), 'a tap shows where a panel sits on the sheet');
+  assert.equal(await page.locator('.fold-pattern').evaluate(node => getComputedStyle(node).touchAction), 'pan-y', 'the pattern lets the page scroll');
   // A second finger never takes over from the first.
   await page.evaluate(() => scrollTo({ top: document.querySelector('.fold-view').offsetTop, behavior: 'instant' }));
   const at = await center(page.locator('.fold-model'));
@@ -290,6 +297,24 @@ async function touch() {
 }
 
 async function strayInput() {
+  // Clicking the heading on the way down doesn't use up the first showing.
+  const small = await open({ width: 1280, height: 600, show: false });
+  await small.locator('#fold-title').click();
+  await small.locator('.fold-model').scrollIntoViewIfNeeded();
+  await text(small, 'Crane');
+  // The tulip's stem is a second sheet, so it has no place on the pattern.
+  await small.locator('.branches [value="tulip"]').click();
+  await text(small, 'Tulip');
+  await still(small);
+  const stem = await small.evaluate(() => {
+    const parts = [...document.querySelectorAll('.facet')].filter(f => /^rgb\((\d+), (\d+)/.exec(f.style.color)?.slice(1).map(Number).reduce((r, g) => g > r + 30));
+    parts.forEach(f => f.dispatchEvent(new PointerEvent('pointermove', { bubbles: true, pointerType: 'mouse' })));
+    return parts.length;
+  });
+  assert.ok(stem > 0);
+  await small.waitForTimeout(100);
+  assert.equal(await small.getAttribute('.fold-spot', 'd') || '', '');
+  await small.close();
   const page = await open({ reducedMotion: 'reduce', hash: '#constructor' });
   await text(page, 'Crane'); // names no fold
   assert.ok(await page.locator('.branches [value="swan"]').isEnabled());

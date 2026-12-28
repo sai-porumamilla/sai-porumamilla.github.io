@@ -301,6 +301,41 @@ try {
     await page.close();
   }
 
+  // ---- Interrupted replays, other buttons and lost pointers leave nothing stuck ----
+  if (mine()) {
+    const page = await open({}, URL_ + '#start=cup');
+    const reel = () => page.textContent('.b-reel');
+    await page.click('.b-reel'); await page.waitForTimeout(200);
+    await page.click('[data-start="kite"]');
+    check('loading a start stops the replay, and its button says so', (await reel()) === 'Play', await reel());
+    await page.click('.b-reel'); await page.waitForTimeout(200);
+    await page.click('[data-act="undo"]');
+    check('  and so does Undo', (await reel()) === 'Play', await reel());
+    await page.click('[data-start="blank"]');
+    await page.$eval('.b-canvas', c => c.scrollIntoView({ block: 'center', behavior: 'instant' }));
+    const low = await screen(page, [0, -1]), high = await screen(page, [0, 1]);
+    await page.mouse.click(...low);
+    await page.mouse.click(...high, { button: 'right' });
+    check('a right-click never folds a picked-up corner', (await state(page)).steps === 0);
+    await page.keyboard.press('Escape');
+    const loseCapture = sel => page.$eval(sel, c => c.addEventListener('gotpointercapture', e => c.releasePointerCapture(e.pointerId), { once: true }));
+    await page.waitForTimeout(400);
+    await loseCapture('.b-canvas');
+    await page.mouse.move(...low); await page.mouse.down(); await page.mouse.move(low[0], low[1] - 60, { steps: 4 });
+    await page.waitForTimeout(500);
+    check('a drag that loses its pointer lets the corner go', !(await page.$('.b-canvas.holding')));
+    await page.mouse.up();
+    check('  and folds nothing', (await state(page)).steps === 0);
+    const b = await page.locator('.b-model').boundingBox(), x = b.x + b.width / 2, y = b.y + b.height / 2;
+    await loseCapture('.b-model');
+    await page.mouse.move(x, y); await page.mouse.down(); await page.mouse.move(x + 5, y); await page.mouse.move(5, 5); await page.mouse.up();
+    await page.mouse.move(x, y); await page.waitForTimeout(700);
+    const before = await page.$eval('.b-model', m => m.innerHTML);
+    await page.mouse.move(x + 60, y); await page.waitForTimeout(100);
+    check('  and the 3D view stops turning too', (await page.$eval('.b-model', m => m.innerHTML)) === before);
+    await page.close();
+  }
+
   // ---- Reduced motion, from the start or switched on part way: replay ends on the last step ----
   if (mine()) {
     const page = await open({ reducedMotion: 'reduce' });

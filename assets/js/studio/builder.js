@@ -322,11 +322,12 @@ model.addEventListener('pointermove', e => {
   show3d(scene.faces, scene.framing);
 });
 model.addEventListener('pointerup', e => {
+  if (!e.isPrimary) return;
   if (spin && !reduced.matches && e.timeStamp - spin.t < 60) turn = Math.max(-120, Math.min(120, spin.v * 130));
   spin = null;
   if (turn) wake();
 });
-model.addEventListener('pointercancel', () => { spin = null; });
+for (const type of ['pointercancel', 'lostpointercapture']) model.addEventListener(type, e => { if (e.isPrimary) spin = null; });
 
 function renderPattern() {
   const cp = creasePattern(st), last = st.steps.length, names = { M: 'mountain', V: 'valley', U: 'precrease' };
@@ -430,7 +431,7 @@ function sync() {
 }
 let touched = false; // the first press or key ends the "Drag me" hint for good
 function render() {
-  drag = null;
+  drag = reeling = null;
   sync();
   rest();
   if (full.steps.length || editing !== null || touched || reduced.matches) return;
@@ -567,11 +568,13 @@ const aimAt = e => { drag.to = toPaper(e).map((x, i) => x + drag.slip[i]); previ
 canvas.addEventListener('pointerleave', () => { if (hover) { hover = null; renderOver(); } });
 canvas.addEventListener('pointerup', e => {
   if (!drag || !e.isPrimary) return;
+  if (e.button) { if (drag.mode === 'drag') cancel(); return; } // only the main button folds
   if (drag.mode === 'drag' && !drag.moved) { Object.assign(drag, { mode: 'click', slip: [0, 0] }); say('Picked up. Click where it should land.'); return; }
   aimAt(e);
   drop();
 });
-canvas.addEventListener('pointercancel', cancel);
+canvas.addEventListener('pointercancel', e => { if (e.isPrimary) cancel(); });
+canvas.addEventListener('lostpointercapture', e => { if (e.isPrimary && drag?.mode === 'drag') cancel(); });
 const keys = new Set(['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', '[', ']', 'Enter', ' ', 'Escape']);
 canvas.addEventListener('keydown', e => {
   if (!keys.has(e.key) || (e.key === 'Escape' && !drag)) return; // Shift alone, mid-drag, changes nothing

@@ -137,7 +137,7 @@
 .mountain { stroke: var(--award-ink); stroke-width: 2; stroke-dasharray: 6 2 1 2; }
 .valley { stroke: #006677; stroke-width: 2; stroke-dasharray: 5 3; }
 .precrease { stroke: #7f8f88; }
-.fold-pattern { touch-action: none; }
+.fold-pattern { touch-action: pan-y; }
 .fold-ghost { stroke: #c3cfc9; }
 .fold-spot { fill: var(--yellow); }
 .fold-legend {

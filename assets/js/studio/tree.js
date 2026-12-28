@@ -95,6 +95,7 @@ function render() {
   const step = max(1, Math.ceil(at)), paper = stages[path[step - 1]], points = fold(paper.name, at - step + 1);
   const seen = camera({ ...view, ...frame(points) });
   const marks = lit && lit.stage === paper ? panel(paper, points, lit.face) : [];
+  const onSheet = marks.filter(i => paper.faces[i].every(v => paper.sheet[v])); // the tulip's stem is another sheet
 
   // Reuse the elements from frame to frame. Each facet is a fill, then its visible edges.
   let used = 0;
@@ -114,7 +115,7 @@ function render() {
   while (faceGroup.children.length > used) faceGroup.lastChild.remove();
   set(stage.querySelector('.fold-shadow'), 'd', drawShadow(paper, points, seen));
   set(stage.querySelector('.fold-grid'), 'd', drawGrid(seen));
-  set(inset.querySelector('.fold-spot'), 'd', marks.map(i => 'M' + paper.faces[i].map(v => paper.sheet[v]?.join(' ')).join('L') + 'Z').join(''));
+  set(inset.querySelector('.fold-spot'), 'd', onSheet.map(i => 'M' + paper.faces[i].map(v => paper.sheet[v].join(' ')).join('L') + 'Z').join(''));
 
   const yaw = round(view.yaw - 360 * round(view.yaw / 360));
   tree.querySelector('.fold-yaw').textContent = yaw + '°';
@@ -250,7 +251,7 @@ stage.addEventListener('keydown', event => {
 stage.addEventListener('pointerdown', event => {
   if (event.button || !event.isPrimary) return;
   Object.assign(view, { to: null, yawSpeed: 0, pitchSpeed: 0 });
-  drag = { id: event.pointerId, x: event.clientX, y: event.clientY, time: event.timeStamp, held: event.pointerType !== 'touch' };
+  drag = { id: event.pointerId, x: event.clientX, y: event.clientY, time: event.timeStamp, held: event.pointerType !== 'touch', face: event.target.face };
   stage.setPointerCapture(event.pointerId);
   light(null);
 });
@@ -278,13 +279,15 @@ function release(event) {
   if (event.pointerId !== drag?.id) return;
   // A pause before letting go, a scroll taking over or reduced motion leaves the paper where it is.
   if (still.matches || event.type !== 'pointerup' || event.timeStamp - drag.time > 80) view.yawSpeed = view.pitchSpeed = 0;
+  // A tap has no hover, so it lights the panel it lands on.
+  if (event.type === 'pointerup' && !drag.held && drag.face !== undefined) light({ stage: shown(), face: drag.face });
   drag = null;
   wake();
 }
 stage.addEventListener('pointerup', release);
 stage.addEventListener('pointercancel', release);
 stage.addEventListener('lostpointercapture', release);
-stage.addEventListener('pointerleave', () => { if (!drag) light(null); });
+stage.addEventListener('pointerleave', event => { if (!drag && event.pointerType === 'mouse') light(null); });
 
 // Point at the paper to find that panel on the sheet, or at the sheet to find it on the paper.
 const shown = () => stages[path[max(1, Math.ceil(at)) - 1]];
@@ -298,7 +301,7 @@ for (const type of ['pointerdown', 'pointermove']) inset.addEventListener(type, 
   const point = [(event.clientX - box.left) / box.width * 400, (event.clientY - box.top) / box.height * 400];
   light({ stage: shown(), face: locate(point, shown()).index });
 });
-inset.addEventListener('pointerleave', () => light(null));
+inset.addEventListener('pointerleave', event => { if (event.pointerType === 'mouse') light(null); });
 
 selectFold();
 path = goal.path;
@@ -313,11 +316,10 @@ if (still.matches) at = goal.at;
 else {
   goal.at = 0;
   const watch = new IntersectionObserver(([entry]) => {
-    if (entry.isIntersecting) { begin(); foldTo(goal.path.length); showing = true; }
+    if (!entry.isIntersecting) return;
+    watch.disconnect();
+    if (!goal.at && !hand) { foldTo(goal.path.length); showing = true; }
   }, { threshold: 0.6 });
-  const begin = () => watch.disconnect();
   watch.observe(stage);
-  for (const type of ['pointerdown', 'keydown']) tree.addEventListener(type, begin, { capture: true, once: true });
-  window.addEventListener('hashchange', begin, { once: true });
 }
 render();

@@ -203,6 +203,7 @@ function workbench(sweeps, plotLive) {
     const byKeys = !!hand && !hand.pointer;
     canvas.classList.toggle('pulling', !!hand?.pointer);
     pull.textContent = byKeys ? 'Let go' : 'Pull';
+    canvas.setAttribute('aria-describedby', byKeys ? 'hold-help' : 'turn-help');
     $('#turn-help').hidden = byKeys;
     $('#hold-help').hidden = !byKeys;
   }

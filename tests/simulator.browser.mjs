@@ -190,6 +190,18 @@ async function layout(width) {
 }
 
 // With no pattern in the link, the page opens on paper that is ready to pull.
+async function heldHelp() {
+  const p = await open({ location: url });
+  await ready(p);
+  const help = () => p.locator('canvas').getAttribute('aria-describedby');
+  assert.equal(await help(), 'turn-help');
+  await p.locator('canvas').press('Enter');
+  assert.equal(await help(), 'hold-help', 'the description matches what the arrow keys do');
+  await p.locator('canvas').press('Escape');
+  assert.equal(await help(), 'turn-help');
+  await p.close();
+}
+
 async function opening() {
   for (const [width, height] of [[1440, 900], [390, 844]]) {
     const p = await open({ width, height, location: url });
@@ -694,7 +706,7 @@ async function race() {
 }
 
 const checks = {
-  opening, depth, strainScale, size, race,
+  opening, heldHelp, depth, strainScale, size, race,
   pull, stuck, late, orbit, noDrag, pop, live, builderPull, finger,
   controls, touch, links, charts, lifecycle,
   noJS: () => fallback({ javaScriptEnabled: false }, /Turn on JavaScript/),
