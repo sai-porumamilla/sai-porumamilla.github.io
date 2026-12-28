@@ -20,7 +20,7 @@ ParentBridge works on one shared device or over a video call. When the meeting e
 
 ## What I built
 
-I built the React app: the meeting screen, video calls, dashboards, summaries and the follow-up view. I also wrote the follow-up agent and the backend routes for it and for video calls. Evan built the speech and translation pipeline, the school glossary, the database and sign-in on the backend.
+I built the React app: the meeting screen, video calls, dashboards, summary screens and the follow-up view. I also wrote the follow-up agent and the backend routes for it and for video calls. Evan built the speech and translation pipeline, the meeting summaries, the school glossary, the database and sign-in on the backend.
 
 ## How one turn works
 

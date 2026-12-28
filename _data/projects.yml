@@ -152,7 +152,7 @@
   kicker: Origami studio
   title: Fold Simulator
   context: Origami Studio · December 2026
-  role_line: I built the fold builder, solver and 3D view with Claude Code and Codex.
+  role_line: A fold builder, solver and 3D view, made with Claude Code and Codex.
   chip: Origami in 3D
   cover: /assets/img/home/card-simulator.jpg
   cover_clean: /assets/img/home/card-simulator-feature.jpg
