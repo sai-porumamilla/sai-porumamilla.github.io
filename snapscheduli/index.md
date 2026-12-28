@@ -13,7 +13,7 @@ I built an app that turns a photo of your class schedule into a file you can imp
 
 ![SnapScheduli upload screen running in the browser. It shows the SnapScheduli calendar logo, a Schedule Start Date field set to 12/28/2026, a Number of Weeks field set to 4 with an End Date preview of 1/25/2027, a dashed Tap to select an image box, and a green Submit button.](images/upload-screen.jpg){: width="1200" height="1309"}
 
-*A fictional schedule was used and the text-reading step was stubbed to capture these screenshots.*
+The schedule in these screenshots is made up. The app ran without Google Cloud Vision, so it was given the schedule's text directly.
 
 ## The project
 
@@ -35,4 +35,6 @@ I also changed how the app stores a schedule. The unit you edit is a single week
 
 ## Outcome
 
-Changes inside `EventBubble` fixed late events spilling onto the next day and stopped date edits from snapping back. Using a single template week made sure edits carry through to the export: if you correct a Monday class time, every Monday copy in the `.ics` file gets the same correction.
+The shared editor fixed two bugs: late events spilled onto the next day, and date edits snapped back.
+
+With the template week, one correction carries through the export. In a four-week test, moving a Monday class from 9:30 to 10:00 moved all four Mondays in the `.ics` file.
