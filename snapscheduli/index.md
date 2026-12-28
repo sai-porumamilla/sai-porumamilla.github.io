@@ -5,7 +5,7 @@ description: Turn a photo of a class schedule into a calendar file for several w
 project: snapscheduli
 notes: compact
 glance:
-  - { k: Context, v: "Personal project · Summer 2025" }
+  - { k: Context, v: "Side project · Summer 2025" }
   - { k: Built with, v: "React Native, Expo, TypeScript, Flask and Google Cloud Vision" }
 ---
 
@@ -19,7 +19,7 @@ If the app reads a class time wrong, that mistake can show up every week. With S
 
 ## What I built
 
-I started SnapScheduli and wrote most of it. I built the React Native client for web and mobile with Expo and brought the different versions of the event editor into one shared `EventBubble` component.
+I started SnapScheduli and wrote most of it. I built the React Native client for web and mobile with Expo and brought the different versions of the event editor into one shared `EventBubble` component. [lukebrogee](https://github.com/lukebrogee) wrote the first upload, edit and download pages and connected them to the backend, and [Maya2234](https://github.com/Maya2234) worked on the submit button.
 
 I also changed how the app stores a schedule. The unit you edit is a single week. That week becomes the template for the rest of the calendar.
 

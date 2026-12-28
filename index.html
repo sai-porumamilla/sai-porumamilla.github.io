@@ -17,15 +17,32 @@ css: home
     <div class="hero-copy">
       <p class="eyebrow">Software engineer  /  Origami artist</p>
       <h1 id="hero-title">Hi, I’m Sai.</h1>
-      <p class="lede">I build software, fold paper and listen to vinyl.</p>
-      <p class="hero-meta muted"><span class="wide-only">University of Cincinnati  ·  Computer Science</span><span class="narrow-only">Computer Science at UC</span>  ·  Siemens R&amp;D</p>
+      <p class="lede">I build AI tools and the web apps around them.</p>
+      <p class="hero-seeking">Looking for a Summer 2027 internship in software engineering or applied AI.</p>
+      <p class="hero-meta muted">BS/MEng Computer Science<span class="wide-only">, University of Cincinnati</span><span class="narrow-only"> at UC</span>  ·  May 2028</p>
       <p class="hero-links">
+        <a class="btn" href="mailto:{{ site.email }}">Email me</a>
         <a class="btn ghost" href="{{ site.github_url }}">GitHub&nbsp;<span aria-hidden="true">↗</span></a>
         <a class="btn ghost" href="{{ site.linkedin_url }}">LinkedIn&nbsp;<span aria-hidden="true">↗</span></a>
-        <a class="btn ghost" href="{{ site.origami_url }}">@sai_folds&nbsp;<span aria-hidden="true">↗</span></a>
       </p>
     </div>
     <div class="hero-art" aria-hidden="true">{% include_relative assets/img/home/hero.svg %}</div>
+  </div>
+</section>
+
+<section class="band ink home-rnd" aria-labelledby="rnd-title">
+  <div class="wrap">
+    <p class="eyebrow">Experience  /  Three rotations, 2025 to 2026</p>
+    <h2 id="rnd-title"><a href="{{ '/rnd/' | relative_url }}">Siemens R&amp;D</a></h2>
+    <ul class="rnd-strip" role="list">
+      {%- for r in site.data.rnd %}
+      <li>
+        <p class="eyebrow">0{{ site.data.rnd.size | minus: forloop.index0 }}  /  {{ r.season | default: r.when | split: ' · ' | last }}</p>
+        <h3>{{ r.short | default: r.title }}</h3>
+        <p>{{ r.line | default: r.summary }}</p>
+      </li>
+      {%- endfor %}
+    </ul>
   </div>
 </section>
 
@@ -76,22 +93,6 @@ css: home
             {%- if href %}<span class="sleeve-open" aria-hidden="true">Open +</span>{% endif %}
           </p>
         </div>
-      </li>
-      {%- endfor %}
-    </ul>
-  </div>
-</section>
-
-<section class="band ink home-rnd" aria-labelledby="rnd-title">
-  <div class="wrap">
-    <p class="eyebrow">Side B  /  Experience</p>
-    <h2 id="rnd-title"><a href="{{ '/rnd/' | relative_url }}">Siemens R&amp;D</a></h2>
-    <ul class="rnd-strip" role="list">
-      {%- for r in site.data.rnd %}
-      <li>
-        <p class="eyebrow">0{{ site.data.rnd.size | minus: forloop.index0 }}  /  {{ r.season | default: r.when | split: ' · ' | last }}</p>
-        <h3>{{ r.short | default: r.title }}</h3>
-        <p>{{ r.line | default: r.summary }}</p>
       </li>
       {%- endfor %}
     </ul>

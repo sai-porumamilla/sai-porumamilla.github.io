@@ -2,7 +2,7 @@
 - id: agents
   season: Summer 2026
   short: AI coding agents
-  line: "I benchmarked six token-saving plugins across 23+ tool configurations. Claude Code reached a cache hit rate of about 95%."
+  line: "I benchmarked six token-saving plugins across 23+ tool configurations, and the work earned an approved follow-on project."
   when: Rotation 3 · AI Software Development Intern · May – Aug 2026
   title: Benchmarking AI coding agents and token-saving plugins
   summary: Compared GitHub Copilot and Claude Code over three escalating CLI checkpoints, then benchmarked token-saving plugins on a FastAPI stress test.

@@ -17,7 +17,7 @@
   title: Smart Vinyl Player
   context: User Interface I · Project 1
   lede: Pause or skip a song without lifting the needle by hand.
-  role_line: I interviewed three listeners, designed both screens and built the prototype in Svelte.
+  role_line: I interviewed three listeners, designed both screens and built the Svelte prototype with Claude Code.
   cover: /assets/img/home/card-vinyl-sleeve.jpg
   cover_w: 1116
   cover_h: 772
@@ -178,9 +178,9 @@
 
 - id: snapscheduli
   code: B3
-  kicker: Personal project
+  kicker: Side project
   title: SnapScheduli
-  context: Personal project · Summer 2025
+  context: Side project · Summer 2025
   role_line: I built the Expo client and a weekly calendar model for editing recurring events.
   chip: Web + mobile
   cover: /assets/img/home/card-snapscheduli.svg
@@ -194,7 +194,7 @@
   process:
     - Google Cloud Vision reads the photo of your schedule
     - The backend extracts one editable "template" week
-    - The app expands your corrected week into a multi-week .ics for Google or Apple Calendar
+    - The server expands your corrected week into a multi-week .ics for Google or Apple Calendar
   my_part: I started it and wrote most of it, building the React Native (Expo) client for web and mobile, the shared EventBubble component, and the "template week" data model that fixed event-spanning and date-edit bugs.
   tags: [React Native, TypeScript, Flask, Cloud Vision]
   links:

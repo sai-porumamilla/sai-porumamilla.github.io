@@ -5,6 +5,7 @@
 .hero-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, min(610px, 48%)); gap: 24px; align-items: center; }
 .home-hero h1 { margin: 0 0 18px; }
 .home-hero .lede { margin: 0 0 22px; }
+.hero-seeking { margin: 0 0 14px; font-weight: 700; }
 .hero-meta { margin: 0 0 28px; font-size: 16px; line-height: 21px; white-space: pre-wrap; }
 .narrow-only { display: none; }
 .hero-links { display: flex; flex-wrap: wrap; gap: 24px; margin: 0; }

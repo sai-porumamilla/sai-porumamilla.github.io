@@ -5,10 +5,10 @@ byline: Sai Porumamilla · User Interface I, Project 1
 title: Smart Vinyl Player
 description: UI case study of a smart record player with a front touchscreen and a companion phone app.
 glance:
-  - { k: Problem, v: "Every participant paused, stopped or skipped by lifting the needle by hand, which can scratch the record." }
+  - { k: Problem, v: "Stopping or skipping can mean moving the needle by hand, which can scratch the record. Two of three participants described lifting it to stop. The third moves it to skip only when desperate." }
   - { k: Process, v: "Affordance study, 3 user interviews, 10-plus-10 sketches, storyboard, hybrid sketch, working mock-up." }
   - { k: Solution, v: "A front touchscreen and companion phone app that move the tonearm for you, with signifiers, constraints and feedback." }
-  - { k: Built with, v: "Svelte 5 and Vite" }
+  - { k: Built with, v: "Svelte 5 and Vite, with Claude Code writing the code from my spec" }
 ---
 
 [Source code on GitHub](https://github.com/sai-porumamilla/UI-Project_1) · [Demo video](https://youtu.be/1EIqHLhcfME)
@@ -45,7 +45,7 @@ Both interfaces are fixed at a **1.41 : 1** ratio, the ISO A-series paper ratio 
 
 | Part | What it affords (invites people to do) | Problem | Design response |
 | --- | --- | --- | --- |
-| Tonearm and needle | Grabbing and lifting. It's a small arm with a finger lift, so it practically asks to be picked up | Every participant pauses, stops or skips by lifting the needle by hand, which can scratch the record | **Signifier:** a "Needle is on the record" strip while playing. **Feedback:** a warning with a big Pause button if a hand comes near. **Automatic tonearm:** pause, skip and scrub on the screen move the arm for you |
+| Tonearm and needle | Grabbing and lifting. It's a small arm with a finger lift, so it practically asks to be picked up | P1 and P2 described lifting the needle to stop, and P3 moves it past a song when desperate. Either can scratch the record | **Signifier:** a "Needle is on the record" strip while playing. **Feedback:** a warning with a big Pause button if a hand comes near. **Automatic tonearm:** pause, skip and scrub on the screen move the arm for you |
 | Platter and spindle | Placing a record, centered by the spindle | Nothing tells you what's playing, how far into the side you are, or which speed a disc needs | **Sensing:** the player detects the record, side and disc size and shows them on the screen |
 | The record | Flipping over; double albums have a second disc to swap in | It's easy to lose track of which side or disc comes next | **Feedback and guidance:** at the end of a side the screen and phone say whether to flip or swap discs, and which side is next |
 | Lid (dust cover) | Opening and closing | You have to open it to see where the needle is (P3) | The screen shows the side, the song number and a scrub bar spanning the side, so the lid can stay closed. Closing it also keeps out dust (air quality sensor) |
@@ -114,7 +114,7 @@ I interviewed three people outside the class, for about 15–20 minutes each. Th
 
 **What I learned, and how it shaped the design:**
 
-- **Everyone stops or skips by lifting the needle by hand.** P1 worries about scratches because records are expensive. P2 found it hard to place the needle on a specific song. P3 drags the needle past songs when desperate. This confirmed the core idea: play/pause and skip on the screen, the hands-off tonearm warning, and an automatic tonearm that moves to the right groove when you scrub, skip or tap a lyric.
+- **Stopping or skipping can mean moving the needle by hand.** P1, who has never owned a player, and P2, who has used one once, both described lifting the needle to stop. P3, the only owner, stops and starts with buttons and moves the needle past a song only when desperate. P1 worries about scratches because records are expensive, and P2 found it hard to place the needle on a specific song. This supported the core idea: play/pause and skip on the screen, the hands-off tonearm warning, and an automatic tonearm that moves to the right groove when you scrub, skip or tap a lyric.
 - **Nobody can easily tell where they are on a side.** P1 relies on knowing the song order, P2 reads it from the groove, and P3 has to open the lid. This led to "Side A · Song 2 of 4" and a scrub bar that spans the side, with marks between songs.
 - **Knobs give no feedback except sound.** All three tell whether volume or speed changed by listening, and P3's volume switch faces the wall. This supports the on-screen volume meter and mode overlay. P3 also pointed out that nothing stops you from playing a 33⅓ record at 45. That led to the speed lock and disc-size detection described under *Physical knobs*.
 - **They expect the screen on the front.** P1 said on the rim, facing forward into the room; P2 said the bottom half, angled outward; and P3 said toward the front. This matches the front-facing display between the speakers.
