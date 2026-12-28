@@ -21,7 +21,7 @@ Randy peeks in from the right side of LinkedIn, Handshake and Greenhouse. He rea
 
 ## What I built
 
-I worked on Randy himself: his animations, his typing effect and the menu beside him. My teammates built the parts that read job postings, the server that scores and writes, and most of the other screens.
+I worked on Randy himself. I built his animations and typing effect and reworked the menu beside him. My teammates built the parts that read job postings, the server that scores and writes, and most of the other screens.
 
 I wrote the state machine that picks from 22 sprite animations based on Randy's pose, mood and whether he's speaking.
 

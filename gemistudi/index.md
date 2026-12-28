@@ -3,7 +3,6 @@ layout: case-study
 title: GemiStudi
 description: A VS Code extension that finds documentation for the Python you highlight and tells you what the code should do.
 project: gemistudi
-notes: compact
 glance:
   - { k: Team, v: "Four people" }
   - { k: Built with, v: "TypeScript, the VS Code extension API and Gemini" }
