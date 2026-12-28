@@ -69,8 +69,28 @@
     - { label: Demo video ↗, url: "https://youtu.be/vjof9EEIPKQ" }
     - { label: Code ↗, url: "https://github.com/sai-porumamilla/TripShot_Redesign" }
 
-- id: portraits
+- id: parentbridge
   code: A3
+  kicker: Hack The Nest 2026
+  featured: true
+  title: ParentBridge
+  context: Hack The Nest 2026 · Team of 2
+  role_line: I built the React app, translated video calls and the AI follow-up agent with Claude Code.
+  chip: Live voice translation
+  cover: /assets/img/home/card-parentbridge.jpg
+  cover_w: 1116
+  cover_h: 772
+  cover_bg: award-bg
+  case_study: /parentbridge/
+  cover_line: A parent speaks French, the teacher hears English, and back again.
+  tags: [React, FastAPI, Claude API, ElevenLabs, WebRTC]
+  links:
+    - { label: Read the case study, url: /parentbridge/, internal: true }
+    - { label: Code ↗, url: "https://github.com/sai-porumamilla/Translate_HackTheNest2026" }
+    - { label: Try the demo ↗, url: "https://translate-hackthenest2026.onrender.com/?mock=1" }
+
+- id: portraits
+  code: A4
   kicker: Deep learning
   featured: true
   title: Colorizing 1800s Portraits
@@ -100,7 +120,7 @@
     - { label: Code ↗, url: "https://github.com/sai-porumamilla/Deep_Learning_Project_2026" }
 
 - id: randy
-  code: A4
+  code: A5
   kicker: SASEhack 2026
   title: Randy the Otter
   context: SASEhack 2026 · Team of 3
@@ -128,7 +148,7 @@
     - { label: Code ↗, url: "https://github.com/Rai1975/Randy-The-Otter" }
 
 - id: simulator
-  code: A5
+  code: B1
   kicker: Origami studio
   title: Fold Simulator
   context: Origami Studio · December 2026
@@ -148,7 +168,7 @@
     - { label: Try the builder, url: /studio/builder/, internal: true }
 
 - id: lowvision
-  code: B1
+  code: B2
   kicker: Code for Good
   title: Low-Vision Pre-Assessment
   context: JPMorgan Chase Code for Good · Nov 2026
@@ -173,7 +193,7 @@
     - { label: Read the case study, url: /low-vision-pre-assessment/, internal: true }
 
 - id: gemistudi
-  code: B2
+  code: B3
   kicker: RevUC 2025
   title: GemiStudi
   context: RevUC 2025 · Team of 4
@@ -198,7 +218,7 @@
     - { label: Code ↗, url: "https://github.com/MaxwellABlevins/GemiStudi" }
 
 - id: snapscheduli
-  code: B3
+  code: B4
   kicker: Side project
   title: SnapScheduli
   context: Side project · Summer 2025
@@ -223,7 +243,7 @@
     - { label: Code ↗, url: "https://github.com/sai-porumamilla/snap-scheduli" }
 
 - id: pass-it-back
-  code: B4
+  code: B5
   kicker: UI for Good
   title: Pass It Back
   context: UI for Good · Project 3

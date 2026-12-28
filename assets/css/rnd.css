@@ -168,7 +168,12 @@
   margin: 0;
 }
 .rd-stats--single {
-  grid-template-columns: minmax(0, calc((100% - 24px) / 3));
+  grid-template-columns: 1fr;
+}
+.rd-stats--single .rd-stat {
+  flex-direction: row-reverse;
+  align-items: baseline;
+  gap: 16px;
 }
 .rd-stat {
   display: flex;
@@ -272,7 +277,7 @@
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
   .rd-stats--single {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-columns: 1fr;
   }
 }
 
