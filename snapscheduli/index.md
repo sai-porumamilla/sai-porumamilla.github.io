@@ -31,7 +31,7 @@ I also changed how the app stores a schedule. The unit you edit is a single week
 2. The Flask backend turns that text into a week of classes. Check the dates and times and edit anything it got wrong.
 3. When you download the calendar, the server repeats the corrected week for the number of weeks you chose and writes an `.ics` file.
 
-![SnapScheduli edit screen showing the first class card from the template week, CS 2010-001 Lecture on 12/28/2026 at North Hall 214, after correcting its time to 10:00 AM through 10:50 AM. The card includes fields for event name, dates, times, an All Day toggle, location, description, URL and a Delete Event button, below an orange Force Refresh All Events debug button.](images/edit-screen.jpg){: width="1200" height="1418"}
+![SnapScheduli edit screen showing the first class card from the template week, CS 2010-001 Lecture on 12/28/2026 at North Hall 214, after correcting its time to 10:00 AM through 10:50 AM. The card includes fields for event name, dates, times, an All Day toggle, location, description, URL and a Delete Event button.](images/edit-screen.jpg){: width="1200" height="1310"}
 
 ## Outcome
 
