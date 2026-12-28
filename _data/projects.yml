@@ -69,8 +69,28 @@
     - { label: Demo video ↗, url: "https://youtu.be/vjof9EEIPKQ" }
     - { label: Code ↗, url: "https://github.com/sai-porumamilla/TripShot_Redesign" }
 
-- id: randy
+- id: simulator
   code: A3
+  kicker: Featured project
+  featured: true
+  title: Fold Simulator
+  context: Origami Studio · December 2026
+  role_line: I directed Claude Code and Codex as they built the fold builder, solver and 3D view.
+  chip: Origami in 3D
+  cover: /assets/img/home/card-simulator-feature.jpg
+  cover_w: 1116
+  cover_h: 772
+  cover_bg: vermilion
+  case_study: /fold-simulator/
+  cover_line: Fold a square of paper in your browser, then open it in 3D and see where it strains.
+  tags: [JavaScript, WebGL2, Web Workers, Simulation]
+  links:
+    - { label: Read the case study, url: /fold-simulator/, internal: true }
+    - { label: Open the simulator, url: /studio/simulator/ }
+    - { label: Try the builder, url: /studio/builder/ }
+
+- id: randy
+  code: A4
   kicker: SASEhack 2026
   title: Randy the Otter
   context: SASEhack 2026 · Team of 3
@@ -98,7 +118,7 @@
     - { label: Code ↗, url: "https://github.com/Rai1975/Randy-The-Otter" }
 
 - id: portraits
-  code: A4
+  code: A5
   kicker: Deep learning
   title: Colorizing 1800s Portraits
   context: Deep Learning · UC · Team of 3
