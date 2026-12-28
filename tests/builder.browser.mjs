@@ -1,6 +1,7 @@
 // Browser checks for /studio/builder/, with real mouse and touch input in Chrome.
 // Build and serve the site first, then:
 //   node tests/builder.browser.mjs http://127.0.0.1:4317 [screenshot dir]
+// PART=1/4 runs every fourth block from the first, so four processes can share the suite.
 // PLAYWRIGHT_CORE names the playwright-core package to use (any recent version).
 import { createRequire } from 'node:module';
 // Set CHROME_PATH to use a Chromium executable instead of installed Chrome.
@@ -15,11 +16,16 @@ const errors = [];
 let fail = 0;
 const check = (label, ok, got = '') => { if (!ok) fail++; console.log(ok ? 'ok  ' : 'FAIL', label, got === '' ? '' : '→ ' + JSON.stringify(got)); };
 
+const [part, parts] = (process.env.PART || '1/1').split('/').map(Number);
+let block = 0;
+const mine = () => block++ % parts === part - 1;
+
 const browser = await chromium.launch({ executablePath: process.env.CHROME_PATH, channel: 'chrome', args: ['--no-proxy-server'] });
 async function open(opts = {}, url = URL_) {
   const context = await browser.newContext({ viewport: { width: 1440, height: 1000 }, ...opts });
   await context.grantPermissions(['clipboard-read', 'clipboard-write'], { origin: base });
   const page = await context.newPage();
+  page.setDefaultTimeout(8000);
   page.on('pageerror', e => errors.push(e.message));
   page.on('console', m => m.type() === 'error' && errors.push(m.text()));
   await page.goto(url);
@@ -67,6 +73,20 @@ async function drag(page, a, b, touch) {
   await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
   await cdp.detach();
 }
+// Pick up the corner at a with the mouse and take it to b; returns a function that moves it on.
+async function hold(page, a, b) {
+  await page.$eval('.b-canvas', c => c.scrollIntoView({ block: 'center', behavior: 'instant' }));
+  let from = await screen(page, a);
+  await page.mouse.move(...from); await page.mouse.down();
+  const move = async v => { const to = await screen(page, v); for (let i = 1; i <= 6; i++) await page.mouse.move(...from.map((x, j) => x + (to[j] - x) * i / 6)); from = to; };
+  await move(b);
+  return move;
+}
+// Everything a gesture could disturb: committed drawing, 3D view, what's still moving, the link.
+const SNAPSHOT = () => ({ drawn: [...document.querySelectorAll('.b-pattern line, .b-canvas polygon')].map(e => e.getAttribute('class') + (e.getAttribute('points') || ['x1', 'y1', 'x2', 'y2'].map(a => e.getAttribute(a)).join())).join(' '),
+  model: document.querySelector('.b-model').getAttribute('viewBox') + document.querySelector('.b-model').innerHTML, moving: document.querySelector('.b-moving').children.length, hash: location.hash });
+// Wait for the paper to stop moving (the moving layer empties when it does).
+const rested = page => page.waitForFunction(() => !document.querySelector('.b-moving').children.length);
 const press = (page, sel, touch) => (touch ? page.tap(sel) : page.click(sel));
 async function foldCup(page, touch, shotAt) {
   await drag(page, [0, -1], [0, 1], touch);
@@ -93,7 +113,7 @@ try {
   }
 
   // ---- Fold the cup by hand: desktop mouse and phone touch ----
-  for (const [name, opts, touch] of [['desktop', {}, false], ['phone', { viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true, deviceScaleFactor: 2 }, true]]) {
+  if (mine()) for (const [name, opts, touch] of [['desktop', {}, false], ['phone', { viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true, deviceScaleFactor: 2 }, true]]) {
     const page = await open(opts);
     await foldCup(page, touch, shots && `${shots}/mid-build-${name === 'desktop' ? 1440 : 390}.png`);
     const s = await state(page);
@@ -117,7 +137,7 @@ try {
   }
 
   // ---- Edit step 1: an identical refold replays; a different one moves later steps to a new branch ----
-  {
+  if (mine()) {
     const page = await open({}, URL_ + '#start=cup');
     await page.click('.b-strip [data-at="1"]');
     await page.click('[data-act="edit"]');
@@ -135,7 +155,7 @@ try {
   }
 
   // ---- Edit has its own Cancel beside it, and brings the paper into view ----
-  for (const [width, height] of [[1440, 900], [390, 844]]) {
+  if (mine()) for (const [width, height] of [[1440, 900], [390, 844]]) {
     const mobile = width < 720, page = await open({ viewport: { width, height }, ...(mobile && { hasTouch: true, isMobile: true }) }, URL_ + '#start=cup');
     await press(page, '.b-strip [data-at="3"]', mobile);
     await press(page, '[data-act="edit"]', mobile);
@@ -149,7 +169,7 @@ try {
   }
 
   // ---- Lists say where you are ----
-  {
+  if (mine()) {
     const page = await open({}, URL_ + '#start=cup');
     check('the loaded recipe is marked current', await page.$eval('[data-start="cup"]', b => b.getAttribute('aria-current')) === 'true');
     await page.click('.b-strip [data-at="2"]');
@@ -165,7 +185,7 @@ try {
   }
 
   // ---- Refused folds say why, inline, and add nothing ----
-  {
+  if (mine()) {
     const page = await open({}, URL_ + '#start=cup');
     await page.click('.b-strip [data-at="3"]');
     await page.click('[data-kind="M"]'); await page.click('[data-layers="top"]');
@@ -181,7 +201,7 @@ try {
   }
 
   // ---- Share: Copy link, then open it fresh ----
-  {
+  if (mine()) {
     const page = await open();
     await foldCup(page, false);
     await page.click('.b-strip [data-at="2"]');
@@ -199,7 +219,7 @@ try {
   }
 
   // ---- Start from kite and blintz, directly and from the Studio links ----
-  for (const [start, name, steps] of [['kite', 'Kite base', 4], ['blintz', 'Blintz base', 8]]) {
+  if (mine()) for (const [start, name, steps] of [['kite', 'Kite base', 4], ['blintz', 'Blintz base', 8]]) {
     const page = await open({}, URL_ + '#start=' + start);
     let s = await state(page);
     check(`#start=${start} loads the ${name}`, s.branches[0] === name + '*' && s.steps === steps, s);
@@ -211,7 +231,7 @@ try {
     check(`Studio's ${name} link opens the builder there`, s.branches[0] === name + '*' && s.steps === steps, s);
     await page.close();
   }
-  {
+  if (mine()) {
     const page = await open({}, base + '/studio/');
     await page.click('.studio-actions a[href$="/studio/builder/"]');
     await page.waitForSelector('.builder:not([hidden])');
@@ -222,7 +242,7 @@ try {
   }
 
   // ---- Keyboard: fold with keys alone, with a visible focus ring ----
-  {
+  if (mine()) {
     const page = await open();
     await page.focus('[data-layers="top"]');
     for (let i = 0; i < 6 && !(await page.evaluate(() => document.activeElement.classList.contains('b-canvas'))); i++) await page.keyboard.press('Tab');
@@ -239,7 +259,7 @@ try {
   }
 
   // ---- A blank sheet suggests the first fold and fits the first screen ----
-  for (const [width, height] of [[1440, 900], [1024, 768], [390, 844], [360, 740]]) {
+  if (mine()) for (const [width, height] of [[1440, 900], [1024, 768], [390, 844], [360, 740]]) {
     const mobile = width < 720;
     const page = await open({ viewport: { width, height }, ...(mobile && { hasTouch: true, isMobile: true }) });
     const s = await page.evaluate(() => ({ bottom: document.querySelector('.b-canvas polygon').getBoundingClientRect().bottom,
@@ -255,7 +275,7 @@ try {
   }
 
   // ---- Holding Shift mid-drag folds freely and adds no keyboard cursor or focus ring ----
-  {
+  if (mine()) {
     const page = await open();
     await page.$eval('.b-canvas', c => c.scrollIntoView({ block: 'center', behavior: 'instant' }));
     const [x0, y0] = await screen(page, [0, -1]), [x1, y1] = await screen(page, [0.1, 0.6]);
@@ -272,7 +292,7 @@ try {
   }
 
   // ---- Reduced motion stops the fold animation ----
-  for (const motion of ['no-preference', 'reduce']) {
+  if (mine()) for (const motion of ['no-preference', 'reduce']) {
     const page = await open({ reducedMotion: motion });
     await drag(page, [0, -1], [0, 1]);
     const a = await page.$eval('.b-model', e => e.innerHTML); await page.waitForTimeout(250);
@@ -282,7 +302,7 @@ try {
   }
 
   // ---- 3D preview: framed to the paper at rest, flat bases stay flat, orbit turns it ----
-  {
+  if (mine()) {
     const page = await open();
     await drag(page, [0, -1], [0, 1]);
     await page.waitForTimeout(1000); // the fold animation is 700 ms
@@ -312,8 +332,197 @@ try {
     await blintz.close();
   }
 
+  // ---- Holding a corner: the 3D view folds along, the marks are the legal landings, Esc puts it back ----
+  if (mine()) for (const [kind, layers] of [['V', 'all'], ['M', 'top']]) {
+    const page = await open({}, URL_ + '#start=cup');
+    await page.click('.b-strip [data-at="3"]');
+    await page.click(`[data-kind="${kind}"]`); await page.click(`[data-layers="${layers}"]`);
+    await rested(page);
+    const before = await page.evaluate(SNAPSHOT);
+    const move = await hold(page, [0, 1], [0.05, 0.75]);
+    await page.waitForTimeout(250);
+    const marks = await page.$$eval('.b-mark', ms => ms.map(m => [+m.getAttribute('cx') / 100, -m.getAttribute('cy') / 100].map(x => (Math.abs(x) < 1e-6 ? 0 : x).toFixed(4)).join()).sort());
+    const legal = await page.evaluate(async ([kind, layers]) => { // folded here from the requirement: corner onto point, by its bisector
+      const m = await import('/assets/js/studio/builder-model.js'), st = m.build(m.starts.cup.ops.slice(0, 3)), yes = [], no = [];
+      for (const v of m.landmarks(st)) {
+        const d = [v[0], v[1] - 1], n = Math.hypot(...d);
+        if (n < 1e-6) continue;
+        let ok = true;
+        try { m.tryFold(st, { p: [v[0] / 2, (v[1] + 1) / 2], d: [-d[1] / n, d[0] / n], side: 1, kind, layers, grab: [0, 1] }); } catch { ok = false; }
+        (ok ? yes : no).push(v.map(x => (Math.abs(x) < 1e-6 ? 0 : x).toFixed(4)).join());
+      }
+      return { yes: yes.sort(), no };
+    }, [kind, layers]);
+    check(`${kind} ${layers}: the marks are exactly the corners and midpoints it can fold to`, marks.join(' ') === legal.yes.join(' ') && (kind === 'V' ? marks.length > 5 : legal.no.length > 5), { marks: marks.length, legal: legal.yes.length, illegal: legal.no.length });
+    if (kind === 'V') {
+      const a = await page.$eval('.b-model', e => e.innerHTML);
+      await move([0.1, 0.5]); await page.waitForTimeout(200);
+      const mid = await page.evaluate(SNAPSHOT);
+      check('  the 3D view folds along while the corner is held', a !== before.model && mid.model !== a);
+      check('  the committed paper and the link stay as they were', mid.drawn === before.drawn && mid.hash === before.hash);
+      const off = await page.evaluate(() => { const g = document.querySelector('.b-grab').getBoundingClientRect(); return [g.x + g.width / 2, g.y + g.height / 2]; });
+      const want = await screen(page, [0.1, 0.5]);
+      check('  the corner stays under the pointer', Math.hypot(off[0] - want[0], off[1] - want[1]) < 1.5, [off, want]);
+      const still = await page.evaluate(async () => { const n = window.requestAnimationFrame; let k = 0; window.requestAnimationFrame = f => { k++; return n(f); }; await new Promise(r => setTimeout(r, 200)); window.requestAnimationFrame = n; return k; });
+      check('  and holding it still runs no animation frames', still === 0, still);
+      await page.keyboard.press('Escape');
+    }
+    await rested(page);
+    if (kind === 'V') { await page.mouse.up(); await page.mouse.move(5, 5);
+      const after = await page.evaluate(SNAPSHOT);
+      check('  Escape puts everything back as it was', after.model === before.model && after.drawn === before.drawn && after.moving === 0 && (await state(page)).steps === 6); }
+    await page.close();
+  }
+
+  // ---- A refused fold springs back; a snap eases and can be redirected ----
+  if (mine()) {
+    const page = await open({}, URL_ + '#start=cup');
+    await page.click('.b-strip [data-at="3"]'); await page.click('[data-kind="M"]'); await page.click('[data-layers="top"]');
+    await rested(page);
+    const before = await page.evaluate(SNAPSHOT);
+    await hold(page, [0, 1], [0, 2 * H - 1]);
+    await page.mouse.up();
+    const s = await state(page);
+    await rested(page); await page.mouse.move(5, 5);
+    const after = await page.evaluate(SNAPSHOT);
+    check('a refused fold says why and ends back at rest, nothing added', s.refused && after.model === before.model && after.drawn === before.drawn && after.moving === 0 && after.hash === before.hash, s.status);
+    await page.close();
+
+    const blank = await open();
+    const move = await hold(blank, [0, -1], [0.3, 0.6]);
+    await blank.waitForTimeout(250);
+    // every frame's flap tip, while the pointer goes to a corner's snap and straight on to a midpoint's
+    await blank.evaluate(() => { window.tips = []; const f = () => { const q = document.querySelector('.b-moving .face.front'); if (q) window.tips.push(q.getAttribute('d').slice(1, -1).split('L').map(v => v.split(',').map(Number)).reduce((a, b) => (b[1] < a[1] ? b : a))); window.tipRaf = requestAnimationFrame(f); }; f(); });
+    await move([0, 0.97]); await blank.waitForTimeout(40); await move([0.5, 0.48]); await blank.waitForTimeout(300);
+    const tips = await blank.evaluate(() => { cancelAnimationFrame(window.tipRaf); return window.tips; });
+    const between = tips.filter(t => [[0, -100], [50, -50]].every(v => Math.hypot(t[0] - v[0], t[1] - v[1]) > 1)).length;
+    check('a snap redirected on the way eases through and lands on the new target', between > 3 && Math.hypot(tips.at(-1)[0] - 50, tips.at(-1)[1] + 50) < 0.5, { between, end: tips.at(-1) });
+    await blank.mouse.up();
+    await blank.close();
+  }
+
+  // ---- A new drag while the last fold is still pressing down keeps both ----
+  if (mine()) {
+    const page = await open(), slow = await open();
+    for (const [p, wait] of [[page, false], [slow, true]]) {
+      await drag(p, [0, -1], [0, 1]); if (wait) await rested(p);
+      await drag(p, [1, 0], [0, 1]); if (wait) await rested(p);
+      await drag(p, [-1, 0], [0, 1]);
+      await p.mouse.move(5, 5);
+    }
+    const rushed = await state(page);
+    await rested(page); await rested(slow);
+    const [a, b] = [await page.evaluate(SNAPSHOT), await slow.evaluate(SNAPSHOT)];
+    check('three folds in a rush give the same model as three with pauses', rushed.steps === 3 && a.hash === b.hash && a.drawn === b.drawn && a.model === b.model && a.moving === 0, rushed);
+    // undo in the middle of a press-down
+    await drag(page, [0, 1], [0, 0]);
+    await page.click('[data-act="undo"]');
+    const u = await page.evaluate(SNAPSHOT);
+    check('Undo during the press-down goes straight to the step before', u.hash === b.hash && u.drawn === b.drawn && u.moving === 0);
+    await page.close(); await slow.close();
+  }
+
+  // ---- The replay runs through every step and rests on whole ones ----
+  if (mine()) {
+    const page = await open();
+    check('a blank sheet has no replay', !(await page.isVisible('.b-replay')));
+    await page.goto(URL_ + '#start=blintz'); await page.reload(); await page.waitForSelector('.builder:not([hidden])');
+    const clicked = [];
+    for (const k of [6, 7]) { await page.click(`.b-strip [data-at="${k}"]`); await rested(page); clicked[k] = await page.evaluate(SNAPSHOT); }
+    const bar = await page.locator('.b-film').boundingBox(), x = v => bar.x + 12 + (bar.width - 24) * v / 8, y = bar.y + bar.height / 2;
+    const at = () => page.evaluate(() => ({ value: +document.querySelector('.b-film').value, current: document.querySelector('.b-strip [aria-current]').dataset.at,
+      text: document.querySelector('.b-film').getAttribute('aria-valuetext'), moving: document.querySelector('.b-moving').innerHTML, model: document.querySelector('.b-model').innerHTML }));
+    await page.mouse.move(x(7), y); await page.mouse.down();
+    await page.mouse.move(x(6.6), y); await page.waitForTimeout(60);
+    const a = await at();
+    await page.mouse.move(x(6.4), y); await page.waitForTimeout(60);
+    const b = await at();
+    check('scrubbing folds within a step, on the canvas and in 3D', a.moving && b.moving && a.moving !== b.moving && a.model !== b.model && a.value % 1 !== 0, [a.value, b.value]);
+    check('  the strip and the spoken value follow', a.current === '7' && b.current === '6' && b.text === 'Step 6 of 8: Fold the right corner to the center', [a.current, b.current, b.text]);
+    await page.mouse.up(); await rested(page);
+    let s = await page.evaluate(SNAPSHOT);
+    check('  dropping it rests on the nearest step, the same as clicking that step', s.drawn === clicked[6].drawn && s.model === clicked[6].model && s.moving === 0 && (await at()).value === 6);
+    await page.mouse.click(x(2), y); await rested(page);
+    check('  a quick click on the track goes there', (await at()).value === 2 && (await at()).current === '2', (await at()).value);
+    await page.click('.b-strip [data-at="6"]'); await rested(page);
+    await page.focus('.b-film'); await page.keyboard.press('ArrowRight'); await rested(page);
+    s = await page.evaluate(SNAPSHOT);
+    check('  arrow keys move one whole step', s.drawn === clicked[7].drawn && s.model === clicked[7].model && (await at()).value === 7);
+    await page.keyboard.press('End'); await rested(page);
+    await page.click('.b-reel');
+    check('Play starts over from the end and offers Pause', (await page.textContent('.b-reel')) === 'Pause' && +(await at()).current < 2);
+    await page.waitForTimeout(1500);
+    // folding mid-replay starts from the step it was on, and forks like any earlier step
+    await page.click('.b-reel'); await rested(page);
+    const p = await at();
+    check('  Pause rests on a whole step', p.value % 1 === 0 && p.value > 0 && !p.moving && p.current === String(p.value), p.value);
+    check('  replaying changes neither the link nor the steps', (await state(page)).steps === 8 && (await page.evaluate(SNAPSHOT)).hash === clicked[6].hash);
+    await page.close();
+
+    // browsers sometimes give two frames the same timestamp; that must not stop the loop short
+    const twin = await open({}, URL_ + '#start=blintz');
+    await twin.evaluate(() => { let n = 0, t = 0; const raf = window.requestAnimationFrame.bind(window); window.requestAnimationFrame = f => raf(now => f(++n % 2 ? (t = now) : t)); });
+    await twin.click('.b-strip [data-at="6"]');
+    check('a repeated frame timestamp doesn\'t strand the replay between steps', await rested(twin).then(() => true, () => false));
+    await twin.close();
+
+    const calm = await open({ reducedMotion: 'reduce' }, URL_ + '#start=cup');
+    await calm.focus('.b-film'); await calm.keyboard.press('ArrowLeft');
+    check('reduced motion: the replay moves in whole steps', await calm.evaluate(() => document.querySelector('.b-film').step === '1' && !document.querySelector('.b-moving').children.length
+      && document.querySelector('.b-strip [aria-current]').dataset.at === '5'));
+    const track = await calm.locator('.b-film').boundingBox();
+    await calm.mouse.move(track.x + track.width * 0.4, track.y + 22); await calm.mouse.down(); await calm.mouse.move(track.x + track.width * 0.45, track.y + 22);
+    check('  also under the pointer', await calm.evaluate(() => document.querySelector('.b-film').value % 1 === 0 && !document.querySelector('.b-moving').children.length));
+    await calm.mouse.up(); await calm.close();
+  }
+
+  // ---- Hover and the first-visit hint ----
+  if (mine()) for (const motion of ['no-preference', 'reduce']) {
+    const page = await open({ reducedMotion: motion });
+    await page.waitForTimeout(700);
+    const lifted = () => page.$$eval('.b-moving > *', k => k.length);
+    check(`first visit, ${motion}: the corner ${motion === 'reduce' ? 'stays still' : 'lifts by itself'}`, (await lifted() > 0) === (motion !== 'reduce'));
+    const [x, y] = await screen(page, [1, 0]);
+    await page.mouse.move(x + 2, y + 2);
+    check('  hovering a corner shows it can be picked up', await page.evaluate(() => document.querySelectorAll('.b-handle.on').length === 1 && getComputedStyle(document.querySelector('.b-canvas')).cursor === 'grab'));
+    await page.click('h1'); await page.waitForTimeout(100);
+    check('  and the first press anywhere ends the hint', await lifted() === 0);
+    await page.close();
+  }
+
+  // ---- Touch: the paper folds, everything round it scrolls the page ----
+  if (mine()) {
+    const page = await open({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true });
+    await page.evaluate(() => { window.ticks = 0; navigator.vibrate = () => { window.ticks++; return true; }; });
+    const swipe = async ([x, y], by) => {
+      const cdp = await page.context().newCDPSession(page), at = (px, py) => [{ x: px, y: py, id: 1, radiusX: 4, radiusY: 4, force: 1 }], from = await page.evaluate(() => scrollY);
+      await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: at(x, y) });
+      for (let i = 1; i <= 8; i++) { await cdp.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: at(x, y + by * i / 8) }); await page.waitForTimeout(16); }
+      await page.waitForTimeout(100);
+      await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+      await page.waitForTimeout(500);
+      return (await page.evaluate(() => scrollY)) - from;
+    };
+    const box = await page.locator('.b-canvas').boundingBox();
+    const moved = await swipe([box.x + 14, box.y + box.height - 20], -150);
+    check('390: a swipe beside the paper scrolls the page', moved > 80 && (await state(page)).steps === 0, moved);
+    await page.evaluate(() => scrollTo(0, 200));
+    const corner = await screen(page, [0, -1]), top = await screen(page, [0, 1]);
+    const held = await swipe(corner, top[1] - corner[1]);
+    check('  a swipe from a corner folds and leaves the page where it is', held === 0 && (await state(page)).steps === 1, held);
+    check('  with a tick on the way into a snap', await page.evaluate(() => window.ticks) > 0);
+    await page.tap('[data-view="3d"]');
+    const model = await page.locator('.b-model').boundingBox(), was = await page.$eval('.b-model', e => e.innerHTML);
+    const over = await swipe([model.x + model.width / 2, model.y + model.height / 2], -120);
+    check('  a vertical swipe over the 3D view scrolls the page', over > 60, over);
+    const c = await page.locator('.b-model').boundingBox();
+    await page.mouse.move(c.x + 150, c.y + 150); await page.mouse.down(); await page.mouse.move(c.x + 200, c.y + 150, { steps: 3 }); await page.mouse.up();
+    check('  and a sideways drag orbits it', (await page.$eval('.b-model', e => e.innerHTML)) !== was);
+    await page.close();
+  }
+
   // ---- Phones: 44px touch targets; only pills and the current item are bold ----
-  {
+  if (mine()) {
     const page = await open({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true }, URL_ + '#start=cup');
     await page.tap('.b-strip [data-at="2"]'); await page.tap('[data-act="edit"]'); // shows the edit bar's Cancel
     const small = await page.$$eval('.builder button', bs => bs.filter(b => b.offsetParent && b.getBoundingClientRect().height < 44)
@@ -326,7 +535,7 @@ try {
   }
 
   // ---- Structure, no-JS, widths, contrast ----
-  {
+  if (mine()) {
     const page = await open({}, URL_ + '#start=cup');
     const heads = await page.$$eval('h1, h2, h3, h4', hs => hs.map(h => +h.tagName[1]));
     check('one h1 and no skipped heading levels', heads.filter(h => h === 1).length === 1 && heads.every((h, i) => !i || h <= heads[i - 1] + 1), heads.join(''));
