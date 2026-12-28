@@ -3,7 +3,7 @@ layout: case-study
 project: vinyl
 byline: Sai Porumamilla · User Interface I, Project 1
 title: Smart Vinyl Player
-description: How three interviews shaped a record player with a front touchscreen, a companion phone app and a tonearm that moves itself.
+description: "A record player with a front touchscreen and a companion phone app, so you can pause or skip without touching the needle."
 glance:
   - { k: Problem, v: "Stopping or skipping can mean moving the needle by hand, which can scratch the record." }
   - { k: Process, v: "3 interviews, sketches, a written spec, then a working mock-up" }
