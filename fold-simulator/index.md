@@ -13,7 +13,7 @@ A crease pattern shows every fold in a model on one flat sheet. It doesn't show 
 ## What you can do with it
 
 - **Fold your own model.** In the [builder]({{ '/studio/builder/' | relative_url }}), drag a corner to where you want it and the paper folds. You can undo a step, edit it or branch from it, and the crease pattern draws itself.
-- **Open it in 3D.** "Shape in 3D" sends the model to the [simulator]({{ '/studio/simulator/' | relative_url }}). A slider opens and closes the paper while you turn it.
+- **Open it in 3D.** "Shape in 3D" sends the model to the [simulator]({{ '/studio/simulator/' | relative_url }}). A slider opens and closes the paper, and you can grab any point and pull. The sheet bends and shows where it strains.
 - **Compare three known patterns.** The Waterbomb base, Miura-ori and Hypar come with charts of fold angle and strain.
 - **Take it with you.** Copy a link that holds every step, or download a `.fold` file.
 
@@ -23,7 +23,7 @@ A crease pattern shows every fold in a model on one flat sheet. It doesn't show 
 
 The sheet is split into triangles. Every edge is a stiff spring that tries to keep its length. Every edge shared by two triangles is also a hinge. Hinges on creases turn toward the fold angle you ask for, and hinges inside a panel try to stay flat. This is called a bar-and-hinge model. It follows work by Liu and Paulino, with Amanda Ghassaei's [Origami Simulator](https://origamisimulator.org/) as the reference.
 
-The solver adds up the forces, moves each corner a little and repeats. Taking the Miura-ori from flat to 90% takes 24,192 of these steps. They run in a web worker, away from the page's own code, so the controls stay responsive. The worker sends about 30 frames a second and stops when the paper settles.
+The solver adds up the forces, moves each corner a little and repeats. Taking the Miura-ori from flat to 90% takes 24,192 of these steps. They run in a web worker, away from the page's own code, so the controls stay responsive. The worker sends about 60 frames a second and stops when the paper settles.
 
 ![The simulator with a Miura-ori at 50% fold. A zigzag sheet of orange parallelograms floats over a dark stage, next to its crease pattern and readouts of 89.0° average fold angle, 0.20% worst strain, 49 creases and 60 triangles.](images/miura-half-folded.jpg){: width="1600" height="1002"}
 
@@ -49,10 +49,11 @@ The fix gives each panel hinge a resting angle up to 0.001 radians away from fla
 
 ## How it's tested
 
-Two Node test files cover the code that doesn't need a browser. Both pass as of December 2026.
+Three Node test files cover the code that doesn't need a browser. All pass as of December 2026.
 
 - **Folding:** random folds are checked against Maekawa's and Kawasaki's theorems, two rules every flat-folded corner has to obey. Each sequence also has to replay exactly from its share link.
 - **Solver:** the three patterns have to match angles and strains recorded from an earlier prototype. Builder models are opened, closed, opened and closed again, then shaken. In the last run, all 68 models that the solver accepted came back to the right shape.
+- **Fold tree:** the four bases have to fold from flat without any edge changing length.
 
 Separate browser scripts check the controls, rendering, charts and layout. They pass too. One of them caught a crease showing through the layer above it, which came from rounding in the 3D drawing and is now fixed.
 

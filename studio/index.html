@@ -7,7 +7,7 @@ fold_tree: true
 ---
 <section class="band mint studio-hero">
   <div class="wrap">
-    <p class="eyebrow">Studio  /  @sai_folds</p>
+    {% include studio-nav.html %}
     <h1>Off the screen</h1>
     <p class="lede studio-lede">I fold modular origami and light-art pieces and share them as <a href="{{ site.origami_url }}">@sai_folds on Instagram&nbsp;<span aria-hidden="true">↗</span></a>. Every model starts as a crease pattern: a flat map of mountain and valley folds. The fold tree below traces seven of them back to four bases.</p>
     <p class="studio-actions"><a class="btn" href="{{ site.origami_url }}">See my folds&nbsp;<span aria-hidden="true">↗</span></a> <a class="btn ghost" href="{{ '/studio/builder/' | relative_url }}">Fold it yourself</a> <a class="btn ghost" href="{{ '/studio/simulator/' | relative_url }}">Fold simulator</a></p>
@@ -21,7 +21,7 @@ fold_tree: true
         <p class="eyebrow">Studio  /  01 Fold tree</p>
         <h2 id="fold-title">Fold Tree</h2>
       </div>
-      <p class="lede"><span>Every model starts as one of four bases. </span>Pick a branch to see the fold and its crease pattern.</p>
+      <p class="lede"><span>Every model starts as one of four bases. </span>Pick a branch, then drag the slider to fold the sheet. Drag the paper to turn it.</p>
     </header>
 
     <div class="fold-workspace">
@@ -30,7 +30,7 @@ fold_tree: true
         <fieldset disabled aria-labelledby="branch-label">
           <p class="eyebrow" id="branch-label">Choose a branch</p>
           <ul class="branches">
-            <li class="on-path">
+            <li class="on-path open">
               <button type="button" value="square" data-caption="The square (preliminary) base. Four flaps meet at a closed point. Petal-fold the front and back to reach the bird base.">Square base</button>
               <ul>
                 <li class="on-path">
@@ -77,7 +77,7 @@ fold_tree: true
 
       <div class="fold-view">
         <div class="fold-tools">
-          <p class="eyebrow"><span>Perspective  ·  </span>Yaw <span class="fold-yaw">35°</span>  ·  Pitch 26°</p>
+          <p class="eyebrow"><span>Perspective  ·  </span>Yaw <span class="fold-yaw">35°</span>  ·  Pitch <span class="fold-pitch">26°</span></p>
           <div class="fold-orbit" hidden>
             <button type="button" data-turn="-60" aria-label="Orbit left 60 degrees">
               <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 8a6 6 0 1 1 0 4M4 3v5h5"/></svg>
@@ -87,11 +87,12 @@ fold_tree: true
             </button>
           </div>
         </div>
-        <svg class="fold-model" viewBox="-280 -230 560 460" role="img" aria-label="Folded paper crane">
-          <filter id="fold-blur"><feGaussianBlur stdDeviation="14"/></filter>
-          <ellipse class="fold-shadow" cx="0" cy="99" rx="160" ry="66" filter="url(#fold-blur)"/>
+        <svg class="fold-model" viewBox="-280 -205 560 410" role="img" aria-label="Folded paper crane">
+          <filter id="fold-blur" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="9"/></filter>
+          <path class="fold-grid" d="M-80.7 -151.1L-817.1 151.6M-80.7 -151.1L661.4 20.5M-36.8 -140.9L-772.4 184.6M-116.4 -136.4L650.5 51.6M9.5 -130.2L-723.2 221.0M-154.9 -120.6L638.2 86.5M58.4 -118.9L-668.8 261.3M-196.6 -103.5L624.4 125.7M110.1 -107.0L-608.2 306.1M-241.8 -84.9L608.8 170.2M164.8 -94.4L-540.5 356.1M-291.1 -64.6L590.9 221.1M222.8 -80.9L-464.2 412.6M-345.1 -42.4L570.3 280.0M284.5 -66.7L-377.5 476.6M-404.4 -18.1L546.1 348.7M350.1 -51.5L-278.4 549.9M-469.8 8.8L517.6 430.1M420.1 -35.3L-163.8 634.6M-542.4 38.7L483.2 528.0M495 -18.0L-29.8 733.7M-623.4 72.0L441.1 647.9M575.2 0.5L129 851.1M-714.3 109.3L388.3 798.3M661.4 20.5L320.1 992.4M-817.1 151.6L320.1 992.4"/>
+          <g filter="url(#fold-blur)"><path class="fold-shadow" d="M-160 99a160 66 0 1 0 320 0a160 66 0 1 0 -320 0Z"/></g>
           <g class="fold-faces">
-          <!-- The crane at yaw 35°, as tree.js draws it, for browsers without JavaScript. -->
+          <!-- A crane at yaw 35° for browsers without JavaScript. tree.js replaces it. -->
           <polygon fill="#f65e39" points="-32,22 40,42 101,-119"/>
           <polygon fill="#cb4829" points="-28,71 -32,40 -170,-120"/>
           <polygon fill="#b83e21" points="-28,71 -40,46 -170,-120"/>
@@ -115,6 +116,11 @@ fold_tree: true
           <polygon fill="#d34c2c" points="173,-57 175,-39 217,-14"/>
           </g>
         </svg>
+        <div class="fold-scrub" hidden>
+          <input type="range" min="0" max="3" step="0.001" value="3" aria-label="Fold the sheet">
+          <div class="fold-stops"></div>
+          <p>Flat to base is the real fold. Base to model is a sketch of the shape change.</p>
+        </div>
         <div class="fold-info">
           <div>
             <p class="eyebrow">Lineage</p>
@@ -124,9 +130,14 @@ fold_tree: true
           <div>
             <p class="eyebrow">Root pattern</p>
             <svg class="fold-pattern" role="img" aria-label="Square base crease pattern" viewBox="0 0 400 400">
-              <path class="precrease" d="M0 0L400 400"/>
-              <path class="valley" d="M0 400L400 0"/>
-              <path class="mountain" d="M200 0V400 M0 200H400"/>
+              <clipPath id="fold-ink"><circle cx="200" cy="200" r="300"/></clipPath>
+              <path class="fold-spot"/>
+              <path class="precrease" d="M0 400L400 0"/>
+              <path class="precrease fold-ghost"/>
+              <g clip-path="url(#fold-ink)">
+                <path class="valley" d="M0 0L400 400"/>
+                <path class="mountain" d="M200 0V400 M0 200H400"/>
+              </g>
             </svg>
           </div>
         </div>

@@ -1,0 +1,5 @@
+<nav class="eyebrow studio-nav" aria-label="Studio">
+  <a href="{{ '/studio/' | relative_url }}"{% if page.url == '/studio/' %} aria-current="page"{% endif %}>Fold tree</a>
+  <a href="{{ '/studio/builder/' | relative_url }}"{% if page.url == '/studio/builder/' %} aria-current="page"{% endif %}>Builder</a>
+  <a href="{{ '/studio/simulator/' | relative_url }}"{% if page.url == '/studio/simulator/' %} aria-current="page"{% endif %}>Simulator</a>
+</nav>
