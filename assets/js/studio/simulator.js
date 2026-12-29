@@ -85,12 +85,13 @@ function workbench(sweeps, plotLive) {
   try {
     draw = createPaper(canvas, redraw);
   } catch {
+    root.style.display = 'none';
     status.textContent = 'The 3D view needs WebGL2. Try a browser with hardware acceleration enabled.';
     return;
   }
   function unavailable() {
     stop();
-    root.hidden = true;
+    root.style.display = 'none';
     status.textContent = 'The simulator needs a browser that supports module workers. The worker could not start.';
   }
   let animation = 0, last = 0, direction;

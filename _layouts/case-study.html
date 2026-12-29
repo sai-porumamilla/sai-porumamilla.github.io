@@ -50,7 +50,7 @@ body_class: case-study
   {% endif %}
 
   <div class="prose{% if page.notes == 'compact' %} compact{% endif %}">
-    {{ content }}
+    {{ content | replace: '<img src', '<img loading="lazy" src' }}
   </div>
 
   <nav class="back" aria-label="Project navigation">

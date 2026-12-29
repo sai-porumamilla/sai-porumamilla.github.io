@@ -11,7 +11,10 @@
 }
 :is(.simulator, .strain-lab) .eyebrow { color: var(--award-ink); }
 :is(.simulator, .strain-lab) .sheet { padding: 20px; border-radius: 16px; }
-:is(.simulator, .strain-lab) [hidden] { display: none; }
+:is(.simulator, .strain-lab) [hidden]:not(.workbench, .lab-data) { display: none; }
+/* Until the script shows them, these keep their space so nothing below jumps. */
+:is(.workbench, .lab-data)[hidden] { visibility: hidden; }
+@media (scripting: none) { :is(.workbench, .lab-data)[hidden] { display: none; } }
 #sim-status:empty { margin: 0; }
 .workbench { display: grid; gap: 16px; grid-template-columns: clamp(202px, 18vw, 248px) minmax(0, 1fr) clamp(232px, 19vw, 268px);
   grid-template-areas: "patterns stage settings" "map stage settings" "map controls settings";

@@ -12,7 +12,8 @@ css: simulator
       <p class="lede">Slide to fold. Then grab the paper and pull: it bends, strains and springs back. Drag the space around it to look from another side.</p>
     </header>
     <span id="sim-announcement" class="sr-only" role="status"></span>
-    <p id="sim-status" role="status">Turn on JavaScript and use a browser with module workers and WebGL2 to fold the paper in 3D.</p>
+    <noscript><p>Turn on JavaScript and use a browser with module workers and WebGL2 to fold the paper in 3D.</p></noscript>
+    <p id="sim-status" role="status"></p>
     <div class="workbench" hidden>
       <div class="sheet sim-patterns">
         <h2 class="eyebrow">Patterns</h2>
@@ -65,7 +66,7 @@ css: simulator
         <div role="group" aria-labelledby="view-title">
           <button type="button" value="paper" aria-pressed="true">Paper</button>
           <button type="button" value="strain" aria-pressed="false">Strain</button>
-          <button type="button" value="mv" aria-pressed="false" aria-label="Mountain and valley">M / V</button>
+          <button type="button" value="mv" aria-pressed="false" aria-label="M / V, mountain and valley">M / V</button>
         </div>
         <dl>
           <div><dt>Average fold angle</dt><dd id="angle"></dd></div>

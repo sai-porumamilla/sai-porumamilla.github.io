@@ -16,7 +16,8 @@
 /* ---------- Layout ---------- */
 .builder { display: grid; gap: 16px; grid-template-columns: minmax(0, 1fr);
   grid-template-areas: "views" "paper" "d3" "cp" "steps" "start"; }
-.builder[hidden] { display: none; }
+.builder[hidden] { visibility: hidden; } /* keeps its space until the script shows it, so the footer doesn't jump */
+@media (scripting: none) { .builder[hidden] { display: none; } }
 .builder > * { min-width: 0; }
 .b-views { grid-area: views; } .b-start { grid-area: start; } .b-paper { grid-area: paper; }
 .b-3d { grid-area: d3; } .b-cp { grid-area: cp; } .b-steps { grid-area: steps; }

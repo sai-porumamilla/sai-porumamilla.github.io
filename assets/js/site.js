@@ -35,6 +35,11 @@
     if (b) copyEmail(b.getAttribute('data-copy-email'));
   });
 
+  // ----- Wide tables scroll sideways, so the keyboard has to reach them (Safari skips them otherwise) -----
+  document.querySelectorAll('.prose table').forEach(function (t) {
+    if (t.scrollWidth > t.clientWidth) t.tabIndex = 0;
+  });
+
   // ----- Command palette -----
   var dialog = document.querySelector('.palette');
   if (!dialog || typeof dialog.showModal !== 'function') return;
