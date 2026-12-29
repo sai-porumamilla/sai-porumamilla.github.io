@@ -52,6 +52,7 @@ function workbench(sweeps, plotLive) {
   // picked: the point last tapped, which Pull takes next.
   let hand = null, picked = null, touched = -1, orbit = null, peak = 0, grips = 0;
 
+  const dragging = () => hand?.pointer !== undefined; // an id can be 0: Firefox's mouse is
   function redraw() { pending ||= requestAnimationFrame(paint); }
   function paint(now) {
     pending = 0;
@@ -76,7 +77,7 @@ function workbench(sweeps, plotLive) {
     }
     mesh.top = ease(mesh.top, scaleTop(), 140, scaleTop() * .01);
     view = draw(mesh, frame, mode, yaw, pitch, look, touched);
-    if (view && hand?.pointer) reach();
+    if (view && dragging()) reach();
     showHand();
     painted = moving ? now : 0;
     if (moving) redraw();
@@ -193,15 +194,15 @@ function workbench(sweeps, plotLive) {
   }
   function letGo() {
     if (!hand) return;
-    if (!hand.pointer) $('#sim-announcement').textContent = '';
+    if (!dragging()) $('#sim-announcement').textContent = '';
     hand = null;
     worker.postMessage({ type: 'drop' });
     holding();
     redraw();
   }
   function holding() {
-    const byKeys = !!hand && !hand.pointer;
-    canvas.classList.toggle('pulling', !!hand?.pointer);
+    const byKeys = !!hand && !dragging();
+    canvas.classList.toggle('pulling', dragging());
     pull.textContent = byKeys ? 'Let go' : 'Pull';
     canvas.setAttribute('aria-describedby', byKeys ? 'hold-help' : 'turn-help');
     $('#turn-help').hidden = byKeys;
@@ -251,7 +252,7 @@ function workbench(sweeps, plotLive) {
     if (dx === undefined) return;
     event.preventDefault();
     if (!hand) return turn(15 * dx, 15 * dy);
-    if (hand.pointer || !view) return;
+    if (dragging() || !view) return;
     const [x, y, z] = view.toScreen(hand.to);
     hand.to = view.toPaper(x + 20 * dx, y - 20 * dy, z);
     worker.postMessage({ type: 'move', id, to: hand.to });
