@@ -1,9 +1,11 @@
 :root { --hot: #ff4620; } /* the strain scale's hottest color, also read by paper-gl.js */
-.simulator { padding-block: clamp(24px, 3vw, 40px) 36px; }
+.simulator { padding-block: clamp(16px, 2vw, 32px) 36px; }
 .simulator .wrap, .strain-lab .wrap { --content: 1296px; }
-.sim-head { display: grid; align-items: end; column-gap: 32px; margin-bottom: 24px; }
+.sim-head { display: grid; align-items: end; column-gap: 32px; margin-bottom: clamp(12px, 2vh, 24px); }
 .sim-head .eyebrow { grid-column: 1 / -1; }
+.simulator .sim-head .eyebrow { margin-bottom: .35rem; }
 .sim-head h1, .sim-head h2 { font-size: clamp(2.5rem, 2rem + 3.6vw, 4.5rem); line-height: 1.1; margin: 0; }
+.simulator .sim-head h1 { font-size: clamp(2.5rem, min(2rem + 3.6vw, 8.2vh), 4.5rem); }
 .sim-head .lede { margin: 12px 0 0; max-width: 38rem; font-size: clamp(1rem, .9rem + .4vw, 1.1875rem); }
 @media (min-width: 950px) {
   .sim-head { grid-template-columns: auto minmax(0, 1fr); }
@@ -16,15 +18,16 @@
 :is(.workbench, .lab-data)[hidden] { visibility: hidden; }
 @media (scripting: none) { :is(.workbench, .lab-data)[hidden] { display: none; } }
 #sim-status:empty { margin: 0; }
+/* Keep the slider right under the stage even when Reading the model runs taller on the right. */
 .workbench { display: grid; gap: 16px; grid-template-columns: clamp(202px, 18vw, 248px) minmax(0, 1fr) clamp(232px, 19vw, 268px);
-  grid-template-areas: "patterns stage settings" "map stage settings" "map controls settings";
-  grid-template-rows: auto 1fr auto; }
+  grid-template-areas: "patterns stage settings" "map stage settings" "map controls settings" ". . settings";
+  grid-template-rows: auto auto auto 1fr; }
 .workbench > * { min-width: 0; }
 .sim-patterns { grid-area: patterns; }
 .sim-stage { grid-area: stage; }
-.sim-controls { grid-area: controls; }
+.sim-controls { grid-area: controls; align-self: start; }
 .sim-settings { grid-area: settings; align-self: start; }
-.sim-map { grid-area: map; }
+.sim-map { grid-area: map; align-self: start; }
 .workbench :where(button:not(.btn)) { min-height: 44px; border: 0; background: none; color: var(--ink); cursor: pointer; font: 700 14px/18px var(--sans); }
 .workbench button:not([aria-pressed="true"]):hover { background: var(--mint-soft); }
 .workbench #play:hover { background: #1d5047; }
@@ -43,7 +46,7 @@
 .sim-settings p { margin: 12px 0 0; font-size: .875rem; line-height: 1.45; color: var(--muted); }
 
 .sim-stage { background: var(--ink); color: var(--paper); border-radius: 16px; position: relative; overflow: clip;
-  display: grid; grid-template-rows: auto 1fr auto; min-height: clamp(390px, 54vh, 560px); --side: 20px; padding: 14px var(--side); }
+  display: grid; grid-template-rows: auto 1fr auto; height: clamp(390px, calc(100vh - 295px), 560px); --side: 20px; padding: 14px var(--side); }
 .sim-stage :focus-visible { outline-color: var(--mint); }
 .sim-stage canvas:focus-visible { outline-offset: -2px; }
 .sim-tools, .sim-caption { display: flex; align-items: center; gap: 6px; position: relative; }
@@ -63,11 +66,19 @@
 .sim-hand circle:last-child { fill: var(--paper); stroke: none; }
 #pull { min-width: 84px; padding: 0 18px; border: 1px solid #bdeddd88; border-radius: 99px; background: #ffffff18; color: var(--paper); }
 #pull:hover { background: #ffffff35; }
-.sim-caption { flex-wrap: wrap; gap: 6px 14px; min-height: 44px; }
-#pull { order: 1; margin-left: auto; }
-.sim-caption .sim-tip { flex: 1 1 100%; order: 2; color: var(--mint); }
-.sim-caption h2 { margin: 0; font-size: clamp(1.375rem, 2.25vw, 2rem); }
+/* Grid keeps Pull anchored in row 1 regardless of which legend or tip is shown below it. */
+.sim-caption { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; align-content: start; gap: 6px 14px; min-height: 44px; }
+.sim-caption h2 { grid-column: 1; grid-row: 1; margin: 0; font-size: clamp(1.375rem, 2.25vw, 2rem); }
+.sim-caption .settling { grid-column: 2; grid-row: 1; }
+#pull { grid-column: 3; grid-row: 1; justify-self: end; margin-left: 0; }
+.sim-caption :is(.sim-tip, .heat, .mv-key) { grid-column: 1 / -1; justify-self: start; }
+.sim-caption .sim-tip { color: var(--mint); }
 .sim-caption > :not(h2, button) { margin: 0; font: 500 12px/1.5 var(--mono); }
+.sim-caption .heat { width: min(100%, 30rem); min-width: min(100%, 14rem); }
+@media (min-width: 800px) {
+  .sim-caption { min-height: 132px; grid-template-rows: 44px; }
+  .sim-caption .sim-tip { font-size: 11px; line-height: 1.4; }
+}
 .settling { color: var(--mint); text-transform: uppercase; }
 .settling::before { content: ""; display: inline-block; width: 7px; height: 7px; margin-right: 6px; border-radius: 50%;
   background: currentColor; animation: settling 1s ease-in-out infinite alternate; }
@@ -89,7 +100,7 @@
 .sim-controls label { color: var(--award-ink); font: 500 11px/1.3 var(--mono); text-transform: uppercase; }
 .sim-controls label span { display: block; min-width: 2.6em; font: 400 1.75rem/1 var(--serif); color: var(--ink); }
 #fold { height: 44px; accent-color: var(--award-ink); cursor: pointer; flex: 1; min-width: 44px; margin: 0; }
-.sim-map > svg { display: block; width: 100%; height: 170px; margin: 14px auto; overflow: visible; }
+.sim-map > svg { display: block; width: 100%; height: clamp(120px, 20vh, 170px); margin: 14px auto; overflow: visible; }
 .sim-map path { stroke: var(--ink); stroke-width: 2; vector-effect: non-scaling-stroke; fill: none; }
 .sim-key, .sim-key span { display: flex; gap: 4px 8px; align-items: center; flex-wrap: wrap; }
 .sim-key { justify-content: space-between; color: var(--muted); font: 500 12px/1.5 var(--mono); }
@@ -97,6 +108,7 @@
 @media (max-width: 1099px) {
   .workbench { grid-template-columns: minmax(0, 1fr) 244px; grid-template-rows: auto 1fr auto auto;
     grid-template-areas: "patterns patterns" "stage settings" "controls settings" "map settings"; }
+  .sim-stage { height: auto; min-height: clamp(390px, 54vh, 560px); }
   .simulator .sim-patterns { padding: 0; background: none; border: 0; }
   .sim-patterns :is(h2, small) { display: none; }
   .sim-patterns [role="group"] { display: flex; flex-wrap: wrap; gap: 6px; }
@@ -113,7 +125,6 @@
   .workbench .sheet { align-self: stretch; }
   .sim-patterns button { padding: 8px 12px; }
   .sim-stage { min-height: 0; grid-template-rows: auto clamp(200px, 34vh, 360px) auto; --side: 16px; padding-block: 12px; }
-  .sim-caption :is(.heat, .mv-key) { order: 2; }
   .sim-caption .settling { position: absolute; bottom: 100%; left: 0; }
   .simulator .sim-controls { gap: 8px; padding: 10px; }
   #reset { padding-inline: 12px; }

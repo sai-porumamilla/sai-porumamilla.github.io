@@ -53,8 +53,10 @@
 .study .prose :is(th, td) { overflow-wrap: normal; word-break: normal; }
 .study .prose table {
   background-image:
-    linear-gradient(to right, var(--paper) 30%, transparent), linear-gradient(to left, var(--paper) 30%, transparent),
-    linear-gradient(to right, rgb(16 58 51 / .2), transparent), linear-gradient(to left, rgb(16 58 51 / .2), transparent);
+    linear-gradient(to right, var(--paper) 45%, transparent), linear-gradient(to left, var(--paper) 45%, transparent),
+    linear-gradient(to right, rgb(16 58 51 / .36), rgb(16 58 51 / .12) 45%, transparent),
+    linear-gradient(to left, rgb(16 58 51 / .36), rgb(16 58 51 / .12) 45%, transparent);
+  background-size: 56px 100%, 56px 100%, 34px 100%, 34px 100%;
 }
 .study .prose th { background: rgb(189 237 221 / .5); }
 

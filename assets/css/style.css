@@ -135,8 +135,9 @@ a:hover { text-decoration-color: currentColor; }
   .brand { font-size: 18px; line-height: 23px; gap: 9px; }
   .brand-mark { width: 31px; }
   .btn.resume { margin-left: 0; }
-  .site-nav { order: 3; width: 100%; flex-wrap: wrap; justify-content: space-between; gap: 6px 12px; }
-  .site-nav a { font-size: 15px; line-height: 19px; }
+  .site-nav { order: 3; width: 100%; flex-wrap: wrap; justify-content: space-between; gap: 18px 12px; }
+  /* 44px tap targets without growing the single-row mobile header; row-gap prevents overlap when wrapped. */
+  .site-nav a { display: inline-flex; align-items: center; min-height: 44px; padding-block: 0; margin-block: -8.5px; font-size: 15px; line-height: 19px; }
 }
 @media (max-width: 389px) { .site-nav { column-gap: 8px; } .site-nav a { font-size: 14px; } }
 @media (min-width: 900px) and (max-width: 1099px) {
