@@ -21,13 +21,14 @@ let block = 0;
 const mine = () => block++ % parts === part - 1;
 
 const browser = await chromium.launch({ executablePath: process.env.CHROME_PATH, channel: 'chrome', args: ['--no-proxy-server'] });
-async function open(opts = {}, url = URL_) {
+async function open(opts = {}, url = URL_, init) {
   const context = await browser.newContext({ viewport: { width: 1440, height: 1000 }, ...opts });
   await context.grantPermissions(['clipboard-read', 'clipboard-write'], { origin: base });
   const page = await context.newPage();
   page.setDefaultTimeout(8000);
   page.on('pageerror', e => errors.push(e.message));
   page.on('console', m => m.type() === 'error' && errors.push(m.text()));
+  if (init) await page.addInitScript(init);
   await page.goto(url);
   if (url.startsWith(URL_)) await page.waitForSelector('.builder:not([hidden])');
   return page;
@@ -595,6 +596,92 @@ try {
     check('  list buttons are regular weight, the current ones bold', weights.every(w => w === '500' || w === '*700') && weights.includes('*700'), weights);
     check('  the step caption isn\'t repeated under the strip, which lists every caption', await page.evaluate(() => { const e = document.querySelector('.b-step-cap'); return !!e && getComputedStyle(e).display === 'none'; }));
     await page.close();
+  }
+
+  // ---- Coming back from the 3D view keeps branches, step and Undo/Redo ----
+  if (mine()) {
+    const sessionState = page => page.evaluate(() => ({
+      branches: [...document.querySelectorAll('.b-branches button')].map(b => b.firstChild.textContent),
+      at: document.querySelector('.b-strip [aria-current]')?.dataset.at,
+      steps: document.querySelectorAll('.b-strip li').length - 1,
+      undo: !document.querySelector('[data-act="undo"]').disabled,
+      redo: !document.querySelector('[data-act="redo"]').disabled,
+    }));
+    const forked = async page => { // the cup at step 1, then a different fold: Branch 2 with 2 steps
+      await page.click('.b-strip [data-at="1"]');
+      await drag(page, [-1, 0], [0, 1]);
+      await rested(page);
+      return sessionState(page);
+    };
+    for (const way of ['link', 'browser back']) {
+      const page = await open({}, URL_ + '#start=cup');
+      const before = await forked(page);
+      check(`${way}: forked before leaving`, before.branches.length === 2 && before.at === '2' && before.steps === 2 && before.undo && !before.redo, before);
+      await page.click('.b-sim');
+      await page.waitForURL('**/studio/simulator/**');
+      if (way === 'link') { await page.waitForSelector('.sim-back:not([hidden])', { state: 'visible' }); await page.click('.sim-back'); }
+      else await page.goBack();
+      await page.waitForSelector('.builder:not([hidden])');
+      const back = await sessionState(page);
+      check(`${way}: both branches, their names and the step are kept`, JSON.stringify(back.branches) === JSON.stringify(before.branches) && back.at === before.at && back.steps === before.steps && back.undo && !back.redo, back);
+      if (back.undo) await page.click('[data-act="undo"]');
+      const undone = await sessionState(page);
+      check(`${way}: Undo still works`, back.undo && undone.at === '1' && undone.steps === 6 && undone.branches.length === 1 && undone.redo, undone);
+      if (undone.redo) await page.click('[data-act="redo"]');
+      const redone = await sessionState(page);
+      check(`${way}: Redo brings Branch 2 back`, redone.at === '2' && redone.steps === 2 && redone.branches.length === 2 && redone.undo && !redone.redo, redone);
+      await page.close();
+    }
+    {
+      const page = await open({}, URL_ + '#start=cup');
+      const cupHash = await page.evaluate(() => location.hash); // the cup's steps as a share link
+      await forked(page);
+      await page.goto(URL_ + cupHash);
+      await page.waitForSelector('.builder:not([hidden])');
+      let s = await state(page);
+      check('a different shared link in the same tab loads that link, not the old session', s.branches.length === 1 && s.branches[0].startsWith('Shared model') && s.steps === 6, s);
+      await page.goto(URL_ + '#start=blintz');
+      await page.waitForSelector('.builder:not([hidden])');
+      s = await state(page);
+      check('  and a recipe link does too', s.branches.length === 1 && s.branches[0].startsWith('Blintz base') && s.steps === 8, s);
+      await page.close();
+    }
+    for (const [label, stored] of [['garbage', 'not json'], ['wrong shape', '{"doc":{"branches":"nope"},"past":[],"future":[]}']]) {
+      const errMark = errors.length;
+      const page = await open({}, URL_ + '#start=cup', `sessionStorage.setItem('studio-builder-session', ${JSON.stringify(stored)})`);
+      const s = await state(page);
+      check(`corrupted session (${label}): the cup loads normally, no console error`, s.steps === 6 && s.branches[0] === 'Cup*' && errors.length === errMark, [s, errors.slice(errMark)]);
+      await page.close();
+    }
+    {
+      const page = await open({}, URL_ + '#start=cup');
+      await forked(page);
+      await page.context().addInitScript(() => { // a stored step whose fold line has no direction
+        try {
+          const s = JSON.parse(sessionStorage.getItem('studio-builder-session'));
+          s.past[0].branches[0].ops = [{ p: [0, 0], d: [0, 0], side: 1 }];
+          sessionStorage.setItem('studio-builder-session', JSON.stringify(s));
+        } catch {}
+      });
+      const errMark = errors.length;
+      await page.reload();
+      await page.waitForSelector('.builder:not([hidden])');
+      const s = await state(page);
+      check('a stored step that will not build: falls back to the link, no console error', s.steps === 2 && s.branches.length === 1 && errors.length === errMark, [s, errors.slice(errMark)]);
+      await page.close();
+    }
+    {
+      const errMark = errors.length;
+      const page = await open({}, URL_ + '#start=cup', () => {
+        const boom = () => { throw new Error('storage blocked'); };
+        Storage.prototype.getItem = boom; Storage.prototype.setItem = boom;
+      });
+      const blocked = await page.evaluate(() => { try { sessionStorage.getItem('x'); return false; } catch { return true; } });
+      check('throwing sessionStorage: storage really is blocked', blocked);
+      const before = await forked(page);
+      check('throwing sessionStorage: the page still folds, no console error', before.branches.length === 2 && before.steps === 2 && errors.length === errMark, [before, errors.slice(errMark)]);
+      await page.close();
+    }
   }
 
   // ---- Structure, no-JS, widths, contrast ----
