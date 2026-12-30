@@ -75,9 +75,9 @@ FID measures realism; ΔCF measures how far the output's colorfulness is from re
 - **Simulating the period mattered first.** Training on blue-sensitive, damaged inputs improved every metric over blur-only training.
 - **The pretrained ResNet encoder was the biggest architectural win.** It lowered FID with less than half the parameters, and removed the red cast the baseline put on dark skin and dark clothing.
 - **Losses trade realism against color.** The perceptual loss gave the most natural colorfulness. The colorfulness loss and COCO pretraining pushed color up but hurt realism, and COCO led to patchy, over-saturated backgrounds.
-- **Best model:** the perceptual configuration trained for 30 epochs, at FID 24.68 on validation and 24.39 on held-out test faces, down from 28.13 for Pix2Pix on the same data.
+- **Lowest FID:** the perceptual configuration trained for 30 epochs, at FID 24.68 on validation and 24.39 on held-out test faces, down from 28.13 for Pix2Pix on the same data.
 
-The most interesting finding was where the numbers and the real task disagree. On simulated plates the final model beats every other model. On real daguerreotypes, the final model and the fusion model fail in different ways: one invents more clothing color, the other tints the whole plate amber. No model can know what color a coat really was, and our metrics can't say which mistake people find more convincing.
+The most interesting finding was where the numbers and the real task disagree. On simulated plates the final model has the lowest FID, but its lead over the fusion model (24.68 to 25.06) is small enough to call a tie, and three other models match real colorfulness more closely. On real daguerreotypes, the final model and the fusion model fail in different ways: one invents more clothing color, the other tints the whole plate amber. No model can know what color a coat really was, and our metrics can't say which mistake people find more convincing.
 
 ## Limitations
 
