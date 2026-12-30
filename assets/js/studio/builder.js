@@ -440,9 +440,37 @@ function render() {
 }
 
 // ---------- Document changes ----------
+// The session (document and Undo/Redo stacks) in sessionStorage, so leaving for the 3D view
+// and coming back keeps every branch. It is restored only when the address hash is exactly
+// the current branch's share link, so any other link loads as it always has. Stored data is
+// visitor input: anything that does not rebuild cleanly is ignored.
+const SESSION = 'studio-builder-session';
+function stash() {
+  try { sessionStorage.setItem(SESSION, JSON.stringify({ doc, past, future })); } catch {}
+}
+function stored() {
+  try {
+    const s = JSON.parse(sessionStorage.getItem(SESSION));
+    if (!s || !Array.isArray(s.past) || !Array.isArray(s.future)) return null;
+    const seen = new Set();
+    for (const d of [s.doc, ...s.past, ...s.future]) {
+      if (!d || !Array.isArray(d.branches) || !Number.isInteger(d.cur) || d.cur < 0 || d.cur >= d.branches.length
+        || !Number.isInteger(d.at) || d.at < 0 || d.at > d.branches[d.cur]?.ops?.length) return null;
+      for (const b of d.branches) {
+        if (!b || typeof b.name !== 'string' || !Array.isArray(b.ops)) return null;
+        const link = encode(b.ops);
+        b.ops = decode(link);
+        if (!seen.has(link)) { seen.add(link); build(b.ops); }
+      }
+    }
+    const link = new URLSearchParams(location.hash.slice(1)).get('s');
+    return link && link === encode(s.doc.branches[s.doc.cur].ops) ? s : null;
+  } catch { return null; }
+}
 function save() {
   const ops = branch().ops;
   history.replaceState(null, '', ops.length ? '#s=' + encode(ops) : location.pathname + location.search);
+  stash();
 }
 function push(next) {
   past.push(doc);
@@ -655,8 +683,11 @@ root.addEventListener('click', e => {
   }
 });
 window.addEventListener('hashchange', () => { const next = load(location.hash); if (next) { editing = null; push(next); } });
+addEventListener('pagehide', stash); // leaving keeps the step being viewed, which folds alone don't save
 
-doc = load(location.hash) || doc;
+const saved = stored();
+doc = saved ? saved.doc : load(location.hash) || doc;
+if (saved) { past = saved.past; future = saved.future; }
 root.hidden = false; // before the first render, which measures the canvas
 render();
 if (location.hash) save();

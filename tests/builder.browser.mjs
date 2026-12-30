@@ -656,10 +656,10 @@ try {
     {
       const page = await open({}, URL_ + '#start=cup');
       await forked(page);
-      await page.context().addInitScript(() => { // a stored step whose fold line has no direction
+      await page.context().addInitScript(() => { // a stored step whose fold line misses the paper
         try {
           const s = JSON.parse(sessionStorage.getItem('studio-builder-session'));
-          s.past[0].branches[0].ops = [{ p: [0, 0], d: [0, 0], side: 1 }];
+          s.past[0].branches[0].ops = [{ p: [5, 5], d: [1, 0], side: 1 }];
           sessionStorage.setItem('studio-builder-session', JSON.stringify(s));
         } catch {}
       });
