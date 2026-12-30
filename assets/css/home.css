@@ -68,7 +68,7 @@
 .feature-role { font-size: 16px; line-height: 24px; max-width: 500px; color: #c9dcd4; margin: 0 0 31px; }
 .feature-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 33px; margin: 0; }
 .feature-actions .btn { background: var(--mint); color: var(--ink); }
-.feature-second { position: relative; z-index: 2; font: 700 16px/23px var(--sans); text-decoration: none; }
+.feature-second { position: relative; z-index: 2; display: inline-flex; align-items: center; min-height: 44px; font: 700 16px/23px var(--sans); text-decoration: none; }
 .feature-second:hover { text-decoration: underline; }
 .feature :focus-visible { outline-color: var(--mint); }
 .card.feature:has(.card-link:focus-visible) { outline-color: var(--ink); }
