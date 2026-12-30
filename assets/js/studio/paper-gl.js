@@ -131,9 +131,7 @@ export function createPaper(canvas, redraw) {
   canvas.addEventListener('webglcontextlost', event => event.preventDefault());
   canvas.addEventListener('webglcontextrestored', () => { setup(gl); redraw(); });
   new ResizeObserver(redraw).observe(canvas);
-  const style = getComputedStyle(canvas);
-  const heat = ['--mint', '--yellow', '--hot'].map(name =>
-    style.getPropertyValue(name).trim().match(/\w\w/g).map(hex => parseInt(hex, 16)));
+  let heat;
   const subpixels = 2 ** gl.getParameter(gl.SUBPIXEL_BITS);
   const models = new WeakMap();
 
@@ -149,6 +147,9 @@ export function createPaper(canvas, redraw) {
     }
     gl.viewport(0, 0, width, height);
     gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+    // Read on first use: WebKit can run this module before the stylesheet applies.
+    if (mode === 'strain') heat ||= ['--mint', '--yellow', '--hot'].map(name =>
+      getComputedStyle(canvas).getPropertyValue(name).trim().match(/\w\w/g).map(hex => parseInt(hex, 16)));
     if (!models.has(mesh)) models.set(mesh, strips(mesh));
 
     const all = Array.from({ length: positions.length / 3 }, (_, i) => [...positions.subarray(3 * i, 3 * i + 3)]);

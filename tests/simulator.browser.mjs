@@ -520,6 +520,39 @@ async function stuck() {
   await p.close();
 }
 
+// Firefox gives the mouse pointer id 0.
+async function pointerZero() {
+  const p = await folded('hypar', 60);
+  await p.locator('canvas').evaluate(c => {
+    c.setPointerCapture = () => {};
+    const { left, top, width, height } = c.getBoundingClientRect(), clientX = left + width / 2, clientY = top + height / 2;
+    window.point = (type, dy) => c.dispatchEvent(new PointerEvent(type, { pointerId: 0, isPrimary: true, pointerType: 'mouse', bubbles: true, clientX, clientY: clientY + dy }));
+    point('pointerdown', 0); point('pointermove', -60);
+  });
+  assert.ok(await p.locator('canvas').evaluate(c => c.classList.contains('pulling')), 'a drag, not a pull by keys');
+  assert.equal(await p.locator('#pull').textContent(), 'Pull');
+  await p.evaluate(() => { point('pointerup', -60); point('lostpointercapture', -60); });
+  await free(p, 'pointer 0 up');
+  await p.close();
+}
+
+// WebKit can run the page's modules before its stylesheets apply.
+async function lateStyles() {
+  const p = await open({ init: () => {
+    const get = CSSStyleDeclaration.prototype.getPropertyValue;
+    CSSStyleDeclaration.prototype.getPropertyValue = function (name) { return document.readyState === 'complete' ? get.call(this, name) : ''; };
+  } });
+  await ready(p);
+  const plain = await drawn(p);
+  await p.locator('#fold').fill('60');
+  await settled(p);
+  await p.locator('[value="strain"]').evaluate(input => input.click());
+  await twoFrames(p);
+  assert.ok((await paper(p)).warm > 0, 'strain colors show');
+  assert.ok(!plain.equals(await drawn(p)));
+  await p.close();
+}
+
 // Frames of the model before, arriving late, must not come back or give the new one a hand.
 async function late() {
   const p = await folded('hypar', 60), { x, y } = await middle(p);
@@ -707,7 +740,7 @@ async function race() {
 
 const checks = {
   opening, heldHelp, depth, strainScale, size, race,
-  pull, stuck, late, orbit, noDrag, pop, live, builderPull, finger,
+  pull, stuck, late, pointerZero, lateStyles, orbit, noDrag, pop, live, builderPull, finger,
   controls, touch, links, charts, lifecycle,
   noJS: () => fallback({ javaScriptEnabled: false }, /Turn on JavaScript/),
   noGL: () => fallback({ init: () => { HTMLCanvasElement.prototype.getContext = () => null; } }, /needs WebGL2/),
